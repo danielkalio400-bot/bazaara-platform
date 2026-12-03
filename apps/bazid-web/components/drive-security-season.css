@@ -1,0 +1,35 @@
+/* Existing BazID global dark-card rules use !important. Override only this real security surface. */
+.drive-security-season{display:contents;--bazid-text:#17263b;--bazid-secondary:#47576e;--bazid-muted:#47576e;--bazid-border:#cbd6e2;--bazid-border-strong:#aabbd0}
+.drive-security-season .main{background-color:#f6f8fb!important;color:#17263b!important}
+.drive-security-season .main :is(h1,h2,h3){color:inherit!important}
+.drive-security-season .main .bazid-account-card p:not([role]),.drive-security-season .main .form-stack small{color:inherit!important}
+.drive-security-season .main :is(.lede,.muted){color:#47576e!important}
+.drive-security-season .bazid-account-card{background:#fff!important;color:#17263b}
+.drive-security-season .main .form-stack{background:#f6f8fb!important;color:#17263b}
+.drive-security-season .main :is(label,legend){color:inherit!important}
+.drive-security-season .main .form-stack input{background:#fff!important;color:#17263b;border-color:#b9c7d9}
+.drive-security-season .main .bazid-card-head>span{color:#5347a0!important}
+.drive-security-season[data-celebration] .main{background-image:var(--drive-seasonal-watermark);background-repeat:no-repeat;background-position:right top;background-size:100px 74px}
+.drive-security-season[data-celebration] .bazid-account-card{border-color:var(--drive-seasonal-accent)!important}
+.drive-security-season[data-celebration] .brand{color:var(--drive-seasonal-accent)!important}
+@media(prefers-reduced-motion:no-preference){
+ .drive-security-season .bazid-account-card{animation:drive-security-reveal 160ms ease-out}
+ .drive-security-season :is(button,a){transition:box-shadow 120ms ease}
+ @keyframes drive-security-reveal{from{opacity:.7}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.drive-security-season *{animation:none!important;transition:none!important}}
+@media(prefers-color-scheme:dark){
+ .drive-security-season .main .eyebrow{color:#a7c4ff!important}
+ .drive-security-season{--bazid-text:#f0f5f5;--bazid-secondary:#bdcbd5;--bazid-muted:#bdcbd5;--bazid-border:#526573;--bazid-border-strong:#768695}
+ .drive-security-season .topbar{background:#101919!important;color:#f0f5f5}
+ .drive-security-season .topbar a{color:#c6d8ff!important}
+ .drive-security-season .main{background-color:#101919!important;color:#f0f5f5!important}
+ .drive-security-season .main :is(.lede,.muted){color:#bdcbd5!important}
+ .drive-security-season .bazid-account-card{background:#182525!important;color:#f0f5f5}
+ .drive-security-season .main .form-stack{background:#101919!important;color:#f0f5f5}
+ .drive-security-season .main .form-stack input{background:#182525!important;color:#f0f5f5;border-color:#768695}
+ .drive-security-season .main .bazid-card-head>span{color:#c6bcff!important}
+ .drive-security-season[data-celebration] .brand{color:color-mix(in srgb,var(--drive-seasonal-accent) 35%,white)!important}
+}
+.drive-security-season[data-celebration] .main{background-image:var(--drive-seasonal-surface-art);background-size:320px auto}
+@media(prefers-color-scheme:dark){.drive-security-season[data-celebration] .main{background-image:var(--drive-seasonal-watermark)}}

@@ -1,0 +1,116 @@
+.bc-chat-shortcuts{display:flex;gap:8px;padding:0 18px 14px;flex-shrink:0}
+.bc-chat-shortcuts>button{display:flex;align-items:center;gap:8px;border:1px solid #3263a347;background:#11305960;border-radius:14px;min-height:45px;padding:7px 11px;color:#d5eaff;font-size:11px}
+.bc-chat-shortcuts>button:first-child{flex:1;text-align:left}
+.bc-chat-shortcuts>button:first-child>svg{margin-left:auto}
+.bc-chat-shortcuts .bc-nova-chat-orb{width:28px;height:28px;border-radius:10px}
+.bc-chat-shortcuts .bc-nova-chat-orb svg{width:17px;height:17px}
+.bc-chat-shortcuts>button:hover{background:#20559270;border-color:#4b9feb80}
+.bc-chat-app-strip{display:flex;gap:8px;padding:5px 18px;flex-shrink:0;background:#0a1426;border-top:1px solid #1c324e}
+.bc-chat-app-strip>button{display:flex;align-items:center;gap:6px;font-size:11px;padding:5px 10px;min-height:33px;border-radius:11px;border:1px solid #28476b70;background:#15283e;color:#aac9ea}
+.bc-chat-app-strip>button[aria-pressed=true]{color:#b8eaff;border-color:#4aa3ed}
+.bc-game-message{display:flex;align-items:center;gap:15px;text-align:left;max-width:100%;width:320px;padding:13px;border:1px solid #5b9eea55;border-radius:20px;background:linear-gradient(140deg,#163966,#172d4d);color:#f0f7ff}
+.bc-game-message-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.bc-game-message-text>small{font-size:8px;font-weight:700;letter-spacing:1.5px;color:#91d8ff}
+.bc-game-message-text>strong{font-size:17px;letter-spacing:-.5px}
+.bc-game-message-text>span{font-size:10px;color:#b5c9e3;line-height:1.5}
+.bc-game-message-text>b{display:flex;align-items:center;gap:5px;font-size:11px;color:#80d6ff;margin-top:3px}
+.bc-game-art{width:90px;aspect-ratio:1;flex-shrink:0;border-radius:21px;padding:13px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:linear-gradient(150deg,#1b5b9c,#0b284c);box-shadow:inset 0 1px 0 #97d7ff25,0 9px 24px #0002;transform:rotate(-5deg)}
+.bc-game-art>i{font-style:normal;display:flex;align-items:center;justify-content:center;min-width:0;border-radius:5px;font-size:23px;font-weight:550;line-height:1;background:#0c284c;color:#5dcaff}
+.bc-game-art>.is-cross{color:#60cfff}.bc-game-art>.is-ring{color:#dbf7ff}
+.bc-game-art.is-four{grid-template-columns:repeat(5,1fr);gap:4px;padding:13px;background:linear-gradient(150deg,#2369ba,#123c6a);transform:rotate(5deg)}
+.bc-game-art.is-four>i{border-radius:50%;background:#0b2341;box-shadow:inset 0 2px 4px #0005}
+.bc-game-art.is-four>.is-blue{background:#48acff;box-shadow:inset 0 1px 1px #bfeaff90}
+.bc-game-art.is-four>.is-ice{background:#d2f7ff;box-shadow:inset 0 1px 1px #fff}
+.bc-app .bc-thread-shell.bc-has-game>.bc-profile-pane{display:none!important}
+.bc-app .bc-thread-shell>.bc-games-drawer{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:360px;flex:0 0 360px;height:100%;max-height:100%;padding:0;border-radius:0;border:0;border-left:1px solid #29476e;box-shadow:none;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#12243e,#0a1628 65%);color:#e8f0ff}
+.bc-game-handle{display:none}
+.bc-games-drawer>header{flex:none;margin:0;padding:22px 18px 17px;gap:8px;border-bottom:1px solid #8babde20}
+.bc-games-drawer>header>span{min-width:0}.bc-games-drawer>header>span>strong{font-size:17px;line-height:1.3}
+.bc-games-drawer>header .bc-icon{flex-shrink:0;width:31px;height:34px}
+.bc-game-content{overflow:auto;overscroll-behavior:contain;padding:19px 20px 22px;min-height:0;scrollbar-width:thin}
+.bc-game-mode{display:flex;background:#060f1f;border:1px solid #577bbf30;border-radius:12px;padding:4px;gap:4px}
+.bc-game-mode>button{flex:1;background:none;border:0;border-radius:9px;padding:9px 5px;color:#92a7c7;font-size:11px}
+.bc-game-mode>button[aria-pressed=true]{background:#24486e;color:#e7f6ff;box-shadow:0 2px 6px #0002}
+.bc-game-intro{font-size:12px;line-height:1.8;color:#a4b8d3;margin:16px 0 22px}
+.bc-game-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bc-game-library>button{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;border:1px solid #5278ab42;background:linear-gradient(145deg,#1d3554,#12233b);padding:16px 12px;border-radius:22px;color:#f0f6ff;min-width:0;transition:transform .18s,border-color .18s}
+.bc-game-library>button:hover{transform:translateY(-2px);border-color:#5ab4ff}
+.bc-game-library .bc-game-art{align-self:center;margin:8px 0 12px;width:90px}
+.bc-game-library strong{font-size:14px}.bc-game-library small{font-size:10px;color:#a1b6d2;line-height:1.6}
+.bc-game-library>button>span:last-child{display:flex;align-items:center;gap:5px;font-size:9px;color:#87beec}
+.bc-game-recent{margin-top:27px}.bc-game-recent>h3{font-size:11px;letter-spacing:.6px;color:#a3b7cf;font-weight:500}
+.bc-game-recent>button{display:flex;align-items:center;gap:10px;width:100%;padding:14px 0;background:none;border:0;border-bottom:1px solid #8babde1a;color:#8dcaff;text-align:left}
+.bc-game-recent>button>span{flex:1;display:flex;flex-direction:column;gap:5px}
+.bc-game-recent strong{color:#e0ecfb;font-size:12px}.bc-game-recent small{color:#91a7c1;font-size:10px}
+.bc-game-invitation{display:flex;flex-direction:column;align-items:center;padding:24px 0 10px}
+.bc-game-invitation>.bc-game-art{width:114px;margin:12px 0 26px}.bc-game-invitation h2{font-size:23px!important;letter-spacing:-.7px;margin:0}
+.bc-game-invitation>p{font-size:12px;line-height:1.8;color:#a5bad5;text-align:center;margin:13px 0 25px}
+.bc-game-invitation .bc-field{width:100%}.bc-game-invitation>.bc-primary{width:100%;margin-top:14px}
+.bc-game-players{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+.bc-game-players>div{display:flex;gap:8px;align-items:center;min-width:0;max-width:50%;padding:9px 6px;border:1px solid transparent;border-radius:15px;color:#b1c8e3}
+.bc-game-players>div.is-turn{background:#3679bf20;border-color:#5ea6e14a;color:#e6f6ff}
+.bc-game-players>div>span:last-child{display:flex;flex-direction:column;gap:4px;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.bc-game-players small{font-size:9px;color:#83bfe8}
+.bc-game-turn{font-size:17px;text-align:center;line-height:1.5;margin:15px 0 20px}
+.bc-game-waiting{display:flex;flex-direction:column;align-items:center;gap:25px;padding:15px 0}
+.bc-game-waiting>.bc-game-art{width:130px;margin-bottom:10px}
+.bc-game-waiting>.bc-actions{display:flex;flex-wrap:wrap;gap:8px}.bc-game-waiting button{font-size:12px}
+.bc-game-content .bc-play-board>button{height:auto;aspect-ratio:1;font-size:45px}
+.bc-game-content .bc-play-board>button:disabled{cursor:default}
+.bc-game-content .bc-play-board>button:not(:disabled):hover{background:#1e4268;border-color:#7cbfff}
+.bc-game-content .bc-play-board{margin-bottom:20px}
+.bc-game-footnote{font-size:10px;color:#8fa7c3;line-height:1.8;text-align:center;margin:18px 0 0}
+.bc-game-failure{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:13px;border:1px solid #eb779c55;border-radius:14px;font-size:11px;line-height:1.7;color:#ffb4cf}
+.bc-game-failure>button{font-size:11px;padding:6px;background:none;border:1px solid #ed92b144;border-radius:8px;color:inherit}
+.bc-app .bc-thread-shell>.bc-games-drawer.is-minimized{position:absolute;right:15px;bottom:110px;width:295px;height:auto;max-height:80px;flex:none;border:1px solid #527abf60;border-radius:19px;box-shadow:0 12px 40px #0004}
+.bc-games-drawer.is-minimized>header{padding:11px 12px}.bc-games-drawer.is-minimized header strong{font-size:12px}
+.bc-nova-chat-state>span{display:flex;align-items:center;gap:7px}.bc-nova-chat-state>span>i{width:6px;height:6px;border-radius:50%;background:#b68c5f}.bc-nova-chat-state.is-connected>span>i{background:#54d9c4}
+.bc-nova-chat-state>div{display:flex;gap:16px;flex-shrink:0}
+.bc-nova-connect-note{border:1px solid #547fb44a;background:#16315455;border-radius:13px;padding:12px;font-size:10px!important}
+.bc-nova-bubble.is-failed{border-color:#dc8c9955}
+.bc-nova-bubble footer .bc-nova-retry{color:#a2deff;font-size:10px;padding:4px 7px;border:1px solid #72b7ec45;border-radius:7px}
+.bc-nova-stop{background:#244466;color:#dbf3ff;font-size:11px;border:1px solid #5786b953;border-radius:12px;padding:10px}
+.bc-game-chat-chooser{display:grid}
+@media(max-width:1100px){
+ .bc-app .bc-thread-shell.bc-has-game{flex-direction:column}
+ .bc-app .bc-thread-shell>.bc-games-drawer{width:100%;flex:0 0 auto;height:min(49dvh,480px);max-height:56dvh;border-left:0;border-top:1px solid #466b9c70;border-radius:25px 25px 0 0;box-shadow:0 -7px 30px #0002}
+ .bc-game-handle{display:block;flex:none;width:35px;height:4px;background:#6c8bab66;border-radius:6px;margin:9px auto 0}
+ .bc-games-drawer>header{padding:12px 17px 14px}
+ .bc-game-content{padding:15px 20px max(18px,env(safe-area-inset-bottom))}
+ .bc-game-content .bc-play-board{max-width:300px;margin-left:auto;margin-right:auto}
+ .bc-game-content .bc-game-drop{max-width:300px;margin-left:auto;margin-right:auto}
+ .bc-game-library{max-width:600px;margin:auto}
+ .bc-game-library .bc-game-art{width:76px;margin-bottom:4px}
+ .bc-game-library>button{padding:13px 15px;gap:7px}
+ .bc-game-intro{margin:12px 0 15px}
+ .bc-app .bc-thread-shell>.bc-games-drawer.is-minimized{position:relative;right:auto;bottom:auto;width:100%;height:70px;max-height:70px;border-radius:20px 20px 0 0}
+ .bc-games-drawer.is-minimized>header{padding:7px 15px}
+}
+@media(max-width:760px){
+ .bc-chat-shortcuts{padding:0 16px 13px;gap:8px}
+ .bc-chat-shortcuts>button{font-size:11px;min-height:46px}
+ .bc-chat-app-strip{padding:3px 10px;gap:7px}
+ .bc-chat-app-strip>button{min-height:31px;font-size:10px;padding:4px 9px}
+ .bc-app .bc-thread-shell.bc-has-game>.bc-thread{min-height:220px!important;overflow:hidden}
+ .bc-app .bc-thread-shell>.bc-games-drawer{height:min(49dvh,440px)}
+ .bc-app .bc-thread-shell>.bc-games-drawer.is-playing:not(.is-minimized){height:min(59dvh,510px);max-height:62dvh}
+ .bc-game-message{width:285px;gap:12px;padding:12px;border-radius:17px}
+ .bc-game-message>.bc-game-art{width:76px;border-radius:17px;padding:11px}
+ .bc-game-message-text>strong{font-size:16px}
+ .bc-game-content .bc-play-board{max-width:220px;padding:10px;gap:7px}
+ .bc-game-content .bc-play-board>button{font-size:37px}
+ .bc-game-content .bc-play-board.is-four{max-width:290px;gap:5px}
+ .bc-game-content .bc-game-drop{max-width:290px}
+ .bc-game-turn{font-size:16px;margin:11px 0 14px}
+ .bc-game-players{margin:0 0 10px}
+ .bc-nova-chat-state{gap:8px;align-items:flex-start}
+ .bc-nova-chat-state>div{gap:10px}
+}
+@media(max-width:370px){
+ .bc-chat-shortcuts>button{padding:6px 8px;font-size:10px}
+ .bc-chat-shortcuts .bc-nova-chat-orb{width:23px;height:23px}
+ .bc-app .bc-thread-shell>.bc-games-drawer{height:46dvh}
+ .bc-game-library>button{padding:12px 10px}
+ .bc-nova-chat-state>div{flex-direction:column;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.bc-game-library>button{transition:none}}

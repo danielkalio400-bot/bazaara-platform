@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.christmas-day",
+  "text": "Merry Christmas from Bazaara!",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "31610d7f7edd016cf774e103fb46fabd7bd359af9825d7bb185d94777258215e",
+  "file": "el-seasonal-christmas-day-ffb282a888f7.wav",
+  "sha256": "ffb282a888f7083a491518ffe539dabf5a7b1f6e061efb5cf21928bb3d09df60",
+  "durationSeconds": 1.8111666666666666,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:21.116Z"
+}

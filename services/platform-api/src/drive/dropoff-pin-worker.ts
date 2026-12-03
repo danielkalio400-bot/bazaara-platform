@@ -1,0 +1,21 @@
+import {db} from '@bazaara/db';import {env} from '../config.js';import {driveTransaction} from './transactions.js';import {queueNotificationTx} from '../notifications/service.js';
+export function dropoffPinAlertDue(startedAt:Date|null,durationSeconds:number,now:Date){return Boolean(startedAt&&Number.isFinite(+startedAt)&&Number.isInteger(durationSeconds)&&durationSeconds>0&&+now>=+startedAt+(durationSeconds+300)*1000);}
+export async function runDropoffPinAlertPass(now=new Date()){
+ let cursor:string|undefined,created=0;
+ for(;;){const rides=await db.driveRide.findMany({where:{status:'IN_PROGRESS',startedAt:{not:null},dropoffVerifiedAt:null,driverUserId:{not:null},events:{none:{type:'DROPOFF_PIN_OVERDUE'}}},select:{id:true,driverUserId:true,startedAt:true,quote:{select:{durationSeconds:true}}},orderBy:{id:'asc'},take:100,...(cursor?{cursor:{id:cursor},skip:1}:{})});
+ for(const candidate of rides){if(!candidate.driverUserId||!dropoffPinAlertDue(candidate.startedAt,candidate.quote.durationSeconds,now))continue;
+ const result=await driveTransaction(async tx=>{
+  const ride=await tx.driveRide.findUnique({where:{id:candidate.id},include:{quote:{select:{durationSeconds:true,pricingSnapshot:true}}}});
+  if(!ride||ride.status!=='IN_PROGRESS'||ride.dropoffVerifiedAt||!ride.driverUserId||!dropoffPinAlertDue(ride.startedAt,ride.quote.durationSeconds,now)||await tx.driveRideEvent.findFirst({where:{rideId:ride.id,type:'DROPOFF_PIN_OVERDUE'}}))return{created:false};
+  const pricing=ride.quote.pricingSnapshot as {policyId?:unknown}|null;const policy=typeof pricing?.policyId==='string'?await tx.drivePolicy.findUnique({where:{id:pricing.policyId},select:{region:true}}):null;const driverRegion=policy?null:await tx.user.findUnique({where:{id:ride.driverUserId},select:{region:true}});if((policy?.region??driverRegion?.region)!==env.REGION)return{created:false};
+  const dueAt=new Date(+ride.startedAt!+(ride.quote.durationSeconds+300)*1000).toISOString(),description='The trip is still in progress and its drop-off PIN is unverified five minutes after its booked estimated duration. Traffic, route changes or connectivity may explain the delay. Review the trip and contact participants; no misconduct, arrival, extra charge or account suspension is inferred.';
+  const item=await tx.supportCase.create({data:{userId:ride.driverUserId,channel:'DRIVE',category:'DRIVE',region:env.REGION,currency:env.CURRENCY,subject:'Trip overdue — drop-off PIN unverified',description,driveRideId:ride.id,priority:'HIGH',context:{role:'DRIVER',topic:'rides',issue:'other',automated:true,trigger:'ETA_PLUS_FIVE_MINUTES',dueAt},messages:{create:{kind:'SYSTEM',body:description}}},select:{id:true}});
+  const staff=await tx.user.findMany({where:{status:'ACTIVE',deletedAt:null,id:{notIn:[ride.riderUserId,ride.driverUserId]},roleAssignments:{some:{organizationId:null,role:{permissions:{some:{permission:{key:'support.manage'}}}}}}},select:{id:true}});
+  for(const agent of staff)await queueNotificationTx(tx,{userId:agent.id,category:'DRIVE_PIN_REVIEW',title:'Trip overdue: PIN review needed',body:'A trip exceeded its booked estimate by five minutes with drop-off verification outstanding. Open the private case; delay is not proof of misconduct.',resourceType:'SupportCase',resourceId:item.id,channels:['IN_APP']});
+  await tx.driveRideEvent.create({data:{rideId:ride.id,type:'DROPOFF_PIN_OVERDUE',payload:{supportCaseId:item.id,dueAt,automated:true}}});
+  await tx.auditLog.create({data:{action:'drive.dropoff-pin.overdue',resourceType:'SupportCase',resourceId:item.id,metadata:{rideId:ride.id,dueAt,region:env.REGION,recipients:staff.length,noAutomaticPenalty:true}}});return{created:true};
+ });if(result.created)created++;
+ }if(rides.length<100)break;cursor=rides.at(-1)!.id;
+ }return{created};
+}
+export function startDropoffPinAlertWorker(log:{warn:(...args:any[])=>void}){let stopped=false,running=false;const tick=async()=>{if(stopped||running)return;running=true;try{await runDropoffPinAlertPass();}catch{log.warn('Drop-off PIN review checks will retry.');}finally{running=false;}};const timer=setInterval(()=>void tick(),15000);timer.unref();void tick();return()=>{stopped=true;clearInterval(timer);};}

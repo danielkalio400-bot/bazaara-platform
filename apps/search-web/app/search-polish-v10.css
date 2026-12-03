@@ -1,0 +1,116 @@
+/* Search V10 polish: compact Google-like composition with dimensional BAZAARA identity. */
+.bz26-command-deck{display:none!important}
+
+/* Keep the home page deliberately sparse and search-first. */
+.bz84-home .bzs-main{max-width:1120px!important;padding-top:0!important;padding-bottom:72px!important}
+.bz84-home .bzs-intro{padding:clamp(54px,10vh,104px) 0 22px!important}
+.bz84-home .bzs-intro h1{font-size:clamp(42px,6vw,68px)!important;letter-spacing:-.065em!important;filter:drop-shadow(0 10px 26px rgba(77,72,225,.18))}
+.bz84-home .bzs-search-area{max-width:760px!important}
+.bz84-home .bzs-search-form{height:58px!important;border-radius:30px!important;padding:6px 9px 6px 17px!important}
+.bz84-home .bz84-home-actions{margin-top:22px!important}
+.bz84-home .bz84-languages{margin-top:18px!important;font-size:12px!important}
+.bz10-action-chips{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;max-width:740px;margin:0 auto}
+.bz10-action-chips button{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid transparent;border-radius:22px;background:#242a37;color:#eef2fb;font-size:13px;font-weight:600;box-shadow:inset 0 1px rgba(255,255,255,.06);transition:background .16s,border-color .16s,transform .16s}
+.bz10-action-chips button:hover{background:#303746;border-color:#485167;transform:translateY(-1px)}
+.bz10-action-chips button span{display:grid;place-items:center;width:20px;height:20px;color:#9fc5ff;font-size:17px}
+.bz84-home[data-theme=light] .bz10-action-chips button{background:#f1f3f4;color:#303134}
+.bz84-home[data-theme=light] .bz10-action-chips button:hover{background:#e5e7ea;border-color:#d2d5da}
+
+/* Remove legacy region disclosure wherever an older hydrated client still renders it. */
+.bz26-region-card,.bz26-command-deck .bz26-region-card{display:none!important}
+
+/* Compact Moments into a quiet search-page feature instead of a large content card. */
+.bz84-home .bz86-moments{width:min(680px,100%)!important;margin:34px auto 20px!important}
+.bz84-home .bz86-moment-hero{grid-template-columns:112px minmax(0,1fr)!important;gap:20px!important;padding:10px 18px 10px 10px!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(3,7,21,.16)!important}
+.bz84-home .bz86-moment-art{min-height:106px!important;border-radius:13px!important}
+.bz84-home .bz86-moment-orbit{width:140px!important;height:68px!important}
+.bz84-home .bz86-moment-orbit.two{height:50px!important}
+.bz84-home .bz86-moment-glyph{font-size:50px!important}
+.bz84-home .bz86-moment-star{font-size:18px!important;right:12px!important;top:9px!important}
+.bz84-home .bz86-eyebrow{font-size:8px!important}
+.bz84-home .bz86-moment-copy h2{font-size:20px!important;margin:6px 0 4px!important}
+.bz84-home .bz86-moment-copy p{font-size:11px!important;margin-bottom:10px!important}
+.bz84-home .bz86-moment-buttons button{font-size:10px!important;padding:7px 10px!important;border-radius:9px!important}
+
+/* 3D, high-definition app launcher while retaining usable contrast. */
+.bz85-launcher{background:radial-gradient(circle at 85% 0,rgba(107,72,255,.24),transparent 34%),linear-gradient(145deg,#15192b 0%,#0a1020 72%)!important;border:1px solid rgba(179,192,255,.28)!important;box-shadow:0 42px 110px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.08)!important}
+.bz85-app-icon{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.28)!important;background:linear-gradient(145deg,#9d3cff 0%,#485cff 50%,#00c9e8 100%)!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.35),inset 0 -9px 18px rgba(15,20,90,.28),0 12px 24px rgba(28,58,210,.3)!important;transform:translateZ(0);transition:transform .18s ease,filter .18s ease!important}
+.bz85-app-icon::after{content:"";position:absolute;inset:1px 2px 48% 2px;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0));pointer-events:none}
+.bz85-app-tile:hover .bz85-app-icon{transform:translateY(-4px) scale(1.035);filter:saturate(1.15) brightness(1.08)}
+.bz85-launcher-foot{gap:10px!important;font-weight:650!important;letter-spacing:.01em;color:#d6dcf0!important;background:linear-gradient(180deg,rgba(8,14,29,.7),rgba(5,10,21,.95))!important}
+.bz85-ribbon-mark{position:relative;background:linear-gradient(145deg,#bd48ff,#4854ff 52%,#18d8e9)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 7px 18px rgba(70,70,255,.35)!important;border:1px solid rgba(255,255,255,.25)!important}
+
+/* Apps open as a compact, anchored product switcher. */
+.bz85-screen-backdrop{background:transparent!important;backdrop-filter:none!important;align-items:flex-start!important;justify-content:flex-end!important;padding:72px 24px 20px!important;pointer-events:none!important}
+.bz85-launcher{width:min(380px,calc(100vw - 28px))!important;max-height:min(650px,calc(100dvh - 88px))!important;border-radius:24px!important;pointer-events:auto!important}
+.bz10-launcher-account{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:10px 50px 6px;color:#a8c7fa;font-size:13px}
+.bz10-launcher-brand{width:36px;height:36px;overflow:hidden;border-radius:11px;border:1px solid rgba(125,212,255,.5);box-shadow:0 0 16px rgba(101,64,255,.48);background:#050617;position:relative;flex:none}
+.bz10-launcher-brand img{position:absolute;width:54px;height:54px;max-width:none;left:50%;top:46%;transform:translate(-50%,-50%) scale(1.35);object-fit:cover;object-position:50% 4%}
+.bz10-launcher-account a{color:#a8c7fa!important;text-decoration:none}
+.bz10-launcher-account a:hover{text-decoration:underline}
+.bz10-launcher-account button{position:absolute;right:13px;top:10px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#aeb6c6;font-size:22px}
+.bz10-launcher-account button:hover{background:#2c3340;color:#fff}
+.bz85-launcher-scroll{margin:0 10px 10px!important;padding:6px 10px 14px!important;border-radius:22px!important;background:#11151d!important;scrollbar-color:#4c5360 transparent!important}
+.bz85-app-section{padding:5px 2px 10px!important}
+.bz85-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.bz85-app-tile{min-height:112px!important;padding:12px 4px 9px!important;border-radius:18px!important}
+.bz85-app-tile:hover{background:#252a34!important;border-color:transparent!important;transform:none!important}
+.bz85-app-icon{width:52px!important;height:52px!important;border-radius:16px!important;font-size:25px!important;box-shadow:inset 0 2px 2px rgba(255,255,255,.3),inset 0 -8px 16px rgba(15,20,90,.22)!important}
+.bz85-app-name{font-size:13px!important;color:#e8eaed!important;font-weight:500!important}
+.bz85-launcher-foot{min-height:48px!important;padding:9px 18px!important}
+.bz10-more-apps{display:block;margin:8px 8px 2px;padding:12px;text-align:center;border:1px solid #394151;border-radius:22px;color:#a8c7fa!important;font-size:12px;font-weight:600;text-decoration:none}
+.bz10-more-apps:hover{background:#252a34}
+
+/* A single quiet country strip, matching the familiar search-page footer rhythm. */
+.bz84-home .bz84-home-footer{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:35!important;display:grid!important;grid-template-columns:1fr auto!important;min-height:48px!important;padding:0 clamp(22px,4vw,48px)!important;align-items:center!important;background:#171b24!important;border-top:1px solid #343945!important;color:#e8eaed!important}
+.bz84-home .bz84-home-footer strong{font-size:14px!important;font-weight:500!important;color:#e8eaed!important}
+.bz84-home .bz84-home-footer nav{display:flex!important;gap:20px!important}
+.bz84-home .bz85-footer-control{color:#c4c7ce!important;font-size:12px!important}
+.bz84-home[data-theme=light] .bz84-home-footer{background:#f2f2f2!important;border-color:#dadce0!important;color:#3c4043!important}
+.bz84-home[data-theme=light] .bz84-home-footer strong,.bz84-home[data-theme=light] .bz85-footer-control{color:#3c4043!important}
+
+/* BazLens follows the familiar clean visual-search pattern: focused canvas, small chrome. */
+.bz8-modal-backdrop{background:rgba(5,9,18,.76)!important;backdrop-filter:blur(18px)!important}
+.bz8-search-lens{width:min(720px,100%)!important;border-radius:24px!important;background:#fff!important;color:#202124!important;border:1px solid #dadce0!important;box-shadow:0 28px 90px rgba(0,0,0,.38)!important;overflow:hidden!important}
+.bz8-search-lens header{padding:22px 26px 18px!important;border-bottom:1px solid #e8eaed!important}
+.bz8-search-lens header h2{font-size:24px!important;color:#202124!important;letter-spacing:-.025em!important}
+.bz8-search-lens header p{color:#5f6368!important;font-size:13px!important}
+.bz8-search-lens header>button{color:#5f6368!important;background:transparent!important;border:0!important}
+.bz8-search-lens .bz8-eyebrow{color:#1a73e8!important;letter-spacing:.12em!important}
+.bz8-lens-drop{margin:22px 26px 14px!important;min-height:230px!important;border:2px dashed #c5d2e8!important;border-radius:18px!important;background:#f8faff!important;color:#3c4043!important}
+.bz8-lens-drop:hover{background:#f1f6ff!important;border-color:#1a73e8!important}
+.bz8-lens-drop strong{font-size:18px!important;color:#202124!important}
+.bz8-lens-drop button,.bz8-primary{background:#1a73e8!important;color:#fff!important;border:0!important;border-radius:18px!important;box-shadow:0 5px 14px rgba(26,115,232,.22)!important}
+.bz8-lens-url{margin:0 26px!important}
+.bz8-lens-url input{background:#fff!important;color:#202124!important;border-color:#dadce0!important;border-radius:22px!important}
+.bz8-lens-url button{border-radius:20px!important;color:#1a73e8!important;background:#fff!important;border:1px solid #dadce0!important}
+.bz8-lens-mode-row,.bz8-lens-footer,.bz8-lens-privacy{margin-left:26px!important;margin-right:26px!important}
+.bz8-lens-mode-row button{color:#5f6368!important;background:#f1f3f4!important;border-color:transparent!important}
+.bz8-lens-mode-row button[aria-selected=true]{color:#1967d2!important;background:#e8f0fe!important}
+.bz8-lens-footer{border-top-color:#e8eaed!important}
+.bz8-lens-footer>a,.bz8-lens-privacy{color:#5f6368!important}
+
+@media(max-width:640px){
+  .bz84-home .bzs-intro{padding:38px 0 18px!important}
+  .bz84-home .bzs-intro h1{font-size:44px!important}
+  .bz84-home .bzs-search-form{height:54px!important}
+  .bz84-home .bz86-moments{margin-top:26px!important}
+  .bz84-home .bz86-moment-hero{grid-template-columns:88px minmax(0,1fr)!important;gap:13px!important;padding:9px!important}
+  .bz84-home .bz86-moment-art{min-height:88px!important}
+  .bz84-home .bz86-moment-copy h2{font-size:17px!important}
+  .bz84-home .bz86-moment-copy p{display:none}
+  .bz84-home .bz86-moment-buttons .bz86-subtle{display:none}
+  .bz8-modal-backdrop{padding:0!important;align-items:end!important}
+  .bz8-search-lens{max-height:94dvh!important;border-radius:24px 24px 0 0!important;overflow-y:auto!important}
+  .bz8-lens-drop{min-height:180px!important;margin:16px!important}
+  .bz8-search-lens header{padding:18px!important}
+  .bz8-lens-url,.bz8-lens-mode-row,.bz8-lens-footer,.bz8-lens-privacy{margin-left:16px!important;margin-right:16px!important}
+  .bz10-action-chips{gap:8px;max-width:520px}
+  .bz10-action-chips button{min-height:40px;padding:0 13px;font-size:12px}
+  .bz85-screen-backdrop{padding:64px 10px 12px!important;align-items:flex-start!important}
+  .bz85-launcher{width:min(360px,calc(100vw - 20px))!important;max-height:calc(100dvh - 76px)!important;border-radius:22px!important;border-left:1px solid rgba(179,192,255,.28)!important;border-right:1px solid rgba(179,192,255,.28)!important}
+  .bz84-home .bz84-home-footer{grid-template-columns:1fr!important;padding:0 18px!important}
+  .bz84-home .bz84-home-footer nav{display:none!important}
+}
+
+@media(prefers-reduced-motion:reduce){.bz85-app-icon{transition:none!important}}

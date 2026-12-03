@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.fathers-day",
+  "text": "Happy Father's Day from Bazaara.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "c6feae80636f62fe005161f86f3a8afd733acb8f8af2d9a7a660e020abc45cf3",
+  "file": "el-seasonal-fathers-day-3b43e470a106.wav",
+  "sha256": "3b43e470a10688eb67bfe03e163534ce562b94ad87f3b00a7a8778e8a72e3aac",
+  "durationSeconds": 2.1826666666666665,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:17.640Z"
+}

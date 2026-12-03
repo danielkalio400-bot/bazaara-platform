@@ -1,0 +1,1 @@
+{"name":"@bazaara/sound-system","version":"1.0.0","private":true,"type":"module","exports":"./index.mjs","types":"./index.d.mts","scripts":{"test":"node --test test/*.test.mjs"}}

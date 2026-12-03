@@ -1,0 +1,266 @@
+{
+  "apps/internet-web/package.json": [
+    "fbc33fe626733769e8c80fadcea5fdc0ef2c7e564d55fdf40b538e70ebd3d075"
+  ],
+  "apps/internet-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/internet-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/internet-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/internet-web/app/page.tsx": [
+    "70a210f98536db4b551ad538fd0c086359135707d28870eb0efc431bb1857923"
+  ],
+  "apps/internet-web/app/layout.tsx": [
+    "cb7e5f71ab30c32e268dd3cc049ed61c9a35ce312097faa6b927b18230146bd8"
+  ],
+  "apps/booking-web/package.json": [
+    "5f17d4b7d58b3b9579a285d69bcea0822dae55597772de8c88a335140fbc52b3"
+  ],
+  "apps/booking-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/booking-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/booking-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/booking-web/app/page.tsx": [
+    "548356abfefce8c089f1e84c182e69f522fb7685e5ab37e5ecb795c21ac19303"
+  ],
+  "apps/booking-web/app/layout.tsx": [
+    "a015c976e776b08a5dc658c9195dd0c571587beb1e85edc584d828b32a48778d"
+  ],
+  "apps/browser-web/package.json": [
+    "cc6ae57f4f309945d3c99737081a153cb8c0ba7a5ef8cd22f10f1f223989cf31"
+  ],
+  "apps/browser-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/browser-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/browser-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/browser-web/app/page.tsx": [
+    "16d98fcc41f797e8ba89486214e75e9d5d7da9e2bf81cad77638371e2c309f98"
+  ],
+  "apps/browser-web/app/layout.tsx": [
+    "8d1466cf32e3738cb88298beefb6be4b7c5b9ccc8ef1eee0fb4fde3b4aac56d4"
+  ],
+  "apps/flights-web/package.json": [
+    "8ab6d476c87c518ee428028bf83c214cae08419eba5ae37af204e9ad5643d7ae"
+  ],
+  "apps/flights-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/flights-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/flights-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/flights-web/app/page.tsx": [
+    "87cbbe11f0b8396438eb197ac405b06256addbbfe6419c5da71d033ce3d92c0f"
+  ],
+  "apps/flights-web/app/layout.tsx": [
+    "8f1721911d40614846707cd0c0b2f7759c62211bed533e80404ce7d127b206aa"
+  ],
+  "apps/hotels-web/package.json": [
+    "d8e933bcb29cb426d03ee0075c49ef5434c596b28bd68c91d37be3213739077b"
+  ],
+  "apps/hotels-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/hotels-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/hotels-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/hotels-web/app/page.tsx": [
+    "098ee5047d41a7a80ebd9504af078e99df936d8ca685aae098523633e32883b1"
+  ],
+  "apps/hotels-web/app/layout.tsx": [
+    "f8ef9bfeac33488eb008be576e323f78736899edf47eaf89bef05f5bcc9b5cbe"
+  ],
+  "apps/weather-web/package.json": [
+    "c06b7327df4c2b804c42bd164f015206e2139b91d0b47f3f2b8d03ed794c316d"
+  ],
+  "apps/weather-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/weather-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/weather-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/weather-web/app/page.tsx": [
+    "e3a7fbeafda0467ad25bec27d91e9e2fd648ca7815647f2b5f60ccfa3aa35e81"
+  ],
+  "apps/weather-web/app/layout.tsx": [
+    "34a929ebd12d081348b0e2ca5c08915a3f1906c9262dc3b7124971179fb5488c"
+  ],
+  "apps/voice-web/package.json": [
+    "6d17db21ba89c47fea0bf9b1888b411efde88fb6b4ff015a40f485d7327f0c50"
+  ],
+  "apps/voice-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/voice-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/voice-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/voice-web/app/page.tsx": [
+    "e1e9afdb179dda6587c4031b5defcdfd631d2096607fbde40a5f149e0ad5dc9f"
+  ],
+  "apps/voice-web/app/layout.tsx": [
+    "43e59a19c08565bd80d2f6a0d0f756f1d05244366497effea805decbfb03f6cc"
+  ],
+  "apps/travel-web/package.json": [
+    "473a64194c845a093460920b044c8a23920fae5814332b1c8b108519d28011de"
+  ],
+  "apps/travel-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/travel-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/travel-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/travel-web/app/page.tsx": [
+    "6581ba992a2c3a232de8ed6411747d563b839aaaf2bbedfc935ebe6ee4ba6122"
+  ],
+  "apps/travel-web/app/layout.tsx": [
+    "7babad19a7428c377f825d8fa324670690669802d92951379c5ed4c81ebc4b6a"
+  ],
+  "apps/transit-web/package.json": [
+    "9ed9676f1ace29953eba386000f56af6e5a0981f6b8eed691c8dae1cefbd0db4"
+  ],
+  "apps/transit-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/transit-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/transit-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/transit-web/app/page.tsx": [
+    "a955891979c1dab7f53bb486e961a7174b12dfeb6be9f10db2c90d105fbe615e"
+  ],
+  "apps/transit-web/app/layout.tsx": [
+    "6f706876c164c7c94ec05a43ecd4d3f3f6edcaaaf8e39a999db66cc1d91b2085"
+  ],
+  "apps/places-web/package.json": [
+    "0471e0a89a2ab6c9ba9272fc6fccb1c4e569f8c98553fa93fb13682f66f1385c"
+  ],
+  "apps/places-web/tsconfig.json": [
+    "aa8f165f521077c44dec91405eef7e0540edd509438db39436af5e622ad61d78"
+  ],
+  "apps/places-web/next.config.mjs": [
+    "450f0af4f4c1ecc4c7180f2e364c8a59bfed69dd350fb6b47bce8641c2a37786"
+  ],
+  "apps/places-web/next-env.d.ts": [
+    "879741880b6ab48da99dcc06dcc674d381c9826137b0496bf7bb368f302de9fc"
+  ],
+  "apps/places-web/app/page.tsx": [
+    "5d9e02ab587b291d86d4514f1a3315c7389366e74e59b44bea7a9dd3421443ed"
+  ],
+  "apps/places-web/app/layout.tsx": [
+    "cb1e339793c44e82b038fc7235c551e4273c37e71843d2c46edb530222dff3a9"
+  ],
+  "internet-preview/voice.html": [
+    "8b14832b34d3ca6bbb5c5767e45352ef2396f029489007e3acd07978ab8672b6",
+    "cbf850275205e82a5deccfcab1f41500a7e31a706877a5b42386add471af807d"
+  ],
+  "internet-preview/drive.html": [
+    "945f266f64a6e30b91751e0c9530b7270b78a6ac7c0c4d23d5ca86861b1c5450",
+    "fd57e1043a8977708cbe40d43a6bd12f54844488f425f88a7a983b7f7520fad0"
+  ],
+  "internet-preview/hotels.html": [
+    "2476e3155d59025bafa6856612afc3126f16821ba411a540c2f7f45244e51139",
+    "fd39d16a0ce31952e080c54df883ae948114c6193d92344e268bca251579afda"
+  ],
+  "internet-preview/lens.html": [
+    "6041e1212b10ebbca84b20da0f7f9af5de139f79547ce9c7b9831ee4b7c9759e",
+    "ed241e002d480def71c39ba3727d7ee7a518e049665b4758072409967b50dde1"
+  ],
+  "internet-preview/auto.html": [
+    "8f42635f426af33bf270e1d15307bc02545a492d406f06ddf456ee389efaef49",
+    "a415036f454d04534761854d5a9a1d182f0ebaf5dfce279a20f6d7738f2fbbec"
+  ],
+  "internet-preview/news.html": [
+    "594e8bca5281f6f9907379b7948d1ea268d297150a8aa24f87ccc19de6c52106",
+    "5b9706d561326f108c0bedaab15d3b3bb0ae5954ed17a788e64450b6560e9c8b"
+  ],
+  "internet-preview/browser.html": [
+    "89c475a3fc2d26c6b11c26a0f6374b54724842bb36a44a93840a3dfe80578ebe",
+    "d06807248cc837cdc250ad068702a0920f19f72da2093e6a1a0f5c48b2e64fd3"
+  ],
+  "internet-preview/maps.html": [
+    "1eb8fd7a425f03c808c5b53ac985bdc84ebd3d3a0c4c618663f0075170455c9a",
+    "67bbe90f50606bfbcec42c326d119070cc4c392475acc0759e391a1ee3350361"
+  ],
+  "internet-preview/search.html": [
+    "52623ec2ef6ed214198ce82a4c74ceabf32815e38bd1953afc551772c232d9ac",
+    "b9649c6852c67a2c92148759b5c25145db6789153fa108b4c876560b6b5ea209"
+  ],
+  "internet-preview/weather.html": [
+    "281d48ca66b2244ca098b38e113bc9329a74d95729db986e012c73b7e1337051",
+    "be73075864bfa76f76bea310ca3c476263c135614f5fd40cbce782f0b552c632"
+  ],
+  "internet-preview/places.html": [
+    "4500c4dc07119e8039071278c9d9512cb9acab2ea575c7ea5ddd922035f8cf93",
+    "acd00d5589c225b3414ed582c1061c2644056a2c5f4de023508d6d930b992a30"
+  ],
+  "internet-preview/transit.html": [
+    "1dc21a1a6abbcdd3123c6669a06551b7bb24c05e0c924b7eff44e4b12c6be408",
+    "52763dc11f34973c95de914c5a0df411d84315ffeeaf374eb776c522bffe1dce"
+  ],
+  "internet-preview/flights.html": [
+    "3b4ed42fd808665a803230f769cb67ed4d96d1092041ad77246b7b5ee9c90b4f",
+    "f7ce3e4a0dc9f1a809033135230dfb278a7a23537e12c2849368a2b82546538e"
+  ],
+  "internet-preview/booking.html": [
+    "2efbd6ab5aad4cca10689c9094a3a9b21d671927fd545cb4020ed33f0c8ddb9f",
+    "85e1f42e2c3e66ce91fc05e4ad46f51facf882f4cdfa16ef5e4075aedad71253"
+  ],
+  "internet-preview/travel.html": [
+    "abff0e0bbd61c4aa9f3546585a707b3c3023317a2435e7951664f73fce07b6a0",
+    "c558c99620cb722f97565d993b0e1a496386896e665cfb2f2bdacabe2969bf42"
+  ],
+  "internet-preview/index.html": [
+    "97a126eecefbde17b6fd20ee2749bc317938bd3870f325110cc5606763627c19",
+    "e2ad9316335170a7e34f9530bc76e61cf1bef6e035bd4b0425750647fad41aa9"
+  ],
+  "internet-preview/translate.html": [
+    "0e7de7cd865764f14ed3810dd5d5419c2f9dbd499e8c8f85d220b077dcce6f77",
+    "1c1b6f6148b75f7c73c28b94a26de56578d224fa535e05bc7b11789bdbdb9981"
+  ],
+  "scripts/internet-preview.cjs": [
+    "fe7159dfae43757d4f27e713ee7e97e90f1b350b8f2c92228b698bbd93eebbe9"
+  ],
+  "scripts/test-internet.cjs": [
+    "9f66839f56c6a8e5f07fa12d662734c464986074f155666a50c6856b06ea79f0"
+  ],
+  "scripts/test-internet-native.cjs": [
+    "ca9efc6f548c4f21c6c12dc2ad5b10917e8040b3e1ca92afd0468dcc05e08f25"
+  ],
+  "packages/internet-ui/src/UpgradeLink.tsx": [
+    "94d0946b769cc827b267f6f98d043c1e881840a806245ec9d99802add9514132",
+    "d354bd62d42531fc28120df30023f3ec0686f2d6008fed5deefda9f4944e3a2b"
+  ],
+  "apps/workspace-web/lib/session.ts": [
+    "80b9d02e77989727b7409f868e5b7d8bfa20538301db0d39def1635499eb4b35"
+  ]
+}

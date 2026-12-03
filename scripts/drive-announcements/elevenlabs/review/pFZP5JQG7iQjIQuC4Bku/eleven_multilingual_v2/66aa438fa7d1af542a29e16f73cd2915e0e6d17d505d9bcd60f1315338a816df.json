@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "system.test",
+  "text": "Bazaara Drive announcements are ready.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "66aa438fa7d1af542a29e16f73cd2915e0e6d17d505d9bcd60f1315338a816df",
+  "file": "el-system-test-49611ea66dea.wav",
+  "sha256": "49611ea66dea1c3a77ce3ac32e71958d1ae8cd7d608fe973d7c776a7752d028d",
+  "durationSeconds": 2.0897916666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:19.800Z"
+}

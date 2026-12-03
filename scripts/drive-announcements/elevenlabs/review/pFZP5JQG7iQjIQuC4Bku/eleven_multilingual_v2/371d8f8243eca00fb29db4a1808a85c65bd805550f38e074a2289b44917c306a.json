@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.waiting_authorization",
+  "text": "The free waiting period has ended. Additional waiting requires the rider’s authorization.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "371d8f8243eca00fb29db4a1808a85c65bd805550f38e074a2289b44917c306a",
+  "file": "el-driver-waiting-authorization-ad73ca8c1fee.wav",
+  "sha256": "ad73ca8c1feedb1d679456ec8b460baca14d9ac23d05bdbcfb27bd18a01fca68",
+  "durationSeconds": 5.479916666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:15.827Z"
+}

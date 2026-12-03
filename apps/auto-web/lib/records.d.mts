@@ -1,0 +1,10 @@
+import type { RecordItem } from '../../../packages/internet-ui/src/expanded/core.mjs';
+export type Fields=Record<string,string>;
+export type Kind='vehicle'|'journey'|'place'|'entry'|'contact'|'note'|'parking'|'conversation';
+export type Route={id:string;distanceMeters:number;durationSeconds:number;geometry:{type:'LineString';coordinates:[number,number][]};legs?:number;provenance:{attribution:string;graphVersion?:string;liveTraffic?:boolean;offline?:boolean};maneuvers:{instruction:string;distanceMeters:number;durationSeconds?:number;beginShapeIndex?:number;endShapeIndex?:number;type?:number|null}[]};
+export const KINDS:Kind[];
+export function decode(record:RecordItem):{kind:Kind;fields:Fields}|null;
+export function validate(kind:Kind,fields:Fields):Fields;
+export function coordinate(value:string):{lat:number;lon:number}|null;
+export function totals(records:RecordItem[]):Record<string,number>;
+export function normalizeRoutes(data:unknown):Route[];

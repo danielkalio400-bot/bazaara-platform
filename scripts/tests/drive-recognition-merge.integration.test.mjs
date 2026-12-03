@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';import test from 'node:test';import {randomUUID} from 'node:crypto';import Fastify from 'fastify';import cookie from '@fastify/cookie';
+const url=new URL(process.env.DRIVE_TEST_DATABASE_URL??'http://invalid');if(url.hostname!=='127.0.0.1'||!/^\/drive_test_[a-f0-9]+$/.test(url.pathname))throw Error('Disposable database required');Object.assign(process.env,{DATABASE_URL:url.href,REGION:'NG',NODE_ENV:'test'});
+const {db}=await import('../../packages/db/src/index.ts');const {driveRecognitionRoutes}=await import('../../services/platform-api/src/drive/recognition-routes.ts');const {driveDriversDayRoutes}=await import('../../services/platform-api/src/drive/drivers-day-routes.ts');
+test('existing recognition API and records coexist with enhanced programmes without money changes',async()=>{
+ const app=Fastify();await app.register(cookie);app.addHook('onRequest',async req=>{if(req.headers['x-test-user'])req.auth={userId:req.headers['x-test-user'],sessionId:'test',channel:'WEB',scopes:[]};});app.setErrorHandler((e,_req,reply)=>reply.code(e.statusCode??(e.name==='ZodError'?400:500)).send({error:{message:e.message}}));await driveRecognitionRoutes(app);await driveDriversDayRoutes(app);
+ const users=await Promise.all(['Author','Reviewer','Driver','Other'].map(displayName=>db.user.create({data:{displayName,region:'NG'}})));const [author,reviewer,driver,other]=users;
+ const role=await db.role.create({data:{key:randomUUID(),name:'Isolated merge reviewer',permissions:{create:['operations.mobility.manage','admin.feature_flags'].map(key=>({permission:{connectOrCreate:{where:{key},create:{key}}}}))}}});for(const user of [author,reviewer])await db.userRole.create({data:{userId:user.id,roleId:role.id,scopeKey:'platform'}});await db.driveDriverProfile.create({data:{userId:driver.id,approvalStatus:'APPROVED'}});
+ const base='/v1/admin/drive/recognition',driverBase='/v1/drive/driver/recognition',reason='Isolated merge regression evidence only.';
+ const call=async(method,path,user,payload,key=randomUUID())=>{const r=await app.inject({method,url:path,payload,headers:{'x-test-user':user.id,'idempotency-key':key}});return{status:r.statusCode,body:r.json()};};
+ try{
+  assert.equal((await app.inject({url:base})).statusCode,401);assert.equal((await app.inject({url:'/v1/admin/drive/drivers-day'})).statusCode,401);
+  const input={year:new Date().getFullYear()+1,title:'Existing recognition fixture',hostCity:'Lagos',selectionPolicy:reason,travelTerms:reason,reason};assert.equal((await call('POST',base,other,input)).status,403);
+  const key=randomUUID(),draft=await call('POST',base,author,input,key);assert.equal(draft.status,200);const id=draft.body.programme.id;assert.equal((await call('POST',base,author,input,key)).body.programme.id,id);
+  const approve={version:1,decision:'APPROVED',reason};assert.equal((await call('POST',base+'/'+id+'/decision',author,approve)).status,409);assert.equal((await call('POST',base+'/'+id+'/decision',reviewer,approve)).status,200);
+  const published=(await call('GET',driverBase,driver)).body.programmes.find(p=>p.id===id);assert.equal(published.date,input.year+'-09-30');assert.equal(published.nomination,null);
+  const nominate={version:2,statement:reason,consent:true},nom=(await call('POST',driverBase+'/'+id+'/nominate',driver,nominate)).body.nomination;assert.ok(nom.id);assert.equal((await call('POST',driverBase+'/'+id+'/nominate',driver,nominate)).status,409);
+  assert.equal((await call('POST',base+'/nominations/'+nom.id+'/decision',reviewer,{version:1,decision:'INVITED',reason})).status,200);
+  assert.equal((await call('POST',driverBase+'/nominations/'+nom.id+'/respond',other,{version:2,decision:'ACCEPTED'})).status,409);
+  const responseKey=randomUUID(),accept={version:2,decision:'ACCEPTED'};assert.equal((await call('POST',driverBase+'/nominations/'+nom.id+'/respond',driver,accept,responseKey)).status,200);assert.equal((await call('POST',driverBase+'/nominations/'+nom.id+'/respond',driver,accept,responseKey)).status,200);
+  const before=await db.driveRecognitionNomination.findUnique({where:{id:nom.id}});const enhanced=await call('GET','/v1/admin/drive/drivers-day?market=NG&year='+input.year,author);assert.equal(enhanced.status,200);assert.deepEqual(enhanced.body.programmes,[]);assert.deepEqual(await db.driveRecognitionNomination.findUnique({where:{id:nom.id}}),before);
+  assert.equal((await call('GET',driverBase,other)).body.programmes.find(p=>p.id===id).nomination,null);assert.equal(await db.ledgerTransaction.count(),0);assert.equal(await db.driveDriversDayProgramme.count(),0);assert.ok(await db.auditLog.count({where:{action:{startsWith:'drive.recognition.'}}})>=5);
+ }finally{await app.close();await db.$disconnect();}
+});

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.payment_received",
+  "text": "Trip payment received. Your earnings have been updated.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "bc040c4c5c1ad097301355e4884e0f273239fa6f370301fbf1ae18f1ae907ce7",
+  "file": "el-driver-payment-received-788fe54337a7.wav",
+  "sha256": "788fe54337a7b2da88ab0e1ac01b60821bc21a2c4572ec194c432d1302509620",
+  "durationSeconds": 3.111458333333333,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:18.465Z"
+}

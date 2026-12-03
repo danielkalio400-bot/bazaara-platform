@@ -1,0 +1,1 @@
+export function sumMinor<T>(rows:readonly T[],read:(row:T)=>bigint|null|undefined):number{const total=rows.reduce((sum,row)=>sum+(read(row)??0n),0n);const number=Number(total);if(!Number.isSafeInteger(number))throw new Error('Monetary aggregate exceeds transport range');return number;}

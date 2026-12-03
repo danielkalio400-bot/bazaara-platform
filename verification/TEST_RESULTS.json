@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-14",
+  "overall": "INCOMPLETE",
+  "testSuites": [
+    {
+      "suite": "drive-unit",
+      "tests": 36,
+      "pass": 36,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/drive-unit.log"
+    },
+    {
+      "suite": "client-motion-test",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/client-motion-test.log"
+    },
+    {
+      "suite": "regional-time",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/regional-time.log"
+    },
+    {
+      "suite": "announcements-test",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/announcements-test.log"
+    },
+    {
+      "suite": "launch-integration",
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/launch-integration.log"
+    },
+    {
+      "suite": "finance-integration",
+      "tests": 46,
+      "pass": 42,
+      "fail": 4,
+      "status": "FAILED",
+      "log": "verification/logs/finance-integration.log"
+    },
+    {
+      "suite": "cancellation-integration",
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/cancellation-integration.log"
+    },
+    {
+      "suite": "onboarding-integration",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/onboarding-integration.log"
+    },
+    {
+      "suite": "providers-integration",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/providers-integration.log"
+    },
+    {
+      "suite": "campaigns-integration",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/campaigns-integration.log"
+    },
+    {
+      "suite": "costumes-integration",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/costumes-integration.log"
+    },
+    {
+      "suite": "seasonal-integration",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/seasonal-integration.log"
+    },
+    {
+      "suite": "website-integration",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "status": "PASSED",
+      "log": "verification/logs/website-integration.log"
+    }
+  ],
+  "builds": {
+    "rider": {
+      "exitCode": 0,
+      "log": "verification/logs/rider-build.log"
+    },
+    "driver": {
+      "exitCode": 0,
+      "log": "verification/logs/driver-build.log"
+    },
+    "site": {
+      "exitCode": 0,
+      "log": "verification/logs/site-build.log"
+    },
+    "ops": {
+      "exitCode": 0,
+      "log": "verification/logs/ops-build.log"
+    },
+    "admin": {
+      "exitCode": 0,
+      "log": "verification/logs/admin-build.log"
+    },
+    "api": {
+      "exitCode": 0,
+      "log": "verification/logs/api-build.log"
+    }
+  },
+  "browser": {
+    "engine": "Headless Chromium, isolated authenticated API fixtures",
+    "driveHostedSettingsRoutes": 8,
+    "celebrations": 24,
+    "screenshots": 192,
+    "externalSecurity": "Not captured; existing BazID handoff",
+    "driverEligibilityCases": 9,
+    "physicalDevices": "NOT_EXECUTED"
+  },
+  "powerShellInstaller": {
+    "version": 2,
+    "runtime": "PowerShell 7.4.6 on Linux",
+    "fixtureChecksPassed": 13,
+    "evidence": "verification/reports/installer-v2-tests.json",
+    "windowsPowerShell51": "NOT_EXECUTED",
+    "actualWindowsForcedTermination": "NOT_EXECUTED"
+  },
+  "liveProviders": "NOT_EXECUTED",
+  "fullRequirementAcceptance": "INCOMPLETE"
+}

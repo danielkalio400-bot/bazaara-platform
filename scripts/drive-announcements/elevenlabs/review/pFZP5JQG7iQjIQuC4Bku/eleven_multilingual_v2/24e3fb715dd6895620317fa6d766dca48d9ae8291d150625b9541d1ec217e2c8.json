@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.womens-day",
+  "text": "Celebrating women and the journeys they lead.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "24e3fb715dd6895620317fa6d766dca48d9ae8291d150625b9541d1ec217e2c8",
+  "file": "el-seasonal-womens-day-5d072f511b81.wav",
+  "sha256": "5d072f511b814bb196ae24e8f2b2aac4154661bba3a3bc60c534d5d90e8e43d1",
+  "durationSeconds": 2.6470833333333332,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:12.918Z"
+}

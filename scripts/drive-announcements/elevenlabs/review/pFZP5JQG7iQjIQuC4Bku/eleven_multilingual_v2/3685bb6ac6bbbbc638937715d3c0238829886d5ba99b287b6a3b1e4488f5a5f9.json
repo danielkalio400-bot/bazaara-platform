@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.drivers-day",
+  "text": "Thank you to the drivers behind every journey. Happy Bazaara Drivers' Day!",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "3685bb6ac6bbbbc638937715d3c0238829886d5ba99b287b6a3b1e4488f5a5f9",
+  "file": "el-seasonal-drivers-day-702ea785b16d.wav",
+  "sha256": "702ea785b16d9e273ede6a76a0ca2059115926a340ba80daf992fb6129ba0ca1",
+  "durationSeconds": 4.783291666666667,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:22.786Z"
+}

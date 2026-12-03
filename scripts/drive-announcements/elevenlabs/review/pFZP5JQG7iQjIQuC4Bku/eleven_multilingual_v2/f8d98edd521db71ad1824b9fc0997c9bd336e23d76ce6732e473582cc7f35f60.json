@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.easter-sunday",
+  "text": "Happy Easter! Wishing you joyful journeys.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "f8d98edd521db71ad1824b9fc0997c9bd336e23d76ce6732e473582cc7f35f60",
+  "file": "el-seasonal-easter-sunday-b88dcb8ac805.wav",
+  "sha256": "b88dcb8ac805bc20ea7a6501effd87da11b492344574cbfa58b7a888724250dd",
+  "durationSeconds": 2.5542083333333334,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:15.229Z"
+}

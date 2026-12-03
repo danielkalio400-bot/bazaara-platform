@@ -1,0 +1,83 @@
+{
+  "ecosystem": 2,
+  "name": "Social, Media & Communication",
+  "status": "INDEPENDENT_PRODUCT_BETA_1",
+  "products": [
+    "BChat",
+    "ZimZam",
+    "BTune",
+    "Bicord",
+    "BazCut",
+    "BSend",
+    "Biflix"
+  ],
+  "ports": {
+    "BChat": 3013,
+    "ZimZam": 3014,
+    "BTune": 3015,
+    "Bicord": 3017,
+    "BazCut": 3018,
+    "BSend": 3019,
+    "Biflix": 3055
+  },
+  "retired": {
+    "BazForum": 3016,
+    "reason": "Merged into Bicord"
+  },
+  "sharedInfrastructure": [
+    "BazID authentication",
+    "platform-api",
+    "media-storage",
+    "notifications",
+    "security-risk"
+  ],
+  "independenceRule": "Each product has its own UI, navigation and workflow. Shared infrastructure must not create user-flow dependencies between products.",
+  "currentMilestone": "INDEPENDENT_PRODUCT_BETA_1",
+  "productionGates": [
+    "media-malware-scanning",
+    "video-audio-transcoding",
+    "moderation-operations-console",
+    "multi-instance-realtime-fanout",
+    "load-and-browser-testing"
+  ],
+  "researchUpgrade": "R1 preview installed; runtime and browser validation pending.",
+  "plannedProducts": [
+    {
+      "name": "BazGames",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/bazgames-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "BMessage",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    },
+    {
+      "name": "Phone",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    }
+  ],
+  "plannedProductsNote": "Catalog reconciliation proposals only; products[] remains authoritative for existing assignment and build gates are unchanged.",
+  "buildGate": "BLOCKED_UNTIL_ECOSYSTEM_1_STABLE",
+  "milestoneInterpretation": "Independent Product Beta 1 is a prototype milestone, not permission to promote a production release or bypass ecosystem gates.",
+  "workspaceCompatibility": {
+    "BChat": "apps/bazchat-web",
+    "ZimZam": "apps/bazclips-web",
+    "BTune": "apps/baztune-web",
+    "Bicord": "apps/bazcircle-web",
+    "BazCut": "apps/bazcut-web",
+    "BSend": "apps/bazsend-web",
+    "Biflix": "apps/biflix-web"
+  },
+  "legacyCompatibility": {
+    "BazForum": "apps/bazforum-web",
+    "port": 3016,
+    "launch": "RETIRED_NOT_LAUNCHED",
+    "mergedInto": "Bicord"
+  }
+}

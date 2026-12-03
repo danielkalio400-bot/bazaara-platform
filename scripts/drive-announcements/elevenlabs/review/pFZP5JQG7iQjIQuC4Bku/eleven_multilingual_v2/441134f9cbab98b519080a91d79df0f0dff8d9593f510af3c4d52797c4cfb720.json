@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.at_pickup",
+  "text": "Arrival confirmed. Enter the rider’s pickup PIN when they are ready to start the trip.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "441134f9cbab98b519080a91d79df0f0dff8d9593f510af3c4d52797c4cfb720",
+  "file": "el-driver-at-pickup-16055b8398e1.wav",
+  "sha256": "16055b8398e17bd17f9ec3621b68cb00ad4c5c3f11df70466e306a7e26880fcc",
+  "durationSeconds": 4.783291666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:14.172Z"
+}

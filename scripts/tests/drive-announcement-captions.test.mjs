@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createCaptionGate} from '../../packages/drive-ui/src/announcements/captions.mjs';
+const event={key:'fixture-trip:started',title:'Trip started',text:'Your trip has started.',expiresAt:200};
+test('valid captions do not require audio preferences or an unlocked player and deduplicate independently',()=>{const gate=createCaptionGate(()=>100);assert.deepEqual(gate.accept(event),{key:event.key,title:event.title,text:event.text});assert.equal(gate.accept(event),null);gate.clear();assert.ok(gate.accept(event));});
+test('expired, invalidated and navigation-only events do not become captions',()=>{const gate=createCaptionGate(()=>100);for(const change of [{expiresAt:99},{valid:()=>false},{navigation:true}])assert.equal(gate.accept({...event,...change}),null);assert.ok(gate.accept(event));});

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.replacement_search",
+  "text": "We are finding another driver for you.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "7728fdd55e24d2efcd9321742aebe72026a2c01aa891cdc2471fc7676211fef9",
+  "file": "el-rider-replacement-search-b8f6a14a2518.wav",
+  "sha256": "b8f6a14a25183bfe01fbe91fb0325bdd34185efdadde0f699347a7a95f3ff9f9",
+  "durationSeconds": 1.9969166666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:12.454Z"
+}

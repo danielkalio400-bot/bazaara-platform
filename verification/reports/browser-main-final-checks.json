@@ -1,0 +1,187 @@
+[
+  {
+    "screen": "Rider Home",
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "unwantedHeaderVisible": false,
+    "overflow": false
+  },
+  {
+    "screen": "Rider Home",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "unwantedHeaderVisible": false,
+    "overflow": false
+  },
+  {
+    "screen": "Rider Home",
+    "viewport": {
+      "width": 820,
+      "height": 1180
+    },
+    "unwantedHeaderVisible": false,
+    "overflow": false
+  },
+  {
+    "test": "Keyboard panel heights and pointer release snap",
+    "collapsed": 24,
+    "expanded": 92,
+    "settled": 58
+  },
+  {
+    "test": "Reduced-motion keyboard collapse",
+    "value": 24
+  },
+  {
+    "test": "Light, Dark and System persist independently of the assigned Halloween event",
+    "passed": true
+  },
+  {
+    "event": "new-year",
+    "label": "New Year’s Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "valentines",
+    "label": "Valentine’s Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "womens-day",
+    "label": "International Women’s Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "mothers-day",
+    "label": "Mother’s Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "april-fools",
+    "label": "April Fools’ Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "palm-sunday",
+    "label": "Palm Sunday",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "good-friday",
+    "label": "Good Friday",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "easter-sunday",
+    "label": "Easter Sunday",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "easter-monday",
+    "label": "Easter Monday",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "workers-day",
+    "label": "Workers’ Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "africa-day",
+    "label": "Africa Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "childrens-day",
+    "label": "Children’s Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "fathers-day",
+    "label": "Father’s Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "democracy-day",
+    "label": "Democracy Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "friendship-day",
+    "label": "International Friendship Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "youth-day",
+    "label": "International Youth Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "independence-day",
+    "label": "Nigeria Independence Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "teachers-day",
+    "label": "World Teachers’ Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "halloween",
+    "label": "Halloween",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "christmas-eve",
+    "label": "Christmas Eve",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "christmas-day",
+    "label": "Christmas Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "boxing-day",
+    "label": "Boxing Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "new-years-eve",
+    "label": "New Year’s Eve",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  },
+  {
+    "event": "drivers-day",
+    "label": "Bazaara Drivers’ Day",
+    "renderedPages": 1,
+    "security": "Existing BazID destination remains external; not included as a fabricated ninth page."
+  }
+]

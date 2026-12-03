@@ -1,0 +1,101 @@
+[
+  {
+    "state": "MISSING",
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "MISSING",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "MISSING",
+    "viewport": {
+      "width": 820,
+      "height": 1180
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "PENDING",
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "PENDING",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "PENDING",
+    "viewport": {
+      "width": 820,
+      "height": 1180
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "REJECTED",
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "REJECTED",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  },
+  {
+    "state": "REJECTED",
+    "viewport": {
+      "width": 820,
+      "height": 1180
+    },
+    "homeFirst": true,
+    "documentsRedirect": true,
+    "geolocationCalls": 0,
+    "returnedHome": true
+  }
+]

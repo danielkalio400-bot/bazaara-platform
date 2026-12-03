@@ -1,0 +1,16 @@
+export const SERVICE_OPERATIONS={weather:['forecast'],flights:['search'],hotels:['search'],booking:['availability'],transit:['routes'],voice:['transcribe'],nova:['assist'],translate:['translate'],lens:['analyze']};
+export function providerConfiguration(env){return Object.fromEntries(Object.keys(SERVICE_OPERATIONS).map(service=>{const raw=env['BAZAARA_INTERNET_'+service.toUpperCase()+'_URL'];let url=null;try{const u=new URL(raw);if((u.protocol==='https:'||env.NODE_ENV!=='production'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)&&u.protocol==='http:')&&!u.username&&!u.password)url=u.href;}catch{}return [service,{url,token:env['BAZAARA_INTERNET_'+service.toUpperCase()+'_TOKEN']||'',configured:!!url}]}));}
+export function validateServiceRequest(body){if(!body||typeof body!=='object'||Array.isArray(body))throw Error('Invalid request.');const {service,operation,input}=body;if(typeof service!=='string'||!Object.hasOwn(SERVICE_OPERATIONS,service)||!SERVICE_OPERATIONS[service].includes(operation))throw Error('Unsupported service operation.');if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length>20)throw Error('Invalid input.');for(const [key,value]of Object.entries(input)){if(key.length>80||typeof value!=='string'&&typeof value!=='number'&&typeof value!=='boolean')throw Error('Unsupported input field.');if(typeof value==='string'&&value.length>20000)throw Error('Input too long.');if(typeof value==='number'&&!Number.isFinite(value))throw Error('Invalid number.');}if(JSON.stringify(input).length>24000)throw Error('Input too long.');return{service,operation,input};}
+export function publicProviderStatus(env){const providers=providerConfiguration(env);return Object.fromEntries(Object.entries(providers).map(([key,value])=>[key,{configured:value.configured,operations:SERVICE_OPERATIONS[key]}]));}
+export function sameOrigin(request,publicOrigin){try{const url=new URL(publicOrigin||request.url);if(!publicOrigin){const host=request.headers.get('host');if(host){if(/[\s\\/#?@]/.test(host))return false;url.host=host;}}return request.headers.get('origin')===url.origin;}catch{return false;}}
+export async function boundedBody(source,limit,timeoutMs=15000){
+ const declared=source.headers.get('content-length');
+ if(declared&&(!/^\d+$/.test(declared)||Number(declared)>limit)){await source.body?.cancel();throw Error('Body too large.');}
+ if(!source.body)return '';
+ const reader=source.body.getReader(),chunks=[];let size=0,timedOut=false;
+ const timer=setTimeout(()=>{timedOut=true;void reader.cancel();},timeoutMs);
+ try{while(true){const {value,done}=await reader.read();if(timedOut)throw Error('Body timed out.');if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw Error('Body too large.');}chunks.push(value);}const bytes=new Uint8Array(size);let position=0;for(const chunk of chunks){bytes.set(chunk,position);position+=chunk.byteLength;}return new TextDecoder().decode(bytes);}
+ finally{clearTimeout(timer);reader.releaseLock();}
+}
+const buckets=new Map();
+export function consumeRateLimit(key,now=Date.now()){for(const [id,bucket]of buckets)if(bucket.until<=now)buckets.delete(id);const bucket=buckets.get(key)||{used:0,until:now+60000};bucket.used++;buckets.set(key,bucket);return bucket.used<=30;}

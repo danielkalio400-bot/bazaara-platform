@@ -1,0 +1,99 @@
+{
+  "runtime": "PowerShell 7.4.6 on Linux",
+  "windowsPowerShell51": "NOT_EXECUTED",
+  "fixtureRoot": "/tmp/bazaara-installer-v2-gdczi1vu",
+  "tests": [
+    {
+      "test": "dry-run",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nWhat if: Performing the operation \"Back up and install 246 source files\" on target \"/tmp/bazaara-installer-v2-gdczi1vu/project\".\n"
+    },
+    {
+      "test": "automatic-project-detection",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nWhat if: Performing the operation \"Back up and install 246 source files\" on target \"/tmp/bazaara-installer-v2-gdczi1vu/project\".\n"
+    },
+    {
+      "test": "install",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nBackup and recovery journal: /tmp/bazaara-installer-v2-gdczi1vu/project/.bazaara-backups/drive-seasonal-20261114-234708-dd5777ae9f064d3885be40c989a826ce\nInstalled 246 files. Source backup: /tmp/bazaara-installer-v2-gdczi1vu/project/.bazaara-backups/drive-seasonal-20261114-234708-dd5777ae9f064d3885be40c989a826ce\nNext: stop the API, then run scripts/Repair-Bazaara-Drive-Setup.ps1 with -ApplyMigrations to create a checked database backup, regenerate Prisma and apply migrations. The source installer did not migrate a database, commit, push or deploy.\n"
+    },
+    {
+      "test": "already-current",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nAll update files already match. No files were changed.\n"
+    },
+    {
+      "test": "rollback",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Source recovery completed. Database records were not changed.\n"
+    },
+    {
+      "test": "failure-rolls-back-applied-files",
+      "passed": true,
+      "exitCode": 1,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nBackup and recovery journal: /tmp/bazaara-installer-v2-gdczi1vu/project/.bazaara-backups/drive-seasonal-20261114-234711-69736107badf465da1642d8f26e64bc2\nSource recovery completed. Database records were not changed.\nException: /tmp/bazaara-installer-v2-gdczi1vu/package/scripts/Install-Drive-Seasonal-Integration.ps1:131\nLine |\n 131 |      throw \"Installation stopped. Preserve backup $backup. $failure\"\n     |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Installation stopped. Preserve backup\n     | /tmp/bazaara-installer-v2-gdczi1vu/project/.bazaara-backups/drive-seasonal-20261114-234711-69736107badf465da1642d8f26e64bc2. INJECTED FIXTURE FAILURE\n"
+    },
+    {
+      "test": "unknown-local-conflict",
+      "passed": true,
+      "exitCode": 1,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\npackages/drive-ui/src/Account.tsx\nException: /tmp/bazaara-installer-v2-gdczi1vu/package/scripts/Install-Drive-Seasonal-Integration.ps1:98\nLine |\n  98 |  \u2026 iewedFiles){throw 'Unknown local changes conflict with this update. N \u2026\n     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Unknown local changes conflict with this update. No files were changed.\n     | Review them before using -ReplaceReviewedFiles.\n"
+    },
+    {
+      "test": "corrupt-payload",
+      "passed": true,
+      "exitCode": 1,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nException: /tmp/bazaara-installer-v2-gdczi1vu/package/scripts/Install-Drive-Seasonal-Integration.ps1:83\nLine |\n  83 |  \u2026  -ne $file.sha256){throw \"Package integrity check failed: $relative\"}\n     |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Package integrity check failed: packages/drive-ui/src/Account.tsx\n"
+    },
+    {
+      "test": "path-traversal",
+      "passed": true,
+      "exitCode": 1,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nException: /tmp/bazaara-installer-v2-gdczi1vu/package/scripts/Install-Drive-Seasonal-Integration.ps1:24\nLine |\n  24 |  \u2026 atch '(?:^|/)\\.{1,2}(?:/|$)'){throw \"Unsafe package path: $Relative\"}\n     |                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Unsafe package path: ../outside.txt\n"
+    },
+    {
+      "test": "array-instead-of-path",
+      "passed": true,
+      "exitCode": 1,
+      "output": "Bazaara Drive source installer v3\nException: /tmp/bazaara-installer-v2-gdczi1vu/package/scripts/Install-Drive-Seasonal-Integration.ps1:71\nLine |\n  71 |  \u2026 t [string]){throw 'Invalid manifest: each file record must contain on \u2026\n     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Invalid manifest: each file record must contain one string path.\n"
+    },
+    {
+      "test": "nested-file-containers",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nWhat if: Performing the operation \"Back up and install 246 source files\" on target \"/tmp/bazaara-installer-v2-gdczi1vu/project\".\n"
+    },
+    {
+      "test": "partial-install-recovery",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Source recovery completed. Database records were not changed.\n"
+    },
+    {
+      "test": "recovery-preserves-later-edits",
+      "passed": true,
+      "exitCode": 1,
+      "output": "Exception: /tmp/bazaara-installer-v2-gdczi1vu/package/scripts/Install-Drive-Seasonal-Integration.ps1:41\nLine |\n  41 |  \u2026 item.after){throw \"Recovery refused because of later local changes: $ \u2026\n     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n     | Recovery refused because of later local changes:\n     | packages/drive-ui/src/Account.tsx\n"
+    },
+    {
+      "test": "upgrade-from-installed-v2",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Bazaara Drive source installer v3\nValidated manifest structure: 246 individual file records.\nBackup and recovery journal: /tmp/bazaara-installer-v2-gdczi1vu/project/.bazaara-backups/drive-seasonal-20261114-234719-865c0d55a62e464abafaff42f8bd4a88\nInstalled 50 files. Source backup: /tmp/bazaara-installer-v2-gdczi1vu/project/.bazaara-backups/drive-seasonal-20261114-234719-865c0d55a62e464abafaff42f8bd4a88\nNext: stop the API, then run scripts/Repair-Bazaara-Drive-Setup.ps1 with -ApplyMigrations to create a checked database backup, regenerate Prisma and apply migrations. The source installer did not migrate a database, commit, push or deploy.\n"
+    },
+    {
+      "test": "rollback-upgrade-to-installed-v2",
+      "passed": true,
+      "exitCode": 0,
+      "output": "Source recovery completed. Database records were not changed.\n"
+    }
+  ],
+  "allPassed": true,
+  "scope": "Source installation only; actual Windows execution and forced process termination remain unverified."
+}

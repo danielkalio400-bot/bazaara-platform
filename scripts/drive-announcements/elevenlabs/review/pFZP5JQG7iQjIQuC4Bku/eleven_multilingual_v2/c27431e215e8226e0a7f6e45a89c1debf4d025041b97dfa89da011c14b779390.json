@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.april-fools",
+  "text": "No tricks - just journeys. Happy April Fools' Day!",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "c27431e215e8226e0a7f6e45a89c1debf4d025041b97dfa89da011c14b779390",
+  "file": "el-seasonal-april-fools-76f769dc1e8f.wav",
+  "sha256": "76f769dc1e8f8ee3c3c20c5c441e638d0bd2c8431d1057c2d637603514f723ed",
+  "durationSeconds": 4.272458333333334,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:13.898Z"
+}

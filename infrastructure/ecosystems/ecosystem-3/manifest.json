@@ -1,0 +1,173 @@
+{
+  "ecosystem": 3,
+  "name": "Intelligence, Productivity & Infrastructure",
+  "status": "RESERVED_NOT_BUILDING",
+  "products": [
+    "Bazaara.com",
+    "Nova",
+    "Maps",
+    "Translate",
+    "News",
+    "Bmail",
+    "Meet",
+    "Calendar",
+    "Contacts",
+    "Docs",
+    "Sheets",
+    "Slides",
+    "Forms",
+    "Notes",
+    "Box",
+    "Vault",
+    "Photos",
+    "Studio",
+    "Bazaara AI",
+    "Spaces",
+    "Boards",
+    "Projects",
+    "Flow",
+    "Workspace",
+    "Sites",
+    "Code",
+    "Cloud",
+    "Creator Hub",
+    "Seller OS",
+    "Business OS",
+    "Bazaara One"
+  ],
+  "implementationGate": "DO_NOT_BUILD_UNTIL_ECOSYSTEM_2_STABLE",
+  "identityFoundation": {
+    "BazID": "global identity",
+    "Bmail": "mailbox service eventually activates BazID-reserved @bmail.com addresses"
+  },
+  "plannedProducts": [
+    {
+      "name": "Admin",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/admin-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "Analytics",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/analytics-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "BazLenz",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/bazlens-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "BazShield",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/bazshield-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "BazStore",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/bazstore-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "Browser",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    },
+    {
+      "name": "Dev",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    },
+    {
+      "name": "Groups",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/groups-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "Jobs",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    },
+    {
+      "name": "Learn",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/learn-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "Marketplace",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/marketplace-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "PDF",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    },
+    {
+      "name": "School",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "workspaceEvidence": "NO_DEDICATED_WEB_FOLDER_IN_2026_10_08_AUDIT"
+    },
+    {
+      "name": "Search",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/search-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    },
+    {
+      "name": "Tasks",
+      "assignment": "PROPOSED_NOT_ACTIVE",
+      "source": "Bazaara Ecosystem Book 2.2 (75-product catalog)",
+      "knownWorkspace": "apps/tasks-web",
+      "workspaceEvidence": "FOLDER_PRESENT_IN_2026_10_08_AUDIT_NOT_RUNTIME_VERIFIED"
+    }
+  ],
+  "plannedProductsNote": "Catalog reconciliation proposals only; products[] remains authoritative for existing assignment and build gates are unchanged.",
+  "workspaceInterpretation": "Some prototype folders already exist; reserved production status and implementationGate remain in force.",
+  "preExistingPrototypeFolders": [
+    "apps/bazaara-web",
+    "apps/bmap-web",
+    "apps/translate-web",
+    "apps/news-web",
+    "apps/bmail-web",
+    "apps/bazmeet-web",
+    "apps/calendar-web",
+    "apps/contacts-web",
+    "apps/docs-web",
+    "apps/sheets-web",
+    "apps/slides-web",
+    "apps/forms-web",
+    "apps/notes-web",
+    "apps/box-web",
+    "apps/vault-web",
+    "apps/photos-web",
+    "apps/spaces-web",
+    "apps/boards-web",
+    "apps/projects-web",
+    "apps/flow-web",
+    "apps/workspace-web",
+    "apps/sites-web",
+    "apps/bcloud-web",
+    "apps/one-web"
+  ]
+}

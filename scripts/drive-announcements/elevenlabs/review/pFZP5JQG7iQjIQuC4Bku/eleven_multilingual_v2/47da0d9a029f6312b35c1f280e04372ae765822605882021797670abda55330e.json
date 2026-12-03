@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.reached_pickup",
+  "text": "You have reached the pickup location. Mark your arrival when safely parked.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "47da0d9a029f6312b35c1f280e04372ae765822605882021797670abda55330e",
+  "file": "el-driver-reached-pickup-5c7e1aac2529.wav",
+  "sha256": "5c7e1aac252945bad082a2da90e05ba9eeef6294a05868ae2d8cab44b9cce7bf",
+  "durationSeconds": 4.551125,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:13.546Z"
+}

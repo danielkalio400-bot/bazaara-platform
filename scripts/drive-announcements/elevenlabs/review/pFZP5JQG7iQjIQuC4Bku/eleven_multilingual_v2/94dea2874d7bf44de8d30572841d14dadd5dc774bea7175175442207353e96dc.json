@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.arrived",
+  "text": "Your driver is at your pickup location. Please check your remaining free waiting time in the app.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "94dea2874d7bf44de8d30572841d14dadd5dc774bea7175175442207353e96dc",
+  "file": "el-rider-arrived-85d5fcbbc057.wav",
+  "sha256": "85d5fcbbc057fa3c680de20173cccd2f50a9569ff44b7523ab658d0a6f70cc3b",
+  "durationSeconds": 5.154833333333333,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:07.148Z"
+}

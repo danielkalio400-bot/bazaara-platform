@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.africa-day",
+  "text": "Celebrating Africa's people, cultures and journeys.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "56691523f199354ea5d40d77d607bdb33cb617e2d7c90d848d9d88150f06ed91",
+  "file": "el-seasonal-africa-day-2c8ef93b11e5.wav",
+  "sha256": "2c8ef93b11e50b6581bf17eefc6b986c5a8df1119d75f727ee1ba155be6d08b7",
+  "durationSeconds": 3.111458333333333,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:16.633Z"
+}

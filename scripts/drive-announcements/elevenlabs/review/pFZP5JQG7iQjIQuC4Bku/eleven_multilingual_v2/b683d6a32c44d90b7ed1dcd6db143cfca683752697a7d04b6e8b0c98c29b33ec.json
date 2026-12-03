@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.mothers-day",
+  "text": "Happy Mother's Day from Bazaara.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "b683d6a32c44d90b7ed1dcd6db143cfca683752697a7d04b6e8b0c98c29b33ec",
+  "file": "el-seasonal-mothers-day-1ee51ddbf3b5.wav",
+  "sha256": "1ee51ddbf3b550ef5fb76724e1027a8abed0d3b9f1f5b9c13532668970d8c567",
+  "durationSeconds": 2.13625,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:13.284Z"
+}

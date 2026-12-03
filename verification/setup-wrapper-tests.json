@@ -1,0 +1,89 @@
+{
+  "runtime": "PowerShell 7.4.6/Linux",
+  "dockerAndNode": "mocked for wrapper sequencing; actual Node/Prisma checked separately",
+  "windowsPowerShell51": "NOT_EXECUTED",
+  "databaseBackupRestore": "NOT_EXECUTED",
+  "tests": [
+    {
+      "test": "check-only",
+      "passed": true,
+      "exitCode": 0,
+      "calls": [
+        "node --env-file=.env ./scripts/drive-setup-check.mjs target",
+        "node ./scripts/db-command.mjs validate",
+        "node ./scripts/db-command.mjs generate",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs models",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs tables",
+        "node ./scripts/db-command.mjs status"
+      ]
+    },
+    {
+      "test": "backup-and-deploy",
+      "passed": true,
+      "exitCode": 0,
+      "calls": [
+        "node --env-file=.env ./scripts/drive-setup-check.mjs target",
+        "docker ps --format {{json .}}",
+        "docker exec bazaara-postgres printenv POSTGRES_USER",
+        "docker exec bazaara-postgres pg_dump --username postgres --dbname bazaara --format custom --file /tmp/bazaara-drive-52e264c4dbbb44bfa69bd770442acb79.dump",
+        "docker exec bazaara-postgres pg_restore --list /tmp/bazaara-drive-52e264c4dbbb44bfa69bd770442acb79.dump",
+        "docker cp bazaara-postgres:/tmp/bazaara-drive-52e264c4dbbb44bfa69bd770442acb79.dump /workspace/scratch/071b6e53f54e/tmp/drive-setup-fixtures-i_6uiqng/database-backups/bazaara-20261115-002634-52e264c4dbbb44bfa69bd770442acb79.dump",
+        "node ./scripts/db-command.mjs validate",
+        "node ./scripts/db-command.mjs generate",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs models",
+        "node ./scripts/db-command.mjs deploy",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs tables",
+        "node ./scripts/db-command.mjs status"
+      ]
+    },
+    {
+      "test": "backup-failure",
+      "passed": true,
+      "exitCode": 1,
+      "calls": [
+        "node --env-file=.env ./scripts/drive-setup-check.mjs target",
+        "docker ps --format {{json .}}",
+        "docker exec bazaara-postgres printenv POSTGRES_USER",
+        "docker exec bazaara-postgres pg_dump --username postgres --dbname bazaara --format custom --file /tmp/bazaara-drive-4cd83c50f32b4c8384364734fa14ec2a.dump"
+      ]
+    },
+    {
+      "test": "deploy-failure",
+      "passed": true,
+      "exitCode": 1,
+      "calls": [
+        "node --env-file=.env ./scripts/drive-setup-check.mjs target",
+        "docker ps --format {{json .}}",
+        "docker exec bazaara-postgres printenv POSTGRES_USER",
+        "docker exec bazaara-postgres pg_dump --username postgres --dbname bazaara --format custom --file /tmp/bazaara-drive-bf75d909a9eb4c83820ce1f18b36a346.dump",
+        "docker exec bazaara-postgres pg_restore --list /tmp/bazaara-drive-bf75d909a9eb4c83820ce1f18b36a346.dump",
+        "docker cp bazaara-postgres:/tmp/bazaara-drive-bf75d909a9eb4c83820ce1f18b36a346.dump /workspace/scratch/071b6e53f54e/tmp/drive-setup-fixtures-i_6uiqng/database-backups/bazaara-20261115-002635-bf75d909a9eb4c83820ce1f18b36a346.dump",
+        "node ./scripts/db-command.mjs validate",
+        "node ./scripts/db-command.mjs generate",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs models",
+        "node ./scripts/db-command.mjs deploy"
+      ]
+    },
+    {
+      "test": "missing-tables",
+      "passed": true,
+      "exitCode": 1,
+      "calls": [
+        "node --env-file=.env ./scripts/drive-setup-check.mjs target",
+        "node ./scripts/db-command.mjs validate",
+        "node ./scripts/db-command.mjs generate",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs models",
+        "node --env-file=.env ./scripts/drive-setup-check.mjs tables"
+      ]
+    },
+    {
+      "test": "ambiguous-container",
+      "passed": true,
+      "exitCode": 1,
+      "calls": [
+        "node --env-file=.env ./scripts/drive-setup-check.mjs target",
+        "docker ps --format {{json .}}"
+      ]
+    }
+  ]
+}

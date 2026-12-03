@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.good-friday",
+  "text": "Wishing you a peaceful Good Friday.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "f2920d283bef6b314d135b92edf3ee0d605fee54f71091bec43e0d4b828d5ff3",
+  "file": "el-seasonal-good-friday-00e23fc4e5c7.wav",
+  "sha256": "00e23fc4e5c7cca454746fba77c6005fdd0e4762e34015bfd81493e15612be70",
+  "durationSeconds": 1.9969166666666667,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:14.748Z"
+}

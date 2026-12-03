@@ -1,0 +1,7 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { createSignDraft, readSignDraft, recordConsentPreview, updateDocumentLabel } from "../services/domain.ts";
+import { localActor } from "../services/staging.ts";
+const now = 1791504000000; const owner = localActor(["sign:requests:write", "sign:requests:read", "sign:consent"]); const signer = { ...owner, subject: "recipient" };
+const draft = () => createSignDraft(owner, { id: "s1", documentLabel: "Synthetic document", recipientSubject: "recipient" }, now).value;
+test("consent requires recipient identity and explicit fresh action", () => { assert.equal(recordConsentPreview(signer, draft(), false, now).ok, false); assert.equal(recordConsentPreview(owner, draft(), true, now).code, "forbidden"); const result = recordConsentPreview(signer, draft(), true, now); assert.equal(result.value.legalSignatureApplied, false); assert.equal(result.value.status, "consent-preview"); assert.equal(recordConsentPreview(signer, result.value, true, now).ok, false); });
+test("unrelated subjects cannot read documents and consent previews cannot be edited", () => { assert.equal(readSignDraft({ ...owner, subject: "stranger" }, draft(), now).code, "forbidden"); const preview = recordConsentPreview(signer, draft(), true, now).value; assert.equal(updateDocumentLabel(owner, preview, "edited", now).ok, false); assert.equal(updateDocumentLabel(owner, { ...draft(), status: "completed" }, "edited", now).ok, false); });

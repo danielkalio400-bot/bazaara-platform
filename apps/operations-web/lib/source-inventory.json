@@ -1,0 +1,546 @@
+{
+  "inspectedAt": "2026-10-29",
+  "sourceArchive": "Bazaara-Full-Project-20261028-201240-dc5d82.zip",
+  "apps": [
+    {
+      "id": "search",
+      "manifest": "apps/search-web/package.json",
+      "packageName": "@bazaara/search-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bmap",
+      "manifest": "apps/bmap-web/package.json",
+      "packageName": "@bazaara/bmap-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "translate",
+      "manifest": "apps/translate-web/package.json",
+      "packageName": "@bazaara/translate-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "news",
+      "manifest": "apps/news-web/package.json",
+      "packageName": "@bazaara/news-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazlens",
+      "manifest": "apps/bazlens-web/package.json",
+      "packageName": "@bazaara/bazlens-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bmail",
+      "manifest": "apps/bmail-web/package.json",
+      "packageName": "@bazaara/bmail-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazmeet",
+      "manifest": "apps/bazmeet-web/package.json",
+      "packageName": "@bazaara/bazmeet-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bchat",
+      "manifest": "apps/bchat-web/package.json",
+      "packageName": "@bazaara/bchat-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bicord",
+      "manifest": "apps/bicord-web/package.json",
+      "packageName": "@bazaara/bicord-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "zimzam",
+      "manifest": "apps/zimzam-web/package.json",
+      "packageName": "@bazaara/zimzam-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazclips",
+      "manifest": "apps/bazclips-web/package.json",
+      "packageName": "@bazaara/bazclips-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "baztune",
+      "manifest": "apps/baztune-web/package.json",
+      "packageName": "@bazaara/baztune-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazcircle",
+      "manifest": "apps/bazcircle-web/package.json",
+      "packageName": "@bazaara/bazcircle-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazcut",
+      "manifest": "apps/bazcut-web/package.json",
+      "packageName": "@bazaara/bazcut-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazsend",
+      "manifest": "apps/bazsend-web/package.json",
+      "packageName": "@bazaara/bazsend-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "biflix",
+      "manifest": "apps/biflix-web/package.json",
+      "packageName": "@bazaara/biflix-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "calendar",
+      "manifest": "apps/calendar-web/package.json",
+      "packageName": "@bazaara/calendar-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "contacts",
+      "manifest": "apps/contacts-web/package.json",
+      "packageName": "@bazaara/contacts-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "docs",
+      "manifest": "apps/docs-web/package.json",
+      "packageName": "@bazaara/docs-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "sheets",
+      "manifest": "apps/sheets-web/package.json",
+      "packageName": "@bazaara/sheets-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "slides",
+      "manifest": "apps/slides-web/package.json",
+      "packageName": "@bazaara/slides-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "forms",
+      "manifest": "apps/forms-web/package.json",
+      "packageName": "@bazaara/forms-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "notes",
+      "manifest": "apps/notes-web/package.json",
+      "packageName": "@bazaara/notes-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "tasks",
+      "manifest": "apps/tasks-web/package.json",
+      "packageName": "@bazaara/tasks-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "learn",
+      "manifest": "apps/learn-web/package.json",
+      "packageName": "@bazaara/learn-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazforum",
+      "manifest": "apps/bazforum-web/package.json",
+      "packageName": "@bazaara/bazforum-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "vault",
+      "manifest": "apps/vault-web/package.json",
+      "packageName": "@bazaara/vault-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "photos",
+      "manifest": "apps/photos-web/package.json",
+      "packageName": "@bazaara/photos-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazshield",
+      "manifest": "apps/bazshield-web/package.json",
+      "packageName": "@bazaara/bazshield-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazgames",
+      "manifest": "apps/bazgames-web/package.json",
+      "packageName": "@bazaara/bazgames-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "studio",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "workspace",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/"
+    },
+    {
+      "id": "spaces",
+      "manifest": "apps/spaces-web/package.json",
+      "packageName": "@bazaara/spaces-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "boards",
+      "manifest": "apps/boards-web/package.json",
+      "packageName": "@bazaara/boards-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "projects",
+      "manifest": "apps/projects-web/package.json",
+      "packageName": "@bazaara/projects-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "flow",
+      "manifest": "apps/flow-web/package.json",
+      "packageName": "@bazaara/flow-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "groups",
+      "manifest": "apps/groups-web/package.json",
+      "packageName": "@bazaara/groups-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "sites",
+      "manifest": "apps/sites-web/package.json",
+      "packageName": "@bazaara/sites-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bcloud",
+      "manifest": "apps/bcloud-web/package.json",
+      "packageName": "@bazaara/bcloud-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "admin",
+      "manifest": "apps/admin-web/package.json",
+      "packageName": "@bazaara/admin-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "marketplace",
+      "manifest": "apps/marketplace-web/package.json",
+      "packageName": "@bazaara/marketplace-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazstore",
+      "manifest": "apps/bazstore-web/package.json",
+      "packageName": "@bazaara/bazstore-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "one",
+      "manifest": "apps/one-web/package.json",
+      "packageName": "@bazaara/one-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "analytics",
+      "manifest": "apps/analytics-web/package.json",
+      "packageName": "@bazaara/analytics-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazservices",
+      "manifest": "apps/bazservices-web/package.json",
+      "packageName": "@bazaara/bazservices-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "wallet",
+      "manifest": "apps/pay-web/package.json",
+      "packageName": "@bazaara/pay-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "business",
+      "manifest": "apps/business-web/package.json",
+      "packageName": "@bazaara/business-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "code",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazaara",
+      "manifest": "apps/bazaara-web/package.json",
+      "packageName": "@bazaara/bazaara-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazid",
+      "manifest": "apps/bazid-web/package.json",
+      "packageName": "@bazaara/bazid-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "operations",
+      "manifest": "apps/operations-web/package.json",
+      "packageName": "@bazaara/operations-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "shopping",
+      "manifest": "apps/shopping-web/package.json",
+      "packageName": "@bazaara/shopping-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "grocery",
+      "manifest": "apps/grocery-web/package.json",
+      "packageName": "@bazaara/grocery-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "food",
+      "manifest": "apps/food-web/package.json",
+      "packageName": "@bazaara/food-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "logistics",
+      "manifest": "apps/logistics-web/package.json",
+      "packageName": "@bazaara/logistics-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "drive",
+      "manifest": "apps/drive-web/package.json",
+      "packageName": "@bazaara/drive-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "pharmacy",
+      "manifest": "apps/pharmacy-web/package.json",
+      "packageName": "@bazaara/pharmacy-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "bazasport",
+      "manifest": "apps/bazasport-web/package.json",
+      "packageName": "@bazaara/bazasport-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "box",
+      "manifest": "apps/box-web/package.json",
+      "packageName": "@bazaara/box-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "nova",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "browser",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/browser"
+    },
+    {
+      "id": "pdf",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "places",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/places"
+    },
+    {
+      "id": "transit",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/transit"
+    },
+    {
+      "id": "auto",
+      "manifest": "apps/auto-web/package.json",
+      "packageName": "@bazaara/auto-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "travel",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/travel"
+    },
+    {
+      "id": "flights",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/flights"
+    },
+    {
+      "id": "hotels",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/hotels"
+    },
+    {
+      "id": "booking",
+      "manifest": "apps/booking-web/package.json",
+      "packageName": "@bazaara/booking-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "property",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "jobs",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "school",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "family",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "kids",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "health",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "care",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "developer",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "dev",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "weather",
+      "manifest": "apps/weather-web/package.json",
+      "packageName": "@bazaara/weather-web",
+      "workspaceRoute": null
+    },
+    {
+      "id": "phone",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "home",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "gov",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    },
+    {
+      "id": "events",
+      "manifest": "apps/expansion/bazaara-events/package.json",
+      "packageName": "@bazaara/expansion-events",
+      "workspaceRoute": null
+    },
+    {
+      "id": "support",
+      "manifest": "apps/expansion/bazaara-support/package.json",
+      "packageName": "@bazaara/expansion-support",
+      "workspaceRoute": null
+    },
+    {
+      "id": "sign",
+      "manifest": "apps/expansion/bazaara-sign/package.json",
+      "packageName": "@bazaara/expansion-sign",
+      "workspaceRoute": null
+    },
+    {
+      "id": "authenticator",
+      "manifest": "apps/expansion/bazaara-authenticator/package.json",
+      "packageName": "@bazaara/expansion-authenticator",
+      "workspaceRoute": null
+    },
+    {
+      "id": "video",
+      "manifest": "apps/expansion/bazaara-video/package.json",
+      "packageName": "@bazaara/expansion-video",
+      "workspaceRoute": null
+    },
+    {
+      "id": "keyboard",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/keyboard"
+    },
+    {
+      "id": "voice",
+      "manifest": "apps/workspace-web/package.json",
+      "packageName": "@bazaara/workspace-web",
+      "workspaceRoute": "/internet/voice"
+    },
+    {
+      "id": "tfm",
+      "manifest": null,
+      "packageName": null,
+      "workspaceRoute": null
+    }
+  ]
+}

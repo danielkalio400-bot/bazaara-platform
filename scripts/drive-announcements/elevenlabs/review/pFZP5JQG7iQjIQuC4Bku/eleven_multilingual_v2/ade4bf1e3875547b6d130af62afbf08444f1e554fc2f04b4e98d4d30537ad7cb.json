@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.valentines",
+  "text": "Happy Valentine's Day. Make every journey special.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "ade4bf1e3875547b6d130af62afbf08444f1e554fc2f04b4e98d4d30537ad7cb",
+  "file": "el-seasonal-valentines-97dd44cd2ec7.wav",
+  "sha256": "97dd44cd2ec71931a34fe9027ecb7eef05482495a6d1b37addf21e960b1a2d13",
+  "durationSeconds": 3.7152083333333334,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:12.414Z"
+}

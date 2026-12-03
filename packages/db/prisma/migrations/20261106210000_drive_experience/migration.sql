@@ -1,0 +1,10 @@
+ALTER TABLE "DriveTrustedContact" ADD COLUMN "relationship" TEXT NOT NULL DEFAULT 'OTHER', ADD COLUMN "language" TEXT NOT NULL DEFAULT 'en-NG';
+CREATE TABLE "DriveRideRating" ("id" TEXT NOT NULL, "rideId" TEXT NOT NULL, "authorId" TEXT NOT NULL, "targetUserId" TEXT NOT NULL, "targetRole" TEXT NOT NULL DEFAULT 'DRIVER', "stars" INTEGER NOT NULL CHECK ("stars" BETWEEN 1 AND 5), "feedback" TEXT NOT NULL DEFAULT '', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "DriveRideRating_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "DriveRideRating_rideId_authorId_key" ON "DriveRideRating"("rideId", "authorId");
+CREATE INDEX "DriveRideRating_targetUserId_targetRole_createdAt_idx" ON "DriveRideRating"("targetUserId", "targetRole", "createdAt");
+CREATE TABLE "DriveAudioConsent" ("id" TEXT NOT NULL, "userId" TEXT NOT NULL, "role" TEXT NOT NULL, "noticeVersion" TEXT NOT NULL, "acceptedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "DriveAudioConsent_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "DriveAudioConsent_userId_role_key" ON "DriveAudioConsent"("userId", "role");
+CREATE TABLE "DriveAudioSegment" ("id" TEXT NOT NULL, "rideId" TEXT NOT NULL, "userId" TEXT NOT NULL, "contentType" TEXT NOT NULL, "objectKey" TEXT NOT NULL, "checksum" TEXT NOT NULL, "byteSize" INTEGER NOT NULL, "startedAt" TIMESTAMP(3) NOT NULL, "durationMs" INTEGER NOT NULL, "expiresAt" TIMESTAMP(3) NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "DriveAudioSegment_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "DriveAudioSegment_objectKey_key" ON "DriveAudioSegment"("objectKey");
+CREATE INDEX "DriveAudioSegment_rideId_startedAt_idx" ON "DriveAudioSegment"("rideId", "startedAt");
+CREATE INDEX "DriveAudioSegment_expiresAt_idx" ON "DriveAudioSegment"("expiresAt");

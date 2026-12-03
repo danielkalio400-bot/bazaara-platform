@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import test from 'node:test';import {reconcileCostumeBooking,type CostumeJournal} from './costume-reconciliation.js';
+const booking={id:'test',userId:'driver',totalMinor:400000,currency:'NGN',status:'PAID_RESERVED'};
+function journal(reference:string,kind:string,source:string,destination:string):CostumeJournal{return {reference:reference+'test',kind,currency:'NGN',entries:[{direction:'DEBIT',amountMinor:200000n,account:{currency:'NGN',wallet:{ownerKey:source}}},{direction:'CREDIT',amountMinor:200000n,account:{currency:'NGN',wallet:{ownerKey:destination}}}]};}
+const paid=[journal('costume-driver:','DRIVE_COSTUME_PAYMENT','user:driver','system:drive-costume-escrow'),journal('costume-subsidy:','DRIVE_COSTUME_SUBSIDY','system:drive-costume-subsidy','system:drive-costume-escrow')];
+test('reconciliation detects missing, misrouted, altered and unexpected refunds without moving money',()=>{
+ assert.equal(reconcileCostumeBooking(booking,paid).status,'MATCHED');assert.equal(reconcileCostumeBooking(booking,[]).status,'VARIANCE');assert.equal(reconcileCostumeBooking({...booking,status:'REFUNDED'},paid).status,'VARIANCE');
+ for(const corrupt of [(j:CostumeJournal)=>{j.currency='GHS';},(j:CostumeJournal)=>{j.entries[1]!.account.wallet!.ownerKey='user:other';},(j:CostumeJournal)=>{j.entries[0]!.amountMinor=1n;},(j:CostumeJournal)=>{j.entries.push(j.entries[0]!);}]){const copy=structuredClone(paid);corrupt(copy[0]!);assert.equal(reconcileCostumeBooking(booking,copy).status,'VARIANCE');}
+ const refund=journal('costume-driver-refund:','DRIVE_COSTUME_REFUND','system:drive-costume-escrow','user:driver');assert.equal(reconcileCostumeBooking(booking,[...paid,refund]).status,'VARIANCE');assert.equal(reconcileCostumeBooking({...booking,totalMinor:400001},paid).status,'VARIANCE');
+});

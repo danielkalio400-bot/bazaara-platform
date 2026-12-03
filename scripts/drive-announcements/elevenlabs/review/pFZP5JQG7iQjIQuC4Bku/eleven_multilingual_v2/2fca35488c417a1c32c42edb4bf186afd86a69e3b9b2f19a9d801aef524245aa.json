@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.waiting_charges",
+  "text": "The free waiting period has ended. Authorized waiting charges now apply.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "2fca35488c417a1c32c42edb4bf186afd86a69e3b9b2f19a9d801aef524245aa",
+  "file": "el-driver-waiting-charges-6d748a4c761c.wav",
+  "sha256": "6d748a4c761c35ff6ae28a9e308386967f80a72173310acec91ddb1391a35a51",
+  "durationSeconds": 4.551125,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:15.224Z"
+}

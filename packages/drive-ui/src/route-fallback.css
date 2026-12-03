@@ -1,0 +1,12 @@
+/* Route boundaries only. No map, draggable sheet, PIN or payment control geometry. */
+.bz-route-fallback{box-sizing:border-box;width:100%;max-width:42rem;margin:0 auto;padding:clamp(20px,5vw,48px);color:var(--ink,CanvasText);background:var(--paper,Canvas);overflow-wrap:anywhere}
+.bz-route-fallback h1{font:inherit;font-size:clamp(22px,4vw,30px);font-weight:700;margin:0 0 16px}
+.bz-route-fallback p{line-height:1.6;margin:12px 0}
+.bz-route-fallback button{min-height:44px;padding:10px 20px;font:inherit;font-weight:600;color:var(--ink,CanvasText);background:var(--soft,Canvas);border:2px solid currentColor;border-radius:12px;cursor:pointer}
+.bz-route-fallback button:focus-visible{outline:3px solid var(--focus,Highlight);outline-offset:4px}
+.bz-route-skeleton{display:grid;gap:12px;margin-top:24px}
+.bz-route-skeleton span{display:block;height:16px;border-radius:8px;background:currentColor;opacity:.12}
+.bz-route-skeleton span:last-child{width:65%}
+@media(prefers-reduced-motion:no-preference){html:not([data-drive-reduced=true]) .bz-route-skeleton span{animation:bz-route-pulse 1.4s ease-in-out infinite alternate}@keyframes bz-route-pulse{from{opacity:.08}to{opacity:.18}}}
+@media(prefers-reduced-motion:reduce){.bz-route-fallback *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html[data-drive-reduced=true] .bz-route-fallback *{animation:none!important;transition:none!important;scroll-behavior:auto!important}

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.one_minute",
+  "text": "You have one minute of free waiting time remaining.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "c67a326d222eb2dbaae5f6064594a7b7259fa2501f887787c387910eb63e191a",
+  "file": "el-rider-one-minute-6f3deac52cf6.wav",
+  "sha256": "6f3deac52cf6ac91843016b2b1cf7453d0547bbe2874a09b5e92398ac4ea7f85",
+  "durationSeconds": 2.925708333333333,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:07.658Z"
+}

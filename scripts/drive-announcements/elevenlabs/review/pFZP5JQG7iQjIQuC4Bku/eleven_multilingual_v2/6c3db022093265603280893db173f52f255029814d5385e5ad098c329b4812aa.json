@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.rider_cancelled",
+  "text": "The rider has cancelled this trip.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "6c3db022093265603280893db173f52f255029814d5385e5ad098c329b4812aa",
+  "file": "el-driver-rider-cancelled-ae6108bdded7.wav",
+  "sha256": "ae6108bdded7ca1820c696510d3ce2c16080a17bfc97db76ab6f3220d1b037e3",
+  "durationSeconds": 2.0897916666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:19.348Z"
+}

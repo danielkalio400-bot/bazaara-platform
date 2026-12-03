@@ -1,0 +1,12 @@
+/* Photo-sized containers inherit the existing phone, tablet and desktop layouts. */
+.d-app .d-vehicle-art.d-vehicle-photo{min-width:0;flex-shrink:0;isolation:isolate}
+.d-app .d-vehicle-art.d-vehicle-photo svg{display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.d-app .d-vehicle-art.d-vehicle-photo image{pointer-events:none}
+.d-app .d-ride-option>.d-vehicle-art.d-vehicle-photo{flex:0 0 84px;width:84px;height:60px;min-width:0}
+.d-app .d-home-shortcuts .d-vehicle-art.d-vehicle-photo{flex:none;width:clamp(42px,14vw,68px);height:44px}
+.d-app .d-driver-card .d-vehicle-art.d-vehicle-photo{width:92px;height:62px;flex:none}
+.d-app .df-demo-body .d-ride-option>.d-vehicle-art.d-vehicle-photo{flex:0 0 70px;width:70px;height:48px}
+.d-app .df-demo-body .d-driver-card .d-vehicle-art.d-vehicle-photo{width:76px;height:48px}
+.d-app .da-activity-car .d-vehicle-art.d-vehicle-photo{width:54px;height:48px;flex:none}
+.d-vector-marker.vehicle .d-vehicle-photo-marker,.d-map-vehicle .d-vehicle-photo-marker{display:block;width:100%;height:100%;overflow:hidden;pointer-events:none}
+@media(max-width:359px){.d-app .d-ride-option>.d-vehicle-art.d-vehicle-photo{flex-basis:54px;width:54px;height:44px}.d-app .df-demo-body .d-ride-option>.d-vehicle-art.d-vehicle-photo{flex-basis:48px;width:48px;height:40px}.d-app .da-activity-car .d-vehicle-art.d-vehicle-photo{width:44px;height:42px}}

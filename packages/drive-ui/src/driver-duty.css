@@ -1,0 +1,3 @@
+.dd-duty-summary { padding:16px; overflow-wrap:anywhere; }
+.dd-duty-summary p { margin:0 0 12px; }
+.dd-duty-summary p:last-child { margin-bottom:0; }

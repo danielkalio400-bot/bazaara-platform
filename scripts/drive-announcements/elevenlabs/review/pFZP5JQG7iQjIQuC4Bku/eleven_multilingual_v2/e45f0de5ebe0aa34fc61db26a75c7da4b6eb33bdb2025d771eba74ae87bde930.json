@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.childrens-day",
+  "text": "Happy Children's Day! Enjoy the little adventures.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "e45f0de5ebe0aa34fc61db26a75c7da4b6eb33bdb2025d771eba74ae87bde930",
+  "file": "el-seasonal-childrens-day-ac7d3ab787b1.wav",
+  "sha256": "ac7d3ab787b1312609673d908731a8f48b09909f664c077283e93634a2cbe749",
+  "durationSeconds": 3.0650416666666667,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:17.171Z"
+}

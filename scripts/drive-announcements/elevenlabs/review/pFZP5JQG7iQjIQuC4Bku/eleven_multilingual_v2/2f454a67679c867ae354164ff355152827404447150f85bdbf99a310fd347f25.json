@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.christmas-eve",
+  "text": "It's Christmas Eve. Let the celebrations begin.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "2f454a67679c867ae354164ff355152827404447150f85bdbf99a310fd347f25",
+  "file": "el-seasonal-christmas-eve-7cae2556529f.wav",
+  "sha256": "7cae2556529f6929661888d261f42cc0111f1cd776d60b5b9682edd71ccd73ce",
+  "durationSeconds": 3.29725,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:20.645Z"
+}

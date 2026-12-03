@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.friendship-day",
+  "text": "Great journeys are better with friends.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "e6674942c019dd7d63ece4b40ba1e08f55c5c511d7a3a0b492b8c58fe73042dd",
+  "file": "el-seasonal-friendship-day-d2a207b9c284.wav",
+  "sha256": "d2a207b9c284400d858da672aaa2afffdc493c39770facf0b5dc4957627c4bab",
+  "durationSeconds": 2.0897916666666667,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:18.580Z"
+}

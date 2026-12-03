@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.trip_started",
+  "text": "Your trip has started. Enjoy your ride with Bazaara. Make sure you put on your seat belts for road safety.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "1cc49fef24e2579ef0b726aa79038bac66bca53158a572d65721f69f5e144274",
+  "file": "el-rider-trip-started-e6634435897b.wav",
+  "sha256": "e6634435897b9db1929db945a8a2cce497b656aaa3bb657126ba1ce7d68b2690",
+  "durationSeconds": 6.640916666666667,
+  "approved": false,
+  "createdAt": "2026-11-15T07:35:43.919Z"
+}

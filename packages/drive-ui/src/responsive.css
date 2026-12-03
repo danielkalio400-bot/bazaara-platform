@@ -1,0 +1,79 @@
+/* The app measures usable CSS pixels; model names and physical pixel density are not layout inputs. */
+:root{--drive-vh:100dvh;--drive-vw:100%;--drive-pane-x:0px;--drive-pane-y:0px;--drive-device-font-scale:1;--drive-type-scale:calc(var(--text-scale,1) * var(--drive-device-font-scale,1));--drive-safe-top:env(safe-area-inset-top,0px);--drive-safe-right:env(safe-area-inset-right,0px);--drive-safe-bottom:env(safe-area-inset-bottom,0px);--drive-safe-left:env(safe-area-inset-left,0px)}
+html[data-drive-native=true]{--drive-safe-top:0px;--drive-safe-right:0px;--drive-safe-bottom:0px;--drive-safe-left:0px}
+html:root{scroll-padding-bottom:calc(88px + var(--drive-safe-bottom));text-size-adjust:100%;-webkit-text-size-adjust:100%}
+html:root body{min-width:0;margin:0;overflow-x:clip}
+html:root .d-app{width:var(--drive-vw);max-width:100%;min-width:0;min-height:var(--drive-vh);margin:0;--drive-base-nav-height:calc(40px + 24px * var(--drive-type-scale) + var(--drive-safe-bottom));--drive-nav-height:var(--drive-measured-nav-height,var(--drive-base-nav-height));--drive-phone-nav:var(--drive-nav-height);--drive-gutter:clamp(12px,4vw,24px)}
+html:root .d-app :is(button,input,textarea,select){font-family:inherit;max-width:100%}
+html:root .d-app :is(button,a,[role=button],input,textarea,select,summary){-webkit-tap-highlight-color:transparent}
+html:root .d-app :is(button,a,[role=button],summary):focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+html:root .d-app :is(input,textarea,select){min-width:0;scroll-margin-block:24px;font-size:max(16px,calc(16px * var(--drive-type-scale)))}
+html:root .d-app :is(h1,h2,h3,strong,p,small,label,legend){overflow-wrap:anywhere}
+html:root .d-app :is(img,video,canvas){max-width:100%}
+html:root .d-app .d-bottom-nav{left:var(--drive-pane-x);top:calc(var(--drive-pane-y) + var(--drive-vh) - var(--drive-nav-height));right:auto;bottom:auto;transform:none;width:var(--drive-vw);max-width:100%;height:auto;min-height:var(--drive-base-nav-height);min-width:0;gap:4px;padding:6px max(8px,var(--drive-safe-right)) calc(6px + var(--drive-safe-bottom)) max(8px,var(--drive-safe-left));justify-content:center}
+html:root .d-app .d-bottom-nav button{flex:1;min-width:0;max-width:220px;min-height:44px;height:auto;gap:2px;font-size:calc(11px * var(--drive-type-scale));line-height:1.25;padding:3px 5px}
+html:root .d-app .d-bottom-nav button span{white-space:normal;overflow-wrap:anywhere}
+html:root .d-app .d-journey{width:100%;height:calc(var(--drive-vh) - var(--drive-nav-height));min-height:0;max-width:none}
+html:root .d-app .d-journey.d-focus-trip{height:var(--drive-vh)}
+html:root .d-app .d-trip-sheet{max-height:calc(100% - var(--header-height) - 8px);min-width:0;overscroll-behavior:contain;scrollbar-width:thin}
+html:root .d-app .d-rider-home .d-trip-sheet{height:var(--home-sheet-height,54%);max-height:calc(100% - 8px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+html:root .d-app .d-home-sheet-toggle{min-height:40px;flex:none;outline-offset:-4px}
+html:root .d-app .d-home-hero{min-width:0}
+html:root .d-app .d-home-shortcuts>button{min-width:0;min-height:52px}
+html:root .d-app .d-home-shortcuts>button span{min-width:0}
+html:root .d-app .d-where-bar{flex-wrap:wrap;min-height:48px}
+html:root .d-app .d-where-bar>button{min-width:0;white-space:normal;min-height:44px}
+html:root .d-app .d-where-bar>button:first-child{flex:1}
+html:root .d-app :is(.d-settings,.da-page,.da-activity){min-height:calc(var(--drive-vh) - var(--drive-nav-height));padding-bottom:calc(var(--drive-nav-height) + 24px);min-width:0}
+html:root .d-app .da-body{width:100%;min-width:0;padding-inline:max(14px,var(--drive-safe-left)) max(14px,var(--drive-safe-right));max-width:760px}
+html:root .d-app .da-header{padding-inline:max(16px,var(--drive-safe-left)) max(16px,var(--drive-safe-right));min-width:0;flex-wrap:wrap;gap:10px}
+html:root .d-app .da-header h1{flex:1;min-width:0}
+html:root .d-app :is(.da-plan-grid,.dx-stats){grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+html:root .d-app .da-account-profile{flex-wrap:wrap;min-width:0}
+html:root .d-app :is(.da-row-copy,.d-driver-card>span,.d-row>span,.d-toggle-row>span){min-width:0}
+html:root .d-app :is(.da-row-value,.d-row em){white-space:normal;overflow-wrap:anywhere}
+html:root .d-app :is(.d-form,.da-program-form){max-width:100%;min-width:0}
+html:root .d-app .d-button{min-height:48px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+html:root .d-app :is(.da-program-actions,.da-profile-choices,.da-filter-footer,.d-heading-row){flex-wrap:wrap}
+html:root .d-app .d-dialog{inset:auto auto auto var(--drive-pane-x);width:min(600px,var(--drive-vw));max-width:var(--drive-vw);max-height:calc(var(--drive-vh) - 12px);margin-block:0;margin-inline:0;top:calc(var(--drive-pane-y) + 6px);left:calc(var(--drive-pane-x) + (var(--drive-vw) - min(600px,var(--drive-vw)))/2);overflow-y:auto;overscroll-behavior:contain}
+html:root .d-app .d-dialog .d-page-header{position:sticky;top:0;z-index:3;background:var(--paper);flex-wrap:wrap;gap:10px}
+html:root .d-app .d-dialog-body{min-width:0;padding-bottom:max(20px,var(--drive-safe-bottom))}
+html:root .d-app .d-route-editor{left:var(--drive-pane-x);top:var(--drive-pane-y);right:auto;bottom:auto;width:var(--drive-vw);height:var(--drive-vh);max-width:none;max-height:none;margin:0;padding:12px max(12px,var(--drive-safe-right)) max(12px,var(--drive-safe-bottom)) max(12px,var(--drive-safe-left));overflow-y:auto}
+html:root .d-app .d-route-entry-group,html:root .d-app .d-route-inputs{min-width:0}
+html:root .d-app .d-route-results{min-height:80px;flex:1 1 100px;overflow:auto}
+html:root .d-app .d-route-editor footer{flex:none;padding-bottom:4px}
+html:root .d-app .d-code-notification{left:calc(var(--drive-pane-x) + 8px);right:auto;top:calc(var(--drive-pane-y) + max(8px,var(--drive-safe-top)));width:calc(var(--drive-vw) - 16px);max-width:560px;max-height:calc(var(--drive-vh) - 16px);overflow-y:auto}
+html[data-drive-keyboard=true] .d-app .d-bottom-nav{display:none}
+html[data-drive-keyboard=true] .d-app{--drive-nav-height:0px}
+html[data-drive-short=true] .d-app .d-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-drive-short=true] .d-app .d-home-hero h1{font-size:calc(20px * var(--drive-type-scale));margin-block:4px 8px}
+html[data-drive-short=true] .d-app .d-route-editor-header{min-height:40px;margin-bottom:8px}
+html[data-drive-short=true] .d-app .d-route-inputs{flex-shrink:1}
+html[data-drive-short=true] .d-app .d-trip-sheet{max-height:calc(100% - var(--header-height) - 8px);overflow-y:auto}
+html[data-drive-wide=true] .d-app .d-rider-home .d-trip-sheet{inset:auto 20px 16px auto;width:clamp(340px,36%,460px);max-height:calc(100% - var(--header-height) - 32px);border-radius:24px;border:1px solid var(--line)}
+html[data-drive-wide=true] .d-app .d-trip-sheet:not(.d-rider-home .d-trip-sheet){left:auto;right:20px;bottom:16px;width:clamp(340px,36%,460px)}
+html[data-drive-wide=true] .d-app .d-route-editor{width:min(720px,var(--drive-vw));left:calc(var(--drive-pane-x) + (var(--drive-vw) - min(720px,var(--drive-vw)))/2);border-inline:1px solid var(--line)}
+html[data-drive-wide=false] .d-app .d-trip-sheet{left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;border-radius:24px 24px 0 0}
+html[data-drive-wide=false] .d-app .d-rider-home .d-home-hero{position:static;inset:auto;width:100%;margin:0;padding:0}
+html[data-drive-segmented=true] body{overflow:hidden}
+html[data-drive-segmented=true] .d-app{position:absolute;left:var(--drive-pane-x);top:var(--drive-pane-y);width:var(--drive-vw);height:var(--drive-vh);overflow-y:auto;overflow-x:hidden;max-width:none}
+@media(max-width:359px){html:root .d-app .d-home-shortcuts{grid-template-columns:1fr}html:root .d-app .d-home-shortcuts>button{min-height:48px}html:root .d-app .da-activity-trip{grid-template-columns:42px minmax(0,1fr)}html:root .d-app .da-activity-fare{grid-column:2;justify-self:start;text-align:start;max-width:100%}html:root .d-app .da-activity-actions{margin-left:0}html:root .d-app .da-filter-dates{grid-template-columns:1fr}html:root .d-app .da-account-profile .da-photo-avatar{width:58px;height:58px}html:root .d-app .da-account-profile{gap:10px}html:root .d-app{--drive-base-nav-height:calc(48px + 24px * var(--drive-type-scale) + var(--drive-safe-bottom))}html:root .d-app .d-route-input-row{gap:6px}html:root .d-app .d-route-map{width:36px;min-width:36px}}
+@media(any-pointer:coarse){html:root .d-app :is(.d-icon-button,.da-back,.da-settings-button,.da-rating-info,.d-route-map,.d-route-clear){min-width:44px;min-height:44px}html:root .d-app .d-route-input-row{min-height:56px}}
+@media(hover:hover) and (pointer:fine){html:root .d-app button:not(:disabled){cursor:pointer}html:root .d-app .d-home-sheet-toggle{cursor:ns-resize}html:root .d-app .da-row:hover,html:root .d-app .da-activity-trip:hover{background:var(--soft)}}
+
+html[data-drive-wide=false] .d-app[data-role=rider] .d-journey.d-rider-map .da-locate{left:auto;right:max(14px,var(--drive-safe-right));bottom:var(--locate-bottom,calc(var(--home-sheet-height,54%) + 14px))}
+html[data-drive-wide=false] .d-app .d-map :is(.maplibregl-ctrl-bottom-left,.leaflet-control-zoom){display:none}
+html[data-drive-narrow=true] .d-app .d-home-shortcuts{grid-template-columns:1fr}
+html[data-drive-narrow=true] .d-app .da-activity-trip{grid-template-columns:42px minmax(0,1fr)}
+html[data-drive-narrow=true] .d-app .da-activity-fare{grid-column:2;justify-self:start;text-align:start;max-width:100%}
+html[data-drive-narrow=true] .d-app .da-activity-actions{margin-left:0}
+html[data-drive-narrow=true] .d-app .da-filter-dates{grid-template-columns:1fr}
+/* Portalled Wallet, evidence and support surfaces use the same visible pane. */
+html:root .d-app :is(.d-wallet-dialog,.ds-image-dialog){position:fixed;inset:auto;margin:0;top:calc(var(--drive-pane-y) + 6px);left:calc(var(--drive-pane-x) + (var(--drive-vw) - min(680px,var(--drive-vw)))/2);width:min(680px,var(--drive-vw));max-width:var(--drive-vw);height:auto;max-height:calc(var(--drive-vh) - 12px);overflow-y:auto;min-width:0}
+html:root .d-app .ds-support-dialog{left:var(--drive-pane-x);top:var(--drive-pane-y);right:auto;bottom:auto;width:var(--drive-vw);height:var(--drive-vh);max-height:var(--drive-vh);overflow-y:auto}
+html:root .d-app :is(.dw-header,.ds-image-header){position:sticky;top:0;z-index:4;background:var(--paper);flex-wrap:wrap;gap:10px;min-width:0}
+html:root .d-app .ds-image-dialog img{max-height:calc(var(--drive-vh) - 120px)}
+html:root .d-app .d-code-notification{transform:none}
+html:root .d-app .ds-reply-banner{left:calc(var(--drive-pane-x) + 12px);right:auto;width:calc(var(--drive-vw) - 24px);max-width:620px;margin:0;bottom:calc(max(0px,100dvh - var(--drive-pane-y) - var(--drive-vh)) + var(--drive-nav-height) + 12px);max-height:calc(var(--drive-vh) - 80px);overflow-y:auto;flex-wrap:wrap}
+html:root .d-app .dx-recording-indicator{inset-inline:auto;left:calc(var(--drive-pane-x) + 8px);top:calc(var(--drive-pane-y) + var(--drive-safe-top));width:calc(var(--drive-vw) - 16px);max-height:calc(var(--drive-vh)/3);overflow-y:auto;font-size:calc(12px * var(--drive-type-scale))}
+html:root .d-app .dw-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}

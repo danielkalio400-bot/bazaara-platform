@@ -1,0 +1,20 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-block: 18px;
+}
+.summary > div {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid #344d65;
+  border-radius: 10px;
+}
+.summary strong { font-size: clamp(1.15rem, 2.3vw, 1.7rem); }
+.tableRegion { overflow: auto; margin-block: 18px; }
+.table { border-collapse: collapse; width: 100%; min-width: 460px; }
+.table caption { text-align: start; font-weight: 700; padding-block: 10px; }
+.table th, .table td { text-align: end; padding: 10px 12px; border-bottom: 1px solid #344d65; }
+.table th:first-child { text-align: start; }
+.table tfoot { font-weight: 700; }

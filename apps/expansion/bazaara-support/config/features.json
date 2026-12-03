@@ -1,0 +1,44 @@
+{
+  "product": "Bazaara Support",
+  "ecosystem": 1,
+  "status": "PROPOSED_STAGING_ONLY",
+  "enabled": false,
+  "productionProvidersEnabled": false,
+  "localDemo": "synthetic_memory_only",
+  "bazId": {
+    "protocol": "OIDC_AUTHORIZATION_CODE_PKCE",
+    "enabled": false,
+    "issuerConfigured": false,
+    "requestedScopes": [
+      "support:cases:read",
+      "support:cases:write"
+    ]
+  },
+  "requiredReleaseGates": [
+    "Organization and customer isolation",
+    "Authorized agent access and audit history",
+    "Dedicated approvals for recovery and disputes"
+  ],
+  "plannedCapabilities": [
+    {
+      "name": "Ticket intake, assignment, priority/status transitions and workflow templates",
+      "enabled": false
+    },
+    {
+      "name": "Live support chat and asynchronous case responses",
+      "enabled": false
+    },
+    {
+      "name": "Knowledge base, FAQs, SLA timers, escalation and supervisor review",
+      "enabled": false
+    },
+    {
+      "name": "Role-aware customer verification, product access and notifications",
+      "enabled": false
+    },
+    {
+      "name": "Audit events and aggregate quality insights with minimized private data",
+      "enabled": false
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.independence-day",
+  "text": "Happy Independence Day, Nigeria!",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "f5c4c1aec6c209c6ec0a4be88c5a37c04ac6d05d199c89c2dc1f3f381330f5f0",
+  "file": "el-seasonal-independence-day-df7d22ca6fa1.wav",
+  "sha256": "df7d22ca6fa1f23b962075f28680c5ca6a04a87114fcb2751c2dfa02dc8fdea9",
+  "durationSeconds": 2.229125,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:19.556Z"
+}

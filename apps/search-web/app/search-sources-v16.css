@@ -1,0 +1,12 @@
+.bz16-search-sources{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0 2px;color:var(--bzs-muted,#657395);font-size:13px}
+.bz16-search-sources>label{display:flex;align-items:center;gap:10px;min-width:0}
+.bz16-search-sources select{max-width:100%;border:1px solid var(--bzs-border,#d7dcf1);border-radius:999px;background:var(--bzs-panel,#fff);color:var(--bzs-text,#293a61);padding:8px 30px 8px 12px;font:inherit}
+.bz16-source-details{position:relative}
+.bz16-source-details summary{cursor:pointer;list-style:none;padding:8px 3px;color:inherit}
+.bz16-source-details summary::after{content:'⌄';margin-left:7px}
+.bz16-source-details[open] summary::after{content:'⌃'}
+.bz16-source-panel{position:absolute;top:100%;left:0;z-index:22;width:min(370px,calc(100vw - 48px));padding:20px;border:1px solid var(--bzs-border,#d7dcf1);border-radius:20px;background:var(--bzs-panel,#fff);color:var(--bzs-text,#293a61);box-shadow:0 12px 36px #18284422;line-height:1.5}
+.bz16-source-panel h3{margin:0 0 16px;font-size:15px}.bz16-source-panel ul{list-style:none;padding:0;margin:0}.bz16-source-panel li{display:grid;gap:3px;padding:10px 0;border-bottom:1px solid var(--bzs-border,#d7dcf1)}.bz16-source-panel li span,.bz16-source-panel p{color:var(--bzs-muted,#657395)}.bz16-source-panel button{color:inherit;border:0;background:transparent;text-decoration:underline;font:inherit;cursor:pointer}.bz16-personal-note{flex-basis:100%;margin:0;line-height:1.5}.bz16-personal-note a{color:inherit;text-decoration:underline}
+.bz16-result-context{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}.bz16-result-context a,.bz16-result-context button{font:inherit;font-size:12px;color:var(--bzs-muted,#657395);background:transparent;border:0;padding:0;cursor:pointer;text-decoration:none}.bz16-result-context a:hover,.bz16-result-context button:hover{text-decoration:underline}
+[data-theme="dark"] .bz16-search-sources select,[data-theme="dark"] .bz16-source-panel{background:#202633;color:#e6ebfa;border-color:#424c68}[data-theme="dark"] .bz16-source-panel li span,[data-theme="dark"] .bz16-source-panel p{color:#b5c0da}
+@media(max-width:640px){.bz16-search-sources{gap:9px;font-size:12px}.bz16-search-sources>label{flex:1}.bz16-search-sources select{min-width:0;flex:1}.bz16-source-panel{position:fixed;left:16px;right:16px;top:auto;width:auto;max-height:65vh;overflow:auto}.bz16-source-details{position:static}}

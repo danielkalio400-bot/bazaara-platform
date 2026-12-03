@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.no_driver",
+  "text": "No drivers are available nearby. Please try again shortly.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "8e2e5dcd1fcb63eb34a82c6f51edd75c950567622fee352c7c6de4cde2818839",
+  "file": "el-rider-no-driver-bdde857677fb.wav",
+  "sha256": "bdde857677fb3bbdfedabc6f4a2c540ff87ac6679bb022ff4b90c29a1c27c902",
+  "durationSeconds": 3.436541666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:04.550Z"
+}

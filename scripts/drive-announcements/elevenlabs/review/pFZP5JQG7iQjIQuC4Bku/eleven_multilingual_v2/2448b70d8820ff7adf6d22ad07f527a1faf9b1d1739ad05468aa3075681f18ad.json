@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.one_minute",
+  "text": "One minute of free waiting time remains.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "2448b70d8820ff7adf6d22ad07f527a1faf9b1d1739ad05468aa3075681f18ad",
+  "file": "el-driver-one-minute-ba69b7c5aada.wav",
+  "sha256": "ba69b7c5aada0f613c05359db84ec7ece971923d03915d6d0fed1588e01787b6",
+  "durationSeconds": 2.322,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:14.644Z"
+}

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.democracy-day",
+  "text": "Happy Democracy Day, Nigeria.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "6ce0854b52587d94645ffb4b6d65c9e91fd2f8f6f654733881924ad37f117924",
+  "file": "el-seasonal-democracy-day-cc4bf573073b.wav",
+  "sha256": "cc4bf573073b59c982696305f2bc9e768485f4b58253e9aecaad8872c13574ce",
+  "durationSeconds": 2.043375,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:18.105Z"
+}

@@ -1,0 +1,30 @@
+/* Sidebar-only add-on: desktop icon rail, full mobile drawer. */
+.console-modern .console-sidebar .console-brand{padding-inline:13px;gap:5px;justify-content:space-between}
+.console-modern .console-sidebar .console-brand>a{min-width:0;gap:8px}
+.console-modern .console-sidebar .console-brand strong{font-size:22px}
+.console-modern .console-sidebar .console-brand small{font-size:8px;letter-spacing:1.3px}
+.console-modern .console-sidebar .console-logo{font-size:40px}
+.console-modern .console-sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:32px;padding:0;border:1px solid #355174;background:#10243c;color:#b6d4fc;border-radius:6px}
+.console-modern .console-sidebar-toggle:hover{background:#1b385d;color:#e0edff}
+.console-modern .console-sidebar-toggle[aria-expanded=true]>.console-icon{transform:rotate(180deg)}
+.console-rail-areas{display:none}
+@media(min-width:761px){
+ .console-modern.console-sidebar-collapsed>.console-sidebar{width:68px}
+ .console-modern.console-sidebar-collapsed>.console-body{margin-left:68px;width:calc(100% - 68px)}
+ .console-sidebar-collapsed>.console-sidebar .console-brand{height:100px;min-height:100px;flex-direction:column;justify-content:center;gap:8px;padding:10px 0}
+ .console-sidebar-collapsed>.console-sidebar .console-brand>a{gap:0;justify-content:center}
+ .console-sidebar-collapsed>.console-sidebar .console-brand>a>span:not(.console-logo){display:none}
+ .console-sidebar-collapsed>.console-sidebar .console-brand .console-logo{font-size:34px}
+ .console-sidebar-collapsed>.console-sidebar .console-sidebar-scroll{padding:0 8px 16px}
+ .console-sidebar-collapsed>.console-sidebar .console-primary-nav a{justify-content:center;padding:10px 0;min-height:40px}
+ .console-sidebar-collapsed>.console-sidebar .console-primary-nav a>span{display:none}
+ .console-sidebar-collapsed>.console-sidebar .console-primary-nav a[aria-current=page]:before{left:-8px}
+ .console-sidebar-collapsed>.console-sidebar :is(.console-nav-section,.console-nav-caption,.console-sidebar-footer){display:none}
+ .console-sidebar-collapsed>.console-sidebar .console-rail-areas{display:grid;gap:4px;border-block:1px solid #293c52;padding:12px 0}
+ .console-sidebar-collapsed>.console-sidebar .console-rail-areas>a{display:flex;justify-content:center;align-items:center;min-height:40px;color:#bad1ef;border-radius:5px}
+ .console-sidebar-collapsed>.console-sidebar .console-rail-areas>a:hover{background:#142d4c;color:#e4efff}
+ .console-sidebar-collapsed>.console-sidebar .console-tools-nav{padding-top:12px}
+ .console-sidebar-collapsed>.console-sidebar .console-switch-workspace{justify-content:center;margin:12px 0;padding:15px 0 0}
+ .console-sidebar-collapsed>.console-sidebar .console-switch-workspace>span,.console-sidebar-collapsed>.console-sidebar .console-switch-workspace>.console-icon:last-child{display:none}
+}
+@media(max-width:760px){.console-modern .console-sidebar-toggle,.console-modern .console-rail-areas{display:none}}

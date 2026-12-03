@@ -1,0 +1,12 @@
+'use client';
+import { useState } from 'react';
+import { Dialog, Field, Notice } from '../../../packages/flagship-ui/src/core';
+export default function BMapContribution({ place, close }: { place: { id: string; name: string } | null; close: () => void }) {
+  const canonical = place?.id.startsWith('plc_'); const [type, setType] = useState(canonical ? 'correct_place' : 'add_place'); const [detail, setDetail] = useState(''); const [evidence, setEvidence] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
+  async function submit() {
+    setBusy(true); setMessage('');
+    try { const response = await fetch('/api/map/contributions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, placeId: type === 'add_place' ? undefined : place?.id, detail, evidenceUrl: evidence || undefined }) }); const data = await response.json(); if (!response.ok) throw Error(data.error || 'The contribution could not be submitted.'); setMessage('Received for review. Your suggestion has not changed the public map.'); setDetail(''); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'The contribution could not be submitted.'); } finally { setBusy(false); }
+  }
+  return <Dialog title="Improve BMap" close={close}><div className="bz16-map-directions"><p>Sign in with BazID to submit a factual correction or business claim. Suggestions require review before publication.</p><Field label="Suggestion type"><select value={type} onChange={event => setType(event.target.value)}><option value="add_place">Add a missing place</option>{canonical && <><option value="correct_place">Correct {place?.name}</option><option value="closure">Report a closure</option><option value="claim">Request a business claim</option></>}</select></Field><Field label="Details and supporting information"><textarea maxLength={4000} value={detail} onChange={event => setDetail(event.target.value)} /></Field><Field label="Evidence link (optional)"><input type="url" placeholder="https://" maxLength={2048} value={evidence} onChange={event => setEvidence(event.target.value)} /></Field><Notice>{message}</Notice><div className="bf-actions"><button disabled={busy || !detail.trim()} onClick={() => void submit()}>{busy ? 'Submitting…' : 'Submit for review'}</button><a href={process.env.NEXT_PUBLIC_BAZID_URL || 'http://localhost:3004'}>Open BazID</a></div></div></Dialog>;
+}

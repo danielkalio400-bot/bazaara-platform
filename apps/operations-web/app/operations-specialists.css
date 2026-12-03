@@ -1,0 +1,49 @@
+.ops-desk .ops-specialist {
+  --service-accent: #a8caff;
+  --service-tint: #22416a;
+  color: var(--desk-text);
+  min-width: 0;
+  color-scheme: dark;
+}
+.ops-desk .ops-specialist[data-service="grocery"] { --service-accent: #f1b4d6; --service-tint: #47334e; }
+.ops-desk .ops-specialist[data-service="logistics"] { --service-accent: #9be1cf; --service-tint: #1d454c; }
+.ops-desk .ops-specialist[data-service="wallet"] { --service-accent: #d1bafa; --service-tint: #39355b; }
+.ops-desk .ops-specialist[data-service="business"] { --service-accent: #f2c992; --service-tint: #443c43; }
+.ops-desk .ops-specialist :is(.ops-v32-domain-hero, .ops-v33-domain-hero, .ops-v3-page-head) {
+  padding: clamp(18px, 3vw, 32px) !important;
+  border: 1px solid var(--desk-line) !important;
+  border-radius: 15px !important;
+  background: radial-gradient(ellipse at 88% 4%, var(--service-tint), var(--desk-panel) 71%) !important;
+}
+.ops-desk .ops-specialist :is(.ops-v32-domain-hero, .ops-v33-domain-hero, .ops-v3-page-head, [data-drive-brand-title]) h1 {
+  color: var(--desk-text) !important;
+  font-size: clamp(27px, 3.4vw, 43px) !important;
+  line-height: 1.12 !important;
+  font-weight: 770 !important;
+  letter-spacing: -.045em !important;
+}
+.ops-desk .ops-specialist :is(.ops-v32-domain-hero, .ops-v33-domain-hero, .ops-v3-page-head) .ops-v31-kicker {
+  color: var(--service-accent) !important;
+}
+.ops-desk .ops-specialist :is(.ops-v32-domain-hero, .ops-v33-domain-hero, .ops-v3-page-head) p {
+  color: var(--desk-muted) !important;
+}
+.ops-desk .ops-specialist .ops-v31-command-kpis > * {
+  background: linear-gradient(150deg, var(--desk-panel), #192c46) !important;
+  border: 1px solid var(--desk-line) !important;
+  border-radius: 12px !important;
+}
+.ops-service-tools { display: flex; flex-wrap: wrap; column-gap: 12px; align-items: flex-start; }
+.ops-service-tools .ops-service-links { flex: 1 1 260px; min-width: 0; }
+.ops-service-links { margin-block: 12px; }
+.ops-service-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ops-desk .ops-service-links :is(button, a) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--desk-panel); border: 1px solid var(--desk-line); color: var(--service-accent);
+  min-height: 42px; padding: 8px 12px; border-radius: 8px; font-weight: 680;
+  cursor: pointer;
+}
+.ops-desk .ops-service-links :is(button, a):hover { background: #223a57; }
+@media (max-width: 500px) {
+  .ops-service-actions > * { flex: 1 1 auto; }
+}

@@ -1,0 +1,6 @@
+import { createHmac,createPublicKey,verify } from "node:crypto";
+const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+export function base32(bytes:Uint8Array){let value=0,bits=0,result="";for(const byte of bytes){value=(value<<8)|byte;bits+=8;while(bits>=5){result+=alphabet[(value>>>(bits-5))&31];bits-=5;}}if(bits)result+=alphabet[(value<<(5-bits))&31];return result;}
+export function totpCode(secret:Uint8Array,step:bigint,digits=6){const counter=Buffer.alloc(8);counter.writeBigUInt64BE(step);const digest=createHmac("sha1",secret).update(counter).digest();const offset=digest[digest.length-1]!&15;return String((digest.readUInt32BE(offset)&0x7fffffff)%10**digits).padStart(digits,"0");}
+export function validateDevicePublicKey(value:unknown):{kty:"EC";crv:"P-256";x:string;y:string}{const key=value as JsonWebKey;if(!key||key.kty!=="EC"||key.crv!=="P-256"||!key.x||!key.y||!/^[a-zA-Z0-9_-]{43}$/.test(key.x)||!/^[a-zA-Z0-9_-]{43}$/.test(key.y)||key.d)throw new Error("Invalid device public key.");return{kty:"EC",crv:"P-256",x:key.x,y:key.y};}
+export function verifyDeviceSignature(publicKey:unknown,value:string,signature:string){try{const key=validateDevicePublicKey(publicKey);return verify("sha256",Buffer.from(value),{key:createPublicKey({key,format:"jwk"}),dsaEncoding:"ieee-p1363"},Buffer.from(signature,"base64url"));}catch{return false;}}

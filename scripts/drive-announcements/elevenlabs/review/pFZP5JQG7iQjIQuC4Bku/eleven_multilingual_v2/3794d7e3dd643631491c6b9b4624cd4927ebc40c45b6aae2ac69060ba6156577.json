@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.workers-day",
+  "text": "Celebrating the people who keep us moving.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "3794d7e3dd643631491c6b9b4624cd4927ebc40c45b6aae2ac69060ba6156577",
+  "file": "el-seasonal-workers-day-068b26ebe384.wav",
+  "sha256": "068b26ebe3843e43913ce8158a71fb8d7f734b9f9dd7d334c62cd6e68da91936",
+  "durationSeconds": 2.3684166666666666,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:16.092Z"
+}

@@ -1,0 +1,104 @@
+/* BChat 2030 visual language on the shared BChat service. */
+.bc-app.bc-heritage {
+  --bg:#050b18;--panel:#0a1426;--thread:#091426;--text:#f4f8ff;
+  --muted:#95accb;--border:#1c324e;--accent:#4dccff;
+  --accent-light:#102d4b;--outgoing:#0969e7;--incoming:#10233c;
+  --hover:#152b46;--selected:#133c69;--shadow:0 20px 80px #0007;
+  background:#050b18!important;color:#f4f8ff;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.bc-app.bc-heritage .bc-rail {
+  width:82px!important;background:#060e1c!important;
+  border-right:1px solid #1c324e!important;padding:26px 8px 18px!important;
+  box-shadow:none!important;gap:12px!important;
+}
+.bc-app.bc-heritage .bc-brand {
+  width:48px!important;height:48px!important;margin:0 0 22px!important;
+  display:grid!important;place-items:center;color:#4dccff!important;
+  border-radius:0!important;background:none!important;box-shadow:none!important;
+}
+.bc-app.bc-heritage .bc-brand svg {width:40px;height:40px;filter:drop-shadow(0 0 10px #1677ff55)}
+.bc-app.bc-heritage .bc-rail>button {
+  width:64px!important;min-height:52px!important;border-radius:13px!important;
+  color:#95accb!important;
+}
+.bc-app.bc-heritage .bc-rail>button.bc-selected {
+  color:#4dccff!important;background:linear-gradient(90deg,#1677ff21,transparent)!important;
+}
+.bc-app.bc-heritage .bc-rail>button.bc-selected:before {
+  content:"";position:absolute;left:-8px;top:12px;bottom:12px;
+  width:3px;border-radius:4px;background:#4dccff;box-shadow:0 0 14px #4dccff88;
+}
+.bc-app.bc-heritage .bc-inbox {
+  width:335px!important;min-width:290px!important;max-width:44%!important;
+  background:linear-gradient(165deg,#0a1426,#050b18)!important;
+  border-right:1px solid #1c324e!important;
+}
+.bc-app.bc-heritage .bc-inbox>.bc-panel-header {
+  height:auto!important;min-height:124px!important;padding:26px 22px 16px!important;
+  align-items:start!important;background:transparent!important;border:0!important;
+}
+.bc-app.bc-heritage .bc-inbox-brand {display:grid;gap:1px;min-width:0;flex:1}
+.bc-app.bc-heritage .bc-inbox-brand small {
+  font-size:9px!important;letter-spacing:3.8px;color:#95accb!important;font-weight:600;
+}
+.bc-app.bc-heritage .bc-inbox-brand strong {
+  font-size:29px;line-height:1.25;letter-spacing:-1px;color:#f4f8ff;
+}
+.bc-app.bc-heritage .bc-inbox-brand em {
+  display:flex;align-items:center;gap:7px;font-size:11px;font-style:normal;color:#95accb;
+  margin-top:8px;
+}
+.bc-app.bc-heritage .bc-inbox-brand em:before {
+  content:"";width:6px;height:6px;border-radius:50%;background:#4dccff;
+  box-shadow:0 0 10px #4dccff55;
+}
+.bc-app.bc-heritage .bc-header-actions {align-self:center}
+.bc-app.bc-heritage .bc-inbox>.bc-panel-header .bc-icon {
+  width:37px!important;height:37px!important;border-radius:11px!important;color:#95accb!important;
+}
+.bc-app.bc-heritage .bc-inbox>.bc-panel-header .bc-icon:first-child {
+  color:#4dccff!important;background:#1677ff18!important;border:1px solid #1677ff35;
+}
+.bc-app.bc-heritage .bc-search {
+  min-height:43px!important;margin:0 18px 17px!important;
+  border:1px solid #1c324e!important;border-radius:12px!important;
+  background:#0e1e35!important;color:#60799b!important;
+}
+.bc-app.bc-heritage .bc-search input {font-size:12px!important;color:#f4f8ff!important}
+.bc-app.bc-heritage .bc-filter-chips {padding:0 18px 18px!important;gap:6px!important}
+.bc-app.bc-heritage .bc-filter-chips>button {
+  min-height:31px!important;padding:7px 12px!important;background:#0e1e35!important;
+  color:#95accb!important;border:1px solid #1c324e!important;
+  border-radius:30px!important;font-size:11px!important;
+}
+.bc-app.bc-heritage .bc-filter-chips>button[aria-pressed=true] {
+  background:#1677ff!important;color:white!important;border-color:#1677ff!important;box-shadow:none!important;
+}
+.bc-app.bc-heritage .bc-chat-row {border-radius:12px!important;margin:2px 5px!important;min-height:72px!important}
+.bc-app.bc-heritage .bc-chat-row:hover {background:#152b46!important;transform:none!important}
+.bc-app.bc-heritage .bc-chat-row.bc-active-row {background:#133c69!important;box-shadow:none!important}
+.bc-app.bc-heritage .bc-chat-heading strong {color:#f4f8ff!important;font-size:13px!important}
+.bc-app.bc-heritage .bc-chat-summary {color:#95accb!important;font-size:11px!important}
+.bc-app.bc-heritage .bc-chat-row .bc-avatar {background:linear-gradient(145deg,#4ca2ff,#2049ad)!important}
+.bc-app.bc-heritage .bc-thread {background:#091426!important}
+.bc-app.bc-heritage .bc-thread-header {background:#0a1426!important;border-bottom:1px solid #1c324e!important}
+.bc-app.bc-heritage .bc-message-list {background:radial-gradient(circle at 50% 12%,#102a4940,transparent 42%)}
+.bc-app.bc-heritage .bc-settings-detail {background:#050b18!important}
+.bc-app.bc-heritage .bc-settings-sidebar {background:#0a1426!important}
+.bc-app.bc-heritage .bc-settings-detail-header {background:#0a1426!important;border-bottom:1px solid #1c324e!important}
+.bc-app.bc-heritage .bc-settings-detail>.bc-settings-scroll {background:#050b18!important}
+@media(max-width:760px){
+  .bc-app.bc-heritage .bc-inbox {width:100%!important;max-width:none!important;min-width:0!important}
+  .bc-app.bc-heritage .bc-rail {
+    width:100%!important;min-height:70px!important;height:auto!important;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;
+    border-right:0!important;border-top:1px solid #1c324e!important;
+    flex-direction:row!important;gap:0!important;
+  }
+  .bc-app.bc-heritage .bc-rail>button {width:auto!important;min-height:48px!important;flex:1}
+  .bc-app.bc-heritage .bc-rail>button.bc-selected:before {display:none}
+  .bc-app.bc-heritage .bc-brand {display:none!important}
+  .bc-app.bc-heritage .bc-inbox>.bc-panel-header {min-height:111px!important;padding:18px 18px 10px!important}
+  .bc-app.bc-heritage .bc-inbox-brand strong {font-size:25px}
+}

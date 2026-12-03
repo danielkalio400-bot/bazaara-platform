@@ -1,0 +1,44 @@
+{
+  "product": "Bazaara Events",
+  "ecosystem": 1,
+  "status": "PROPOSED_STAGING_ONLY",
+  "enabled": false,
+  "productionProvidersEnabled": false,
+  "localDemo": "synthetic_memory_only",
+  "bazId": {
+    "protocol": "OIDC_AUTHORIZATION_CODE_PKCE",
+    "enabled": false,
+    "issuerConfigured": false,
+    "requestedScopes": [
+      "events:read",
+      "events:organize"
+    ]
+  },
+  "requiredReleaseGates": [
+    "Trusted Wallet payment reconciliation",
+    "Organizer and attendee privacy",
+    "Cancellation and refund resolution"
+  ],
+  "plannedCapabilities": [
+    {
+      "name": "Event creation, publishing/editing, organizer roles and dashboards",
+      "enabled": false
+    },
+    {
+      "name": "Discovery feeds with category, region and date filters",
+      "enabled": false
+    },
+    {
+      "name": "Capacity, ticket types, registrations and private attendee lists",
+      "enabled": false
+    },
+    {
+      "name": "Wallet checkout through trusted server-side callbacks",
+      "enabled": false
+    },
+    {
+      "name": "QR check-in, cancellation, refund, transfer and moderation policies",
+      "enabled": false
+    }
+  ]
+}

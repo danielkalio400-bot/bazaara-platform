@@ -1,0 +1,44 @@
+{
+  "product": "Bazaara Authenticator",
+  "ecosystem": 3,
+  "status": "PROPOSED_STAGING_ONLY",
+  "enabled": false,
+  "productionProvidersEnabled": false,
+  "localDemo": "synthetic_memory_only",
+  "bazId": {
+    "protocol": "OIDC_AUTHORIZATION_CODE_PKCE",
+    "enabled": false,
+    "issuerConfigured": false,
+    "requestedScopes": [
+      "authenticator:devices:read",
+      "authenticator:devices:manage"
+    ]
+  },
+  "requiredReleaseGates": [
+    "Independent cryptography and device-keystore review",
+    "Offline TOTP, recovery and lost-device tests",
+    "Secure migration, revocation and accessibility"
+  ],
+  "plannedCapabilities": [
+    {
+      "name": "Standards-based TOTP enrollment/display under RFC 6238 after security review",
+      "enabled": false
+    },
+    {
+      "name": "Secure QR enrollment with issuer/account labels",
+      "enabled": false
+    },
+    {
+      "name": "OS-supported passkey operations",
+      "enabled": false
+    },
+    {
+      "name": "Protected backup/migration, recovery and revocation",
+      "enabled": false
+    },
+    {
+      "name": "Device lock, privacy controls, accessibility and offline operation",
+      "enabled": false
+    }
+  ]
+}

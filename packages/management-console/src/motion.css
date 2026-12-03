@@ -1,0 +1,22 @@
+/* Shared Operations/Admin feedback. Publication and finance status come from the API. */
+.console-modern :is(button,a,summary):focus-visible{outline:2px solid var(--console-accent,#83b3ff);outline-offset:3px;}
+@media(prefers-reduced-motion:no-preference){
+ .console-modern :is(button,a,summary){transition:background-color 120ms ease,color 120ms ease,box-shadow 120ms ease;}
+ .console-modern button:not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor;}
+ .console-modern button:disabled{transition:none;}
+ .console-modern dialog[open]{animation:console-dialog-open 160ms ease-out;}
+ @keyframes console-dialog-open{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){.console-modern,.console-modern *,.console-modern *::before,.console-modern *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+/* Keep data/status semantics intact; animate presentation only, never fake success. */
+@media(prefers-reduced-motion:no-preference){
+ .console-modern :is(.console-content,.console-main,#operations-content,#admin-main)>section { animation:console-content-enter 160ms ease-out; }
+ .console-modern :is(.console-command-dialog,.console-modal)[open] { animation:console-dialog-open 160ms ease-out; }
+ .console-modern [aria-busy='true'] { cursor:progress; }
+ .console-modern summary>.console-chevron { transition:transform 140ms ease; }
+ .console-modern details[open]>summary>.console-chevron { transform:rotate(90deg); }
+ @keyframes console-content-enter { from { opacity:.65; } to { opacity:1; } }
+}
+.console-modern .console-loading::before{content:'';display:inline-block;width:.7em;height:.7em;margin-inline-end:.6em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:baseline}
+.console-modern [aria-busy=true]{cursor:progress}
+@media(prefers-reduced-motion:no-preference){.console-modern .console-loading::before{animation:console-progress-turn 700ms linear infinite}@keyframes console-progress-turn{to{rotate:360deg}}}

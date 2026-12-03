@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {cueAllowed,normalizePreferences,CUES} from '../index.mjs';
+test('background synchronization never creates an audible cue',()=>{ for(const [app,categories] of Object.entries(CUES))for(const category of Object.keys(categories))assert.equal(cueAllowed(app,category,normalizePreferences(),{backgroundSync:true}),false); });
+test('overnight quiet schedules apply across midnight and preserve daytime sound',()=>{const prefs=normalizePreferences({schedule:{start:'22:00',end:'07:00'}});assert.equal(cueAllowed('bchat','message',prefs,{now:new Date(2026,9,8,23)}),false);assert.equal(cueAllowed('bchat','message',prefs,{now:new Date(2026,9,8,5)}),false);assert.equal(cueAllowed('bchat','message',prefs,{now:new Date(2026,9,8,12)}),true);});
+test('app, category, chat and quiet controls independently suppress cues',()=>{for(const prefs of [{mode:'silent'},{quiet:true},{apps:{bchat:false}},{categories:{'bchat:message':false}},{chats:{private:false}}])assert.equal(cueAllowed('bchat','message',normalizePreferences(prefs),{chatId:'private'}),false);assert.equal(cueAllowed('bchat','invented',normalizePreferences()),false);});

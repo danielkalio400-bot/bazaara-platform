@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.trip_started",
+  "text": "Your trip has started. Enjoy your ride with Bazaara.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "dcb576083e39607c488a354603f5eb96094c382fe3ee32307f97ca94a9770313",
+  "file": "el-rider-trip-started-7b204cbe27cd.wav",
+  "sha256": "7b204cbe27cd67b5f79a7845dd558f67c5604dc0bf021c47415c27cdc2040c1a",
+  "durationSeconds": 3.483,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:09.464Z"
+}

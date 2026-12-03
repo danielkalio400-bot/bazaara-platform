@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.driver_changed",
+  "text": "A new driver has been assigned. Please check your updated driver and vehicle details.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "0cd1c4fbcf70415c2c8108f0e34cf9432a40e1549e41fd5a7daeb103b0c1817e",
+  "file": "el-rider-driver-changed-bfed2eb68fa2.wav",
+  "sha256": "bfed2eb68fa20b3c785091ff471ce07eaf173eadd5796ec9470d5652a14180ba",
+  "durationSeconds": 5.108375,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:05.914Z"
+}

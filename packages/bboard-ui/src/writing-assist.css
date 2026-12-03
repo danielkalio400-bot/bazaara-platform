@@ -1,0 +1,53 @@
+.bai-shell{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:12px;color:white;font-family:'DM Sans',system-ui,sans-serif}
+.bai-scrim{position:absolute;inset:0;background:#000b;border:0;backdrop-filter:blur(5px)}
+.bai-modal{position:relative;background:#1d1c20;width:min(500px,100%);max-height:92dvh;overflow:auto;border-radius:19px;border:1px solid #45414e;box-shadow:0 26px 80px #0008}
+.bai-head{display:flex;gap:10px;align-items:center;padding:16px;background:#27252b;position:sticky;top:0;z-index:2;border-bottom:1px solid #48414d}
+.bai-head button{border:0;background:transparent;color:white;padding:3px}.bai-head>div{flex:1;display:grid;gap:5px}.bai-head b{font-size:16px}.bai-head small{font-size:10px;color:#b8b3c3}
+.bai-logo{display:grid;place-items:center;background:linear-gradient(135deg,#8877f5,#c995ef);color:white;border-radius:12px;width:40px;height:40px}
+.bai-body{padding:19px}.bai-intro>svg{background:#38314a;color:#d4b5ff;width:50px;height:50px;padding:11px;border-radius:13px}.bai-intro h2{font:900 23px 'Manrope',sans-serif;letter-spacing:-.5px;margin:17px 0 8px}
+.bai-intro p{font-size:12px;line-height:1.7;color:#c2bccb}.bai-menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.bai-menu button{display:flex;gap:9px;align-items:center;min-height:103px;padding:12px;border:1px solid #524a5a;background:#2e2b34;color:white;text-align:left;border-radius:12px}
+.bai-menu button:hover{background:#3d3747}.bai-menu button>svg{flex-shrink:0;color:#d5b7ff}.bai-menu button>span{flex:1;display:grid;gap:7px}.bai-menu b{font-size:12px}.bai-menu small{font-size:10px;line-height:1.4;color:#beb7c9}
+.bai-notice{display:flex;align-items:flex-start;gap:7px;color:#bdb4c6;line-height:1.6;font-size:11px;margin:18px 0 0}.bai-notice svg{flex:0 0 16px;margin-top:1px}
+.bai-field-title{font-size:10px;font-weight:900;letter-spacing:1px;color:#d8bafd;margin-bottom:10px}.bai-body>textarea{width:100%;min-height:133px;max-height:230px;resize:vertical;border:1px solid #675d71;border-radius:10px;background:#2d2b33;padding:12px;color:white;font-size:13px;line-height:1.7}.bai-count{display:block;color:#aaa2b4;text-align:right;font-size:10px;margin-top:5px}
+.bai-controls{display:flex;flex-wrap:wrap;gap:11px;margin-top:15px}.bai-controls label{flex:1;min-width:128px;display:grid;gap:7px;color:#ccc5d4;font-size:11px}.bai-controls select{background:#302d36;color:white;border:1px solid #706779;border-radius:9px;padding:11px}
+.bai-generate{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:18px;border:0;border-radius:23px;background:#dfc3ff;color:#271330;font-weight:900;padding:13px}.bai-generate:disabled{opacity:.6}
+.bai-result{border:1px solid #5f5273;background:#312a3b;border-radius:12px;padding:15px;margin-top:18px}.bai-result header{display:flex;justify-content:space-between;gap:8px}.bai-result header span{display:flex;gap:6px;align-items:center;font-size:10px;font-weight:900;letter-spacing:.7px;color:#d9bfff}.bai-result header small{font-size:10px;color:#c0b2ce;text-align:right}.bai-result p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:13px}.bai-actions{display:flex;gap:7px;flex-wrap:wrap}.bai-actions button{display:flex;align-items:center;gap:6px;color:white;background:#53485d;border:1px solid #6d5f78;border-radius:8px;padding:9px;font-size:11px}.bai-actions button:first-child{background:#e0c6ff;border-color:#e0c6ff;color:#2d1739;font-weight:850}.bai-feedback{margin:0 18px 17px;background:#58456a;padding:11px;border-radius:8px;font-size:12px}
+.bboard .keyboard.samsung-look{--key-bg:#000;--keycap:#3a3a3d;--key-text:#fff;--key-special:#171719;--key-accent:#171719;background:#000;padding:0 6px 8px}
+.bboard .keyboard.samsung-look .suggestions,.bboard .keyboard.samsung-look .quick-actions{display:none}
+.bboard .keyboard.samsung-look .samsung-toolbar{display:flex;align-items:center;justify-content:space-around;gap:5px;background:#19191b;height:54px;margin:0 -6px 9px;padding:5px}
+.bboard .keyboard.samsung-look .samsung-toolbar button{width:39px;height:39px;border:0;background:#2e2e31;color:#fff;border-radius:50%;display:grid;place-items:center}
+.bboard .keyboard.samsung-look .samsung-toolbar button svg{width:22px;height:22px;stroke-width:2}
+.bboard .keyboard.samsung-look .samsung-toolbar button.ai-entry svg{color:#e4d4ff}
+.bboard .keyboard.samsung-look .samsung-toolbar button:last-child{background:transparent}
+.bboard .keyboard.samsung-look .samsung-more{background:#222226;display:flex;gap:7px;flex-wrap:wrap;margin:0 -6px 7px;padding:9px}
+.bboard .keyboard.samsung-look .samsung-more button{background:#38383d;border:1px solid #5c5c62;color:#fff;border-radius:8px;padding:8px;font-size:11px;display:flex;gap:7px;align-items:center}
+.bboard .keyboard.samsung-look .samsung-more svg{width:15px;height:15px}
+.bboard .keyboard.samsung-look .key-row{gap:4px;margin-bottom:6px}.bboard .keyboard.samsung-look .key{background:#3b3b3e;color:#fff;box-shadow:none;border-radius:7px;min-height:46px;font-size:21px;font-weight:400}
+.bboard .keyboard.samsung-look .key.special{background:#19191b;font-size:16px}.bboard .keyboard.samsung-look .key.primary{background:#19191b}
+.bboard .keyboard.samsung-look .key.shift-key{color:#579aff;font-size:26px}
+.bboard .keyboard.samsung-look .key-row.row-1{padding:0 14px}.bboard .keyboard.samsung-look .key-row.row-2 .key{font-size:20px}
+.bboard .keyboard.samsung-look .last-row .key:nth-child(1){flex:1.4;background:#19191b}
+.bboard .keyboard.samsung-look .last-row .key:nth-child(4){flex:5;font-size:12px;background:#3b3b3e}
+.bboard .keyboard.samsung-look .last-row .key:last-child{flex:1.4;background:#19191b}
+.bboard .keyboard.samsung-look .key-panel{height:214px;background:#242428;color:white}
+.bboard .keyboard.samsung-look .panel-footer button{background:#404046;color:white}
+@media(max-width:550px){.bai-shell{padding:0;align-items:flex-end}.bai-modal{width:100%;max-height:90dvh;border-radius:18px 18px 0 0}.bboard .keyboard.samsung-look .key{min-height:clamp(36px,12vw,52px);font-size:clamp(15px,5vw,22px)}.bboard .keyboard.samsung-look .key.special{font-size:13px}.bboard .keyboard.samsung-look .samsung-toolbar button{width:35px;height:35px}}
+
+/* Preserve user-selectable BBoard color themes outside the screenshot's midnight theme. */
+.bboard.theme-daylight .keyboard.samsung-look{--key-bg:#d3deed;--keycap:#f8fcff;--key-text:#31465b;--key-special:#b2c4db;--key-accent:#4b7adf}
+.bboard.theme-lavender .keyboard.samsung-look{--key-bg:#ad9fca;--keycap:#ebe1f9;--key-text:#413255;--key-special:#9883b9;--key-accent:#8263d2}
+.bboard.theme-ocean .keyboard.samsung-look{--key-bg:#3f8493;--keycap:#e0f7f9;--key-text:#225667;--key-special:#4c9aa8;--key-accent:#267b99}
+.bboard.theme-rose .keyboard.samsung-look{--key-bg:#a27495;--keycap:#f8e5ee;--key-text:#603c55;--key-special:#ab7493;--key-accent:#9f537e}
+.bboard.theme-neon .keyboard.samsung-look{--key-bg:#282342;--keycap:#514979;--key-text:#f6eaff;--key-special:#3e3962;--key-accent:#875ddd}
+.bboard:not(.theme-midnight) .keyboard.samsung-look{background:var(--key-bg)}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .key{background:var(--keycap);color:var(--key-text)}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .key.special{background:var(--key-special);color:var(--key-text)}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .key.primary{background:var(--key-accent);color:white}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .samsung-toolbar{background:var(--key-bg)}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .samsung-toolbar button{background:var(--key-special);color:var(--key-text)}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .samsung-toolbar button:last-child{background:transparent}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .last-row .key:nth-child(1),
+.bboard:not(.theme-midnight) .keyboard.samsung-look .last-row .key:last-child{background:var(--key-special)}
+.bboard:not(.theme-midnight) .keyboard.samsung-look .last-row .key:nth-child(4){background:var(--keycap)}
+.bai-consent{display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:#c6bdde;font-size:11px;line-height:1.7}.bai-consent input{flex:none;margin-top:4px;accent-color:#c49cfa}.bai-shell button,.bai-shell textarea,.bai-shell select{font-family:inherit}.bai-shell button:focus-visible,.bai-shell textarea:focus-visible,.bai-shell select:focus-visible{outline:3px solid #b5baff;outline-offset:2px}

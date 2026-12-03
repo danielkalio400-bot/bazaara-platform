@@ -1,0 +1,39 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {createApiClient} from '@bazaara/api-client';
+import type {RiderPlusConfig} from '../../../../../packages/drive-ui/src/rider-plus-model';
+/* BAZAARA_PLATFORM_SYNC_LOADERS_V1 */
+import {useSyncGuard, useSyncReload} from "../../../../../packages/platform-sync/src/react";
+
+
+const api=createApiClient({baseUrl:process.env.NEXT_PUBLIC_API_BASE_URL||'http://localhost:4000',credentials:'include'});
+type Info={catalog:{version:number;enabled:boolean;config:RiderPlusConfig};fundMinor:number;active:number;paused:number};
+const fields={monthlyPriceMinor:'Standard monthly price (₦)',yearlyPriceMinor:'Standard yearly price (₦)',introMonthlyPriceMinor:'Introductory monthly price (₦)',introMonths:'Introductory paid months',introYearlyPriceMinor:'First yearly payment (₦)',cashbackBps:'Standard cashback (%)',premiumCashbackBps:'Premium / scheduled cashback (%)',monthlyCashbackCapMinor:'Cashback cap per benefit month (₦)',monthlyCancellations:'Cancellation waivers per benefit month'};
+type Field=keyof typeof fields;
+const moneyFields=new Set<Field>(['monthlyPriceMinor','yearlyPriceMinor','introMonthlyPriceMinor','introYearlyPriceMinor','monthlyCashbackCapMinor']);
+function scale(key:Field){return moneyFields.has(key)||key.endsWith('Bps')?100:1;}
+function parse(value:string,factor=100){if(!/^\d{1,8}(?:\.\d{1,2})?$/.test(value))throw Error('Use a nonnegative amount with at most two decimals.');const [a,b='']=value.split('.');const minor=Number(a)*100+Number(b.padEnd(2,'0'));if(factor===1&&minor%100!==0)throw Error('Use a whole number for benefit months and cancellation counts.');return minor*factor/100;}
+export default function RiderPlusControls(){
+const __bzSyncGuard0=useSyncGuard();
+useSyncReload(()=>load(),["drive.account","drive.verification","drive.rides","drive.catalog","wallet","notifications","drive.location","access"],{...(api.syncOptions()),onAccessLost:()=>{__bzSyncGuard0();setInfo(null);setError('Your access changed. Sign in again or contact an authorized administrator.');setNotice('');}});
+
+ const [info,setInfo]=useState<Info|null>(null),[values,setValues]=useState<Partial<Record<Field,string>>>({}),[enabled,setEnabled]=useState(false),[trial,setTrial]=useState(false),[priority,setPriority]=useState(false),[confirm,setConfirm]=useState(false),[fund,setFund]=useState(''),[fundConsent,setFundConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const alive=useRef(true),locked=useRef(false),keys=useRef(new Map<string,string>());
+ async function load(){
+const __bzSyncCurrent0=__bzSyncGuard0();
+const result=await api.get<Info>('/v1/admin/drive/rider-plus');if(!alive.current)return;((value:Parameters<typeof setInfo>[0])=>__bzSyncCurrent0()?setInfo(value):undefined)(result);((value:Parameters<typeof setEnabled>[0])=>__bzSyncCurrent0(true)?setEnabled(value):undefined)(result.catalog.enabled);((value:Parameters<typeof setTrial>[0])=>__bzSyncCurrent0(true)?setTrial(value):undefined)(result.catalog.config.trialAvailable);((value:Parameters<typeof setPriority>[0])=>__bzSyncCurrent0(true)?setPriority(value):undefined)(result.catalog.config.priorityMatching);((value:Parameters<typeof setValues>[0])=>__bzSyncCurrent0(true)?setValues(value):undefined)(Object.fromEntries((Object.keys(fields) as Field[]).map(key=>[key,String(result.catalog.config[key]/scale(key))])));((value:Parameters<typeof setConfirm>[0])=>__bzSyncCurrent0(true)?setConfirm(value):undefined)(false);}
+ useEffect(()=>{alive.current=true;void load().catch(cause=>{if(alive.current)setError(cause instanceof Error?cause.message:'Could not load rider membership.');});return()=>{alive.current=false;};},[]);
+ async function write(path:string,body:unknown){const signature=path+JSON.stringify(body);let key=keys.current.get(signature);if(!key){key=crypto.randomUUID();keys.current.set(signature,key);}const result=await api.request(path,{method:'POST',body,idempotencyKey:key});keys.current.delete(signature);return result;}
+ async function perform(task:()=>Promise<void>){if(locked.current)return;locked.current=true;setBusy(true);setError('');setNotice('');try{await task();}catch(cause){if(alive.current)setError(cause instanceof Error?cause.message:'Rider membership action failed.');}finally{locked.current=false;if(alive.current)setBusy(false);}}
+ return <section className="dp-panel" aria-label="Rider Plus controls"><h2>Rider Bazaara Plus</h2><p>Set rider membership prices and benefits here. Driver plans remain separate at ₦50,000/month and 0% commission.</p>{error&&<p role="alert" className="dp-error">{error}</p>}{notice&&<p role="status" className="dp-notice">{notice}</p>}
+ {!info?<button disabled={busy} onClick={()=>void perform(load)}>Load Rider Plus</button>:<>
+ <p><strong>{info.active}</strong> active · <strong>{info.paused}</strong> paused · available membership budget <strong>₦{(info.fundMinor/100).toLocaleString('en-NG',{minimumFractionDigits:2})}</strong></p>
+ {!info.catalog.enabled&&<p>Draft terms: rider payments and trials are closed until you publish an enabled offer.</p>}
+ <form className="dp-panel" onSubmit={e=>{e.preventDefault();void perform(async()=>{await write('/v1/admin/drive/rider-plus/fund',{amountMinor:parse(fund),confirm:true});if(alive.current){setFund('');setFundConsent(false);await load();setNotice('Rider Plus budget funded.');}});}}><h3>Fund membership benefits</h3><p>Transfers available Drive platform revenue. Each activation reserves its full cashback allowance, including all 12 months for a yearly plan.</p><label>Rider Plus funding amount (₦)<input required inputMode="decimal" value={fund} onChange={e=>setFund(e.target.value)}/></label><label className="dp-check"><input type="checkbox" checked={fundConsent} onChange={e=>setFundConsent(e.target.checked)}/>I authorise this transfer to the rider membership budget.</label><button disabled={!fundConsent||busy} type="submit">Fund Rider Plus budget</button></form>
+ <form className="dp-panel" onSubmit={e=>{e.preventDefault();void perform(async()=>{const config={...info.catalog.config,trialAvailable:trial,priorityMatching:priority};for(const key of Object.keys(fields) as Field[])config[key]=parse(values[key]??'',scale(key));await write('/v1/admin/drive/rider-plus',{version:info.catalog.version,enabled,confirm:true,config});if(alive.current){await load();setNotice('Rider Plus terms published. Existing member benefits remain unchanged.');}});}}><h3>Membership prices and terms</h3><div className="dp-columns">{(Object.keys(fields) as Field[]).map(key=><label key={key}>{fields[key]}<input required inputMode="decimal" value={values[key]??''} onChange={e=>{setValues(old=>({...old,[key]:e.target.value}));setConfirm(false);}}/></label>)}</div>
+ <label className="dp-check"><input type="checkbox" checked={trial} onChange={e=>{setTrial(e.target.checked);setConfirm(false);}}/>Offer one free calendar month, once per rider</label><label className="dp-check"><input type="checkbox" checked={priority} onChange={e=>{setPriority(e.target.checked);setConfirm(false);}}/>Enable priority matching within the existing driver eligibility and pickup limits</label><label className="dp-check"><input type="checkbox" checked={enabled} onChange={e=>{setEnabled(e.target.checked);setConfirm(false);}}/>Open rider membership for new activations</label><label className="dp-check"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/>I confirm these rider prices, benefit caps and manual renewal terms.</label><button type="submit" disabled={!confirm||busy}>Publish Rider Plus terms</button><button type="button" disabled={busy} onClick={()=>void perform(load)}>Reload published terms</button></form>
+ </>}
+ </section>;
+}
+
+/* BAZAARA_PLATFORM_SYNC_ACCESS_V1 */

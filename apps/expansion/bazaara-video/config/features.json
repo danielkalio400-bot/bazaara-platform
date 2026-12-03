@@ -1,0 +1,49 @@
+{
+  "product": "Bazaara Video",
+  "ecosystem": 2,
+  "status": "PROPOSED_STAGING_ONLY",
+  "enabled": false,
+  "productionProvidersEnabled": false,
+  "localDemo": "synthetic_memory_only",
+  "bazId": {
+    "protocol": "OIDC_AUTHORIZATION_CODE_PKCE",
+    "enabled": false,
+    "issuerConfigured": false,
+    "requestedScopes": [
+      "video:read",
+      "video:manage",
+      "video:live:plan"
+    ]
+  },
+  "requiredReleaseGates": [
+    "Secure media delivery and unpublished-content access",
+    "Rights review, reporting and moderation",
+    "Broadcast consent, live reliability and replay privacy"
+  ],
+  "plannedCapabilities": [
+    {
+      "name": "Creator channels, metadata, tags, uploads and publishing",
+      "enabled": false
+    },
+    {
+      "name": "Encoding, thumbnails, captions and adaptive streaming delivery",
+      "enabled": false
+    },
+    {
+      "name": "Discover, subscribe, playlists, history and recommendations",
+      "enabled": false
+    },
+    {
+      "name": "Rights management, reporting, moderation and content review",
+      "enabled": false
+    },
+    {
+      "name": "Analytics, monetization support and creator dashboards",
+      "enabled": false
+    },
+    {
+      "name": "Parent-owned Livestreaming preparation, scheduling, broadcast, chat/moderation and replay",
+      "enabled": false
+    }
+  ]
+}

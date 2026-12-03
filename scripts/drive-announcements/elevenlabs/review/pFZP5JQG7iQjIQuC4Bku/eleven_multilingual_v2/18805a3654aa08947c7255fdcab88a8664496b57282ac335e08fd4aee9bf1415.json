@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.palm-sunday",
+  "text": "Wishing you a peaceful Palm Sunday.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "18805a3654aa08947c7255fdcab88a8664496b57282ac335e08fd4aee9bf1415",
+  "file": "el-seasonal-palm-sunday-2b9fb2353896.wav",
+  "sha256": "2b9fb2353896fceec2258cd0d904a1ab8c30c387e358f1dc21af9f18616c7ab5",
+  "durationSeconds": 2.13625,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:14.377Z"
+}

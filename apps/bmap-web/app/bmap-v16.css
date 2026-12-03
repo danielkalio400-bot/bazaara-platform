@@ -1,0 +1,23 @@
+.bz16-map-result-marker{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#8b3bff,#02cddf);color:#fff;border:2px solid #f3f7ff;font-weight:800;box-shadow:0 4px 14px #0008;cursor:pointer}
+.bz16-map-result-marker:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.bz16-map-saved-controls{display:grid;gap:12px;padding:14px 3px 0;font-size:12px;color:#bed1e7}
+.bz16-map-saved-controls label{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.bz16-map-saved-controls button,.bz16-map-place-links button,.bz16-map-place-links a{border:1px solid #395073;border-radius:10px;padding:8px 10px;background:#152138;color:#ceecff;font:inherit;text-decoration:none}
+.bz16-map-place-links{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;font-size:11px}
+.bz16-map-pin{display:grid;gap:4px;color:#97edff;font-size:12px;overflow-wrap:anywhere}
+.bz16-map-pin small{font-weight:400;color:#9eb2cc}
+.bz16-map-directions{display:grid;gap:16px}
+.bz16-map-coordinate-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bz16-map-directions p{font-size:13px;line-height:1.6;color:#aec0d6}
+.bz16-map-directions .bf-actions{align-items:center}
+.bz16-map-directions .bf-actions label{display:flex;align-items:center;gap:8px;font-size:13px}
+.bz16-map-directions input[type=checkbox]{width:auto;min-height:0}
+.bz16-map-route-options{display:flex;gap:10px;flex-wrap:wrap}
+.bz16-map-route-options button{display:grid;text-align:left;gap:4px;padding:12px 18px}
+.bz16-map-route-options button[aria-pressed=true]{border-color:#22deef;background:#12354a}
+.bz16-map-maneuvers{max-height:260px;overflow:auto;margin:0;padding-left:25px}
+.bz16-map-maneuvers li{padding:10px 5px;border-bottom:1px solid #293f59}
+.bz16-map-maneuvers strong,.bz16-map-maneuvers small{display:block}
+.bz16-map-maneuvers small{padding-top:4px;color:#9fbad1}
+.bzm-live-v6 .bzm-account{display:grid;place-items:center;text-decoration:none}
+@media(max-width:520px){.bz16-map-coordinate-row{grid-template-columns:1fr}.bz16-map-directions .bf-actions{align-items:flex-start;flex-direction:column}.bz16-map-maneuvers{max-height:200px}}

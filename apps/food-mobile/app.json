@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Food",
+    "slug": "food-mobile",
+    "scheme": "bazaara-food",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "../../packages/native-modules/launcher-appearance/app.plugin.cjs",
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "android": {
+      "package": "com.bazaara.food"
+    },
+    "ios": {
+      "bundleIdentifier": "com.bazaara.food"
+    }
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "files": [
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/arrival.wav",
+      "sha256": "28adb57f3b120bfb955406f9ccf93e9c04dabe3e0450f61cb29542b34d014115",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/cancel.wav",
+      "sha256": "dfa5deca4a1e63db23b910d61fc59d5b1fa969b75bb107e7668bf54b20602a86",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/complete.wav",
+      "sha256": "58016edb0261e93d9f83efacd6d3275c48e5d23468b9df3b9e934cce6e236290",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/reminder.wav",
+      "sha256": "fd7a40294a51bf9d50cc0fa4c86353c64be0972c36407e34877f5bb41f58e4b7",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/request.wav",
+      "sha256": "6b6dc94cc03e334545fcc9500215e41db7558c1a968f8f17b238e06ae8c37a7f",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/search.wav",
+      "sha256": "f39dbe29113fef859ab57ec5b13410d2df8a423bd6431fb3e4fb19a7e0762f50",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/silence.wav",
+      "sha256": "89d44cbe457b7160e4f4734f628de081208c174c19a94b2476f70eb09a68f0df",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/start.wav",
+      "sha256": "126206d4205e6dbd5217437021358b9df041037f4e723321ea26574371d29020",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/cues/update.wav",
+      "sha256": "4cff7c0a03eebb134d6d4607f3fa7ae187bcbee1109794d0317ed9e933f4932c",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-at-pickup-16055b8398e1.wav",
+      "sha256": "16055b8398e17bd17f9ec3621b68cb00ad4c5c3f11df70466e306a7e26880fcc",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-completion-pin-fc6cb6d09fc6.wav",
+      "sha256": "fc6cb6d09fc65518d0d28247c06e869db10f35014a7e366b1451dfbf42f883cf",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-destination-changed-575dadd83779.wav",
+      "sha256": "575dadd837795572e58ad94999245bd0b7111c62ad9f03d38ed37f255f994a4b",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-new-request-11cd440f140d.wav",
+      "sha256": "11cd440f140d1814c5f95d1747dab0cd92a61d12b8bb8d9af8bbb4671bf100e0",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-one-minute-ba69b7c5aada.wav",
+      "sha256": "ba69b7c5aada0f613c05359db84ec7ece971923d03915d6d0fed1588e01787b6",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-payment-received-788fe54337a7.wav",
+      "sha256": "788fe54337a7b2da88ab0e1ac01b60821bc21a2c4572ec194c432d1302509620",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-reached-pickup-5c7e1aac2529.wav",
+      "sha256": "5c7e1aac252945bad082a2da90e05ba9eeef6294a05868ae2d8cab44b9cce7bf",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-ride-cancelled-0f015cc46731.wav",
+      "sha256": "0f015cc4673153a8bba7a28fb404a8140c90f95a861910b191e82e72fe9d031d",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-rider-cancelled-ae6108bdded7.wav",
+      "sha256": "ae6108bdded7ca1820c696510d3ce2c16080a17bfc97db76ab6f3220d1b037e3",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-trip-completed-c11a0a787f22.wav",
+      "sha256": "c11a0a787f22806c4e7d82daf6762cd063b1023f5bcd7cb1e8fb6e43b65a79d5",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-trip-started-16ec22db9ab9.wav",
+      "sha256": "16ec22db9ab9db813a5909e8f19b5b2ab33a2278606ede2e3254da4849052519",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-waiting-authorization-ad73ca8c1fee.wav",
+      "sha256": "ad73ca8c1feedb1d679456ec8b460baca14d9ac23d05bdbcfb27bd18a01fca68",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-driver-waiting-charges-6d748a4c761c.wav",
+      "sha256": "6d748a4c761c35ff6ae28a9e308386967f80a72173310acec91ddb1391a35a51",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-approaching-destination-1e974e031554.wav",
+      "sha256": "1e974e031554ccba9e1956199f904d9f24e78ec472b4d4332934414e933f50ca",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-arrived-5-a90d893282a9.wav",
+      "sha256": "a90d893282a989f7174d312800958c416c5e83252e52a5cca18de63a355d7949",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-arrived-7-bc164ab23b77.wav",
+      "sha256": "bc164ab23b77c947c94c6dd34c1e081c1f5c94d764c6cc6bfd2d49f32922e509",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-arrived-85d5fcbbc057.wav",
+      "sha256": "85d5fcbbc057fa3c680de20173cccd2f50a9569ff44b7523ab658d0a6f70cc3b",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-completion-pin-fcd0567862a4.wav",
+      "sha256": "fcd0567862a46211c707e5f4a91813cb97af2c9f15bc229f310a1efbea492938",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-driver-cancelled-c0a3d4a8cb4f.wav",
+      "sha256": "c0a3d4a8cb4f79e88eba12ae1707757a7cfb6b4bef76688d9d043d7da091a47a",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-driver-changed-bfed2eb68fa2.wav",
+      "sha256": "bfed2eb68fa20b3c785091ff471ce07eaf173eadd5796ec9470d5652a14180ba",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-driver-on-way-2ea23369c915.wav",
+      "sha256": "2ea23369c915776de90e9d7a02748869a77dee05b32b6e9ff6bc1a4a164d1ca2",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-no-driver-bdde857677fb.wav",
+      "sha256": "bdde857677fb3bbdfedabc6f4a2c540ff87ac6679bb022ff4b90c29a1c27c902",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-one-minute-6f3deac52cf6.wav",
+      "sha256": "6f3deac52cf6ac91843016b2b1cf7453d0547bbe2874a09b5e92398ac4ea7f85",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-pickup-pin-5af09e5d70c5.wav",
+      "sha256": "5af09e5d70c589b3e47a0323f775f1cf21d7b6b1647d03f3d9560dcaea6c8751",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-replacement-search-b8f6a14a2518.wav",
+      "sha256": "b8f6a14a25183bfe01fbe91fb0325bdd34185efdadde0f699347a7a95f3ff9f9",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-ride-cancelled-92330ea3baad.wav",
+      "sha256": "92330ea3baadca9239dbd59e816fe651afa7c8e9df958ddec2db1025b33d3272",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-trip-completed-f8ce09dd3ca0.wav",
+      "sha256": "f8ce09dd3ca0a8e9bdb05531f1bd5acd497449783add030beddcfc93e3b0e307",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-trip-started-7b204cbe27cd.wav",
+      "sha256": "7b204cbe27cd67b5f79a7845dd558f67c5604dc0bf021c47415c27cdc2040c1a",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-waiting-authorization-d122268de971.wav",
+      "sha256": "d122268de971f73d69039ff535e9cb4dea42f535145c2d8d0209cd1d1fd84c80",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-rider-waiting-charges-e58e478f92af.wav",
+      "sha256": "e58e478f92afb1e762836121b94e5a318535c54c3e628a2b12d0826f16ea8c99",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-driver-web/public/drive-audio/el-system-test-49611ea66dea.wav",
+      "sha256": "49611ea66dea1c3a77ce3ac32e71958d1ae8cd7d608fe973d7c776a7752d028d",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/arrival.wav",
+      "sha256": "28adb57f3b120bfb955406f9ccf93e9c04dabe3e0450f61cb29542b34d014115",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/cancel.wav",
+      "sha256": "dfa5deca4a1e63db23b910d61fc59d5b1fa969b75bb107e7668bf54b20602a86",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/complete.wav",
+      "sha256": "58016edb0261e93d9f83efacd6d3275c48e5d23468b9df3b9e934cce6e236290",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/reminder.wav",
+      "sha256": "fd7a40294a51bf9d50cc0fa4c86353c64be0972c36407e34877f5bb41f58e4b7",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/request.wav",
+      "sha256": "6b6dc94cc03e334545fcc9500215e41db7558c1a968f8f17b238e06ae8c37a7f",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/search.wav",
+      "sha256": "f39dbe29113fef859ab57ec5b13410d2df8a423bd6431fb3e4fb19a7e0762f50",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/silence.wav",
+      "sha256": "89d44cbe457b7160e4f4734f628de081208c174c19a94b2476f70eb09a68f0df",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/start.wav",
+      "sha256": "126206d4205e6dbd5217437021358b9df041037f4e723321ea26574371d29020",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/cues/update.wav",
+      "sha256": "4cff7c0a03eebb134d6d4607f3fa7ae187bcbee1109794d0317ed9e933f4932c",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-at-pickup-16055b8398e1.wav",
+      "sha256": "16055b8398e17bd17f9ec3621b68cb00ad4c5c3f11df70466e306a7e26880fcc",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-completion-pin-fc6cb6d09fc6.wav",
+      "sha256": "fc6cb6d09fc65518d0d28247c06e869db10f35014a7e366b1451dfbf42f883cf",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-destination-changed-575dadd83779.wav",
+      "sha256": "575dadd837795572e58ad94999245bd0b7111c62ad9f03d38ed37f255f994a4b",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-new-request-11cd440f140d.wav",
+      "sha256": "11cd440f140d1814c5f95d1747dab0cd92a61d12b8bb8d9af8bbb4671bf100e0",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-one-minute-ba69b7c5aada.wav",
+      "sha256": "ba69b7c5aada0f613c05359db84ec7ece971923d03915d6d0fed1588e01787b6",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-payment-received-788fe54337a7.wav",
+      "sha256": "788fe54337a7b2da88ab0e1ac01b60821bc21a2c4572ec194c432d1302509620",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-reached-pickup-5c7e1aac2529.wav",
+      "sha256": "5c7e1aac252945bad082a2da90e05ba9eeef6294a05868ae2d8cab44b9cce7bf",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-ride-cancelled-0f015cc46731.wav",
+      "sha256": "0f015cc4673153a8bba7a28fb404a8140c90f95a861910b191e82e72fe9d031d",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-rider-cancelled-ae6108bdded7.wav",
+      "sha256": "ae6108bdded7ca1820c696510d3ce2c16080a17bfc97db76ab6f3220d1b037e3",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-trip-completed-c11a0a787f22.wav",
+      "sha256": "c11a0a787f22806c4e7d82daf6762cd063b1023f5bcd7cb1e8fb6e43b65a79d5",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-trip-started-16ec22db9ab9.wav",
+      "sha256": "16ec22db9ab9db813a5909e8f19b5b2ab33a2278606ede2e3254da4849052519",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-waiting-authorization-ad73ca8c1fee.wav",
+      "sha256": "ad73ca8c1feedb1d679456ec8b460baca14d9ac23d05bdbcfb27bd18a01fca68",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-driver-waiting-charges-6d748a4c761c.wav",
+      "sha256": "6d748a4c761c35ff6ae28a9e308386967f80a72173310acec91ddb1391a35a51",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-approaching-destination-1e974e031554.wav",
+      "sha256": "1e974e031554ccba9e1956199f904d9f24e78ec472b4d4332934414e933f50ca",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-arrived-5-a90d893282a9.wav",
+      "sha256": "a90d893282a989f7174d312800958c416c5e83252e52a5cca18de63a355d7949",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-arrived-7-bc164ab23b77.wav",
+      "sha256": "bc164ab23b77c947c94c6dd34c1e081c1f5c94d764c6cc6bfd2d49f32922e509",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-arrived-85d5fcbbc057.wav",
+      "sha256": "85d5fcbbc057fa3c680de20173cccd2f50a9569ff44b7523ab658d0a6f70cc3b",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-completion-pin-fcd0567862a4.wav",
+      "sha256": "fcd0567862a46211c707e5f4a91813cb97af2c9f15bc229f310a1efbea492938",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-driver-cancelled-c0a3d4a8cb4f.wav",
+      "sha256": "c0a3d4a8cb4f79e88eba12ae1707757a7cfb6b4bef76688d9d043d7da091a47a",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-driver-changed-bfed2eb68fa2.wav",
+      "sha256": "bfed2eb68fa20b3c785091ff471ce07eaf173eadd5796ec9470d5652a14180ba",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-driver-on-way-2ea23369c915.wav",
+      "sha256": "2ea23369c915776de90e9d7a02748869a77dee05b32b6e9ff6bc1a4a164d1ca2",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-no-driver-bdde857677fb.wav",
+      "sha256": "bdde857677fb3bbdfedabc6f4a2c540ff87ac6679bb022ff4b90c29a1c27c902",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-one-minute-6f3deac52cf6.wav",
+      "sha256": "6f3deac52cf6ac91843016b2b1cf7453d0547bbe2874a09b5e92398ac4ea7f85",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-pickup-pin-5af09e5d70c5.wav",
+      "sha256": "5af09e5d70c589b3e47a0323f775f1cf21d7b6b1647d03f3d9560dcaea6c8751",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-replacement-search-b8f6a14a2518.wav",
+      "sha256": "b8f6a14a25183bfe01fbe91fb0325bdd34185efdadde0f699347a7a95f3ff9f9",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-ride-cancelled-92330ea3baad.wav",
+      "sha256": "92330ea3baadca9239dbd59e816fe651afa7c8e9df958ddec2db1025b33d3272",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-trip-completed-f8ce09dd3ca0.wav",
+      "sha256": "f8ce09dd3ca0a8e9bdb05531f1bd5acd497449783add030beddcfc93e3b0e307",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-trip-started-7b204cbe27cd.wav",
+      "sha256": "7b204cbe27cd67b5f79a7845dd558f67c5604dc0bf021c47415c27cdc2040c1a",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-waiting-authorization-d122268de971.wav",
+      "sha256": "d122268de971f73d69039ff535e9cb4dea42f535145c2d8d0209cd1d1fd84c80",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-rider-waiting-charges-e58e478f92af.wav",
+      "sha256": "e58e478f92afb1e762836121b94e5a318535c54c3e628a2b12d0826f16ea8c99",
+      "matchesSavedVersion": true
+    },
+    {
+      "path": "apps/drive-web/public/drive-audio/el-system-test-49611ea66dea.wav",
+      "sha256": "49611ea66dea1c3a77ce3ac32e71958d1ae8cd7d608fe973d7c776a7752d028d",
+      "matchesSavedVersion": true
+    }
+  ],
+  "allUnchanged": true
+}

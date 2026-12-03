@@ -1,0 +1,25 @@
+/* Stage 2. Paint feedback only; never move a map, PIN field or safety control. */
+.d-button[aria-busy=true]{position:relative;cursor:progress}
+.d-button-progress{position:absolute;inset-inline-end:8px;top:calc(50% - 6px);width:12px;height:12px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;pointer-events:none;box-sizing:border-box}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-drive-reduced=true]) .d-app:not(.d-reduced-motion) :is(.d-button:not(.danger),.d-home-shortcuts>button,.d-where-bar>button,.d-bottom-nav>button,.d-icon-button){transition:background-color 120ms ease,box-shadow 120ms ease}
+ html:not([data-drive-reduced=true]) .d-app:not(.d-reduced-motion) :is(.d-button:not(.danger),.d-home-shortcuts>button,.d-where-bar>button,.d-bottom-nav>button):not(:disabled):active{box-shadow:inset 0 0 0 2px currentColor}
+ .d-app .d-button-progress{animation:drive-progress-turn 700ms linear infinite}
+ html:not([data-drive-reduced=true]) .d-app:not(.d-reduced-motion) .d-dialog[open]{animation:drive-dialog-enter 160ms ease-out}
+ .drive-site-season :is(.bw-btn,summary):active{box-shadow:inset 0 0 0 2px currentColor}
+ .drive-site-season :is(.bw-btn,summary){transition:background-color 120ms ease,box-shadow 120ms ease}
+ @keyframes drive-dialog-enter{from{opacity:.8;translate:0 4px}to{opacity:1;translate:0 0}}
+ @keyframes drive-progress-turn{to{rotate:360deg}}
+}
+html[data-bazaara-motion-paused=true] :is(.d-app,.drive-site-season,.console-modern,.drive-security-season) *,html[data-bazaara-motion-paused=true] :is(.d-app,.drive-site-season,.console-modern,.drive-security-season) *::before,html[data-bazaara-motion-paused=true] :is(.d-app,.drive-site-season,.console-modern,.drive-security-season) *::after{animation-play-state:paused!important}
+/* App preference and OS preference both take precedence, including pseudo-element toggles. */
+html[data-drive-reduced=true] .d-app *,html[data-drive-reduced=true] .d-app *::before,html[data-drive-reduced=true] .d-app *::after,.d-app.d-reduced-motion *,.d-app.d-reduced-motion *::before,.d-app.d-reduced-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){
+ :is(.d-app,.drive-site-season,.console-modern,.drive-security-season) *,:is(.d-app,.drive-site-season,.console-modern,.drive-security-season) *::before,:is(.d-app,.drive-site-season,.console-modern,.drive-security-season) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* A safety incident or confirmed active ride stays visually quiet. */
+[data-motion-quiet=true] :is(.d-seasonal-note,.d-opening-brand,.d-loading-dots>span,.d-button-progress,.console-loading),[data-motion-quiet=true] .console-loading::before{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:no-preference){.drive-site-season :is(.mobile-nav,.nav-dropdown-menu){animation:drive-dialog-enter 160ms ease-out}}
+.d-app .d-opening-symbol{display:flex;justify-content:center;margin-block-end:12px;filter:hue-rotate(var(--drive-opening-hue,0deg))}
+.d-app .d-opening-symbol .d-logo-art{width:32px;height:32px;flex:none}
+@media(prefers-reduced-motion:no-preference){html:not([data-drive-reduced=true]) .d-app:not(.d-reduced-motion) .d-opening-symbol{animation:drive-symbol-colour 800ms ease-out both}@keyframes drive-symbol-colour{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(var(--drive-opening-hue,0deg))}}}

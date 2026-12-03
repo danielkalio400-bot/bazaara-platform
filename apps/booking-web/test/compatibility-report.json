@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "checks": [
+    "Old Workspace URL directs navigation to native Booking",
+    "Earlier Workspace notes have a separate working route",
+    "Existing notes remain readable on the same browser origin",
+    "Opening the user’s old URL displays the native Booking interface",
+    "Booking profile links back to the preserved notes screen",
+    "Navigating between Booking and Workspace does not replace saved notes",
+    "Workspace launcher continues to open the native Booking app",
+    "No browser runtime errors during compatibility navigation"
+  ],
+  "errors": [],
+  "environment": "Next.js 16.3.4 production servers; isolated sample notes"
+}

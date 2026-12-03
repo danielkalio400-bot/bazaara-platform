@@ -1,0 +1,15 @@
+html[data-bazaara-appearance="active"] :is(.brand-dot, .bazaara-brand-dot) {
+  color: var(--bazaara-appearance-accent);
+}
+
+html[data-bazaara-appearance="active"] :is(
+  .bf-brand, .pay-v4-logo, .go-v4-logo, .lc-brand, .business-v34-brand-mark,
+  .console-logo, .platform-brand, .d-bottom-nav, .d-opening-symbol, .bz-brand,
+  .bazid-account-brand, .bs-launch
+) {
+  outline: 1px solid color-mix(in srgb, var(--bazaara-appearance-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.bazaara-service-notices { display: grid; gap: 6px; padding: 10px clamp(12px, 4vw, 40px); background: #eff5ff; color: #142650; }
+.bazaara-service-notices p { margin: 3px 0; white-space: pre-wrap; }

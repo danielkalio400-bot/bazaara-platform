@@ -1,0 +1,49 @@
+import {motionAllowed} from './motion-policy';
+import {chooseSheetSnap,resistSheetHeight,stepSheetSpring} from './sheet-spring';
+export const HOLD_MS=240;
+export function sheetRange(available:number,header=0){const room=Number.isFinite(available)&&available>0?available:1,top=Number.isFinite(header)?Math.max(0,header):0;return{min:24,max:Math.max(24,Math.min(92,(room-top-12)/room*100))};}
+export function dragSheetHeight(start:number,startY:number,y:number,available:number,max=92){if(!Number.isFinite(available)||available<=0)return start;return Math.max(24,Math.min(max,start+(startY-y)/available*100));}
+export function installFlowSheet(panel:HTMLElement){
+ let timer:ReturnType<typeof setTimeout>|undefined,gesture:{id:number;x:number;y:number;lastY:number;lastAt:number;velocity:number;height:number;available:number;max:number;held:boolean;moved:boolean;scrolling:boolean;scroll:HTMLElement}|null=null,suppressUntil=0,manual:number|null=null,frame=0,springFrame=0,springTarget:number|null=null;
+ const journey=panel.closest<HTMLElement>('.d-journey');if(!journey)return()=>{};
+ const clear=()=>{clearTimeout(timer);timer=undefined;};
+ const handle=()=>panel.querySelector<HTMLElement>('.d-home-sheet-toggle')??panel.querySelector<HTMLElement>(':scope > .d-sheet-handle');
+ const dimensions=()=>{const available=journey.getBoundingClientRect().height,header=journey.querySelector('.d-home-header')?.getBoundingClientRect().height??0,max=sheetRange(available,header).max;let floor=Number(panel.dataset.flowMinHeight)||0;if(floor>0){const style=getComputedStyle(panel),required=Array.from(panel.querySelectorAll<HTMLElement>('[data-flow-required]')).reduce((sum,node)=>sum+node.getBoundingClientRect().height,0);floor=Math.max(floor,required+(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0)+20);}return{available,min:available>0?Math.max(24,Math.min(max,floor/available*100)):24,max};};
+ const current=()=>{const {available}=dimensions();return available>0?panel.getBoundingClientRect().height/available*100:54;};
+ const updateHandle=()=>{journey.style.setProperty('--locate-bottom',Math.ceil(panel.getBoundingClientRect().height+14)+'px');journey.style.setProperty('--flow-header-height',(journey.querySelector('.d-home-header')?.getBoundingClientRect().height??0)+'px');const h=handle();if(!h)return;h.dataset.flowGrab='true';h.setAttribute('role','slider');h.tabIndex=0;h.setAttribute('aria-label','Adjust ride panel height; hold anywhere on the panel and drag');h.setAttribute('aria-orientation','vertical');h.setAttribute('aria-valuemin',String(Math.round(dimensions().min)));h.setAttribute('aria-valuemax',String(Math.round(dimensions().max)));h.setAttribute('aria-valuenow',String(Math.round(current())));h.setAttribute('aria-valuetext',Math.round(current())+' percent expanded');};
+ const apply=(value:number,resistance=false)=>{const size=dimensions();manual=resistance?resistSheetHeight(value,size.min,size.max):Math.max(size.min,Math.min(size.max,value));panel.dataset.flowHeight='true';panel.style.setProperty('--flow-sheet-height',manual+'%');journey.style.setProperty('--flow-map-bottom',manual+'%');journey.style.setProperty('--locate-bottom',Math.ceil(dimensions().available*manual/100+14)+'px');updateHandle();};
+ const stopSpring=()=>{cancelAnimationFrame(springFrame);springFrame=0;delete panel.dataset.settling;};
+ const settle=(velocity=0)=>{stopSpring();const size=dimensions(),target=chooseSheetSnap(current(),velocity,size.min,size.max);springTarget=target;if(!motionAllowed(panel)){apply(target);springTarget=null;return;}let position=current(),last=performance.now(),speed=velocity;panel.dataset.settling='true';const tick=(now:number)=>{if(!motionAllowed(panel)){apply(target);stopSpring();springTarget=null;return;}const state=stepSheetSpring(position,speed,target,(now-last)/1000);last=now;position=state.position;speed=state.velocity;apply(position);if(!state.done)springFrame=requestAnimationFrame(tick);else{stopSpring();springTarget=null;}};springFrame=requestAnimationFrame(tick);};
+
+ const release=()=>{const id=gesture?.id;clear();gesture=null;delete panel.dataset.dragging;if(id!==undefined)try{if(panel.hasPointerCapture(id))panel.releasePointerCapture(id);}catch{}};
+ const scrollOwner=(target:Element)=>{let node:Element|null=target;while(node&&node!==panel){if(node instanceof HTMLElement&&node.scrollHeight>node.clientHeight+2&&/auto|scroll/.test(getComputedStyle(node).overflowY))return node;node=node.parentElement;}return panel;};
+ const down=(e:PointerEvent)=>{
+  if(!e.isPrimary){release();return;}if(e.button!==0)return;stopSpring();springTarget=null;release();suppressUntil=0;const target=e.target;if(!(target instanceof Element)||target.closest('input,textarea,select,[contenteditable=true],[data-no-sheet-drag]'))return;
+  const {available,max}=dimensions();if(available<=0)return;const immediate=!!target.closest('[data-flow-grab=true],.d-home-sheet-toggle');
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,lastAt:performance.now(),velocity:0,height:current(),available,max,held:immediate,moved:false,scrolling:false,scroll:scrollOwner(target)};suppressUntil=0;
+  // The existing Home-only handler must not claim this same pointer a second time.
+  e.stopImmediatePropagation();
+  const arm=()=>{if(!gesture)return;gesture.held=true;panel.dataset.dragging='true';try{panel.setPointerCapture(gesture.id);}catch{}};
+  if(immediate){arm();e.preventDefault();}else timer=setTimeout(arm,HOLD_MS);
+ };
+ const move=(e:PointerEvent)=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,distance=Math.hypot(dx,dy);
+  if(!g.held&&distance>8){clear();if(Math.abs(dy)<Math.abs(dx)){release();return;}g.scrolling=true;g.moved=true;try{panel.setPointerCapture(g.id);}catch{}}
+  if(g.held){e.preventDefault();e.stopImmediatePropagation();g.moved ||= distance>3;const now=performance.now(),dt=(now-g.lastAt)/1000;if(dt>0&&dt<.15)g.velocity=g.velocity*.35+((g.lastY-e.clientY)/g.available*100/dt)*.65;else g.velocity=0;g.lastAt=now;apply(g.height+(g.y-e.clientY)/g.available*100,true);}
+  else if(g.scrolling){e.preventDefault();e.stopImmediatePropagation();g.scroll.scrollTop+=g.lastY-e.clientY;}g.lastY=e.clientY;
+ };
+ const end=(e:PointerEvent)=>{if(!gesture||e.pointerId!==gesture.id)return;const held=gesture.held,velocity=e.type==='pointerup'&&performance.now()-gesture.lastAt<100?gesture.velocity:0;if(held||gesture.moved)suppressUntil=performance.now()+700;release();if(held)settle(velocity);};
+ const click=(e:MouseEvent)=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}};
+ const key=(e:KeyboardEvent)=>{if(!(e.target instanceof Element)||!e.target.closest('[data-flow-grab=true]')||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();stopSpring();springTarget=null;apply(e.key==='Home'?dimensions().min:e.key==='End'?dimensions().max:current()+(e.key==='ArrowUp'?5:-5));};
+ const context=(e:Event)=>{if(!(e.target instanceof Element)||!e.target.closest('input,textarea,[contenteditable=true]'))e.preventDefault();};
+ const resize=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const size=dimensions();if(size.available<=0)return;if(manual!==null)apply(manual);else if(panel.dataset.flowMinHeight&&current()<size.min)apply(size.min);else updateHandle();});});resize.observe(journey);resize.observe(panel);const header=journey.querySelector('.d-home-header');if(header)resize.observe(header);
+ for(const required of panel.querySelectorAll('[data-flow-required]'))resize.observe(required);
+ const mutations=new MutationObserver(updateHandle);mutations.observe(panel,{childList:true,subtree:true});panel.dataset.flowSheet='true';journey.dataset.flowManaged='true';updateHandle();
+ panel.addEventListener('pointerdown',down,true);panel.addEventListener('pointermove',move,{capture:true,passive:false});panel.addEventListener('pointerup',end,true);panel.addEventListener('pointercancel',end,true);panel.addEventListener('lostpointercapture',end,true);panel.addEventListener('click',click,true);panel.addEventListener('keydown',key,true);panel.addEventListener('contextmenu',context);
+ window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
+ const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const policy=()=>{if(document.visibilityState==='hidden')release();if(!motionAllowed(panel)&&springTarget!==null){const target=springTarget;stopSpring();springTarget=null;apply(target);}};
+ const preferences=new MutationObserver(policy);preferences.observe(document.documentElement,{attributes:true,attributeFilter:['data-drive-reduced']});
+ document.addEventListener('visibilitychange',policy);window.addEventListener('blur',policy);media.addEventListener('change',policy);
+
+ return()=>{release();stopSpring();preferences.disconnect();document.removeEventListener('visibilitychange',policy);window.removeEventListener('blur',policy);media.removeEventListener('change',policy);cancelAnimationFrame(frame);resize.disconnect();mutations.disconnect();delete panel.dataset.flowSheet;delete panel.dataset.flowHeight;delete journey.dataset.flowManaged;panel.style.removeProperty('--flow-sheet-height');journey.style.removeProperty('--flow-map-bottom');panel.removeEventListener('pointerdown',down,true);panel.removeEventListener('pointermove',move,true);panel.removeEventListener('pointerup',end,true);panel.removeEventListener('pointercancel',end,true);panel.removeEventListener('lostpointercapture',end,true);panel.removeEventListener('click',click,true);panel.removeEventListener('keydown',key,true);panel.removeEventListener('contextmenu',context);window.removeEventListener('pointerup',end,true);window.removeEventListener('pointercancel',end,true);};
+}

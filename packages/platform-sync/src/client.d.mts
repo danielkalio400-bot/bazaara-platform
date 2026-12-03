@@ -1,0 +1,5 @@
+export type SyncNotice={topics:string[];reason:string};export type SyncOptions={baseUrl?:string;bridge?:boolean;key?:string;fetchImpl?:typeof fetch;headers?:()=>Promise<HeadersInit>;poll?:(q:{topics:string[];after:string;wait:number;signal:AbortSignal})=>Promise<{cursor:string;topics:string[];reset:boolean}>;background?:boolean;onSignedOut?:()=>void;onAccessLost?:()=>void;random?:()=>number};
+export class SyncConnection{constructor(options?:SyncOptions);subscribe(topics:string[],listener:(n:SyncNotice)=>void):()=>void;hint(topics:string[]):void;dispose():void;setForeground(value:boolean):void;wake():void;lastCursor:string;listeners:Map<number,unknown>;accept(frame:{type:string;id:string;data:unknown}):boolean;}
+export function connection(options?:SyncOptions):SyncConnection;export function pathTopic(path:string):string;export function publishMutation(baseUrl:string,path:string):void;export function dataEpoch(topic:string):number;export function parseSSE(buffer:string):{frames:{type:string;id:string;data:unknown}[];rest:string};
+
+export function reportRead(baseUrl:string,path:string,succeeded:boolean,status?:number):void;

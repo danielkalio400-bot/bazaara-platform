@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.trip_started",
+  "text": "The pickup PIN is verified. Your trip has started.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "9bee918a4285a1276a59a39614637ca406fe7e69f6dabdc480a23c7dc1a60e71",
+  "file": "el-driver-trip-started-16ec22db9ab9.wav",
+  "sha256": "16ec22db9ab9db813a5909e8f19b5b2ab33a2278606ede2e3254da4849052519",
+  "durationSeconds": 3.2507916666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:16.338Z"
+}

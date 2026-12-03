@@ -1,0 +1,20 @@
+export type Role='RIDER'|'DRIVER';
+export type Point={label:string;latitude:number;longitude:number};
+export type Fix=Point&{accuracyMeters:number;recordedAt:string;mocked?:boolean};
+export type RideClass='GO'|'COMFORT'|'XL'|'PREMIUM'|'TRAVELLERS';
+export type Route={geometry:{type:'LineString';coordinates:[number,number][]};distanceMeters:number;durationSeconds:number;instructions?:{text:string;latitude:number;longitude:number}[]};
+export type WaitingTerms={freeMinutes:number;perMinuteMinor:number;capMinor:number};
+export const CURRENT_WAITING:WaitingTerms={freeMinutes:5,perMinuteMinor:5000,capMinor:150000};
+export const quoteWaiting=(quote:Pick<Quote,'waiting'>):WaitingTerms=>quote.waiting??{freeMinutes:5,perMinuteMinor:10000,capMinor:150000};
+export const waitingSummary=(quote:Pick<Quote,'waiting'|'currency'>)=>{const w=quoteWaiting(quote);return `${w.freeMinutes} min free · then ${money(w.perMinuteMinor,quote.currency)}/min · cap ${money(w.capMinor,quote.currency)}`;};
+export type Quote={platformFeeBps?:number;waiting?:WaitingTerms;passengerSeats?:number|null;id:string;rideClass:RideClass;totalMinor:number;currency:string;platformFeeMinor:number;driverEarningsMinor:number;distanceMeters:number;durationSeconds:number;expiresAt:string;route:Route|null;waitingRounding:string;baseFareMinor:number;distanceFareMinor:number;timeFareMinor:number;fuelAdjustmentMinor:number};
+export type Ride={tripPurpose?:'PERSONAL'|'WORK';id:string;status:string;driverUserId:string|null;fareFundingStatus:string;driverEarningsMinor:number;platformChargeMinor:number;arrivedAt:string|null;riderNotifiedAt:string|null;pickupVerifiedAt:string|null;dropoffVerifiedAt:string|null;settledAt:string|null;createdAt:string;acceptedAt?:string|null;waitingChargedMinor:number};
+export type Detail={ride:Ride;matchingStatus?:"SEARCHING"|"STILL_SEARCHING"|"NO_DRIVER"|null;pricing:Quote;pickup:Point;dropoff:Point;driver?:{displayName:string;ratingAverage:number|null;vehicle:{make:string;model:string;color:string;plateNumber:string;capacity?:number}|null}|null};
+export type Receipt={riderPlus?:{cashbackMinor:number;status:string;cancellationWaived:boolean}|null;ride:Ride;pricing:Quote;commissionMinor:number;waitingMinor:number;supportReference:string;fare:{status:string;settlement:Record<string,unknown>|null}|null;ledgerReferences:{reference:string}[]};
+export type Wallet={wallet:{availableMinor:number;currency:string;status:string};heldFareMinor:number;recentRides:{id:string;status:string;totalMinor:number;currency:string;createdAt:string}[]};
+export type Settings={pickupNoteMode?:'ASK'|'DEFAULT'|'NONE';workProfile?:{companyName:string;workEmail:string};appearance:'LIGHT'|'DARK'|'SYSTEM';language:string;accentColor?:'blue'|'green'|'teal'|'purple'|'pink'|'rose'|'amber'|'slate';amoled?:boolean;textScale?:number;themeSchedule?:{mode:'OFF'|'CUSTOM'|'SUNSET';darkAt:string;lightAt:string;latitude?:number;longitude?:number;locationLabel?:string};communication?:Record<string,{email:boolean;push:boolean;sms:boolean}>;workDetails?:{taxId:string;billingAddress:string;receiptLabel:string};rideRequests:boolean;navigationVoice:boolean;waitingAlerts:boolean;earningsUpdates:boolean;documentReminders:boolean;productNews:boolean;promotions:boolean;shareTripReminders:boolean;reducedMotion:boolean;largeText:boolean;navigationApp:'SYSTEM'|'GOOGLE_MAPS';pickupNotes:string};
+export const className=(c:RideClass)=>({GO:'Bazaara',COMFORT:'Comfort',XL:'XL',PREMIUM:'Premium',TRAVELLERS:'Travellers'})[c];
+export const terminal=(r:Pick<Ride,'status'>)=>['COMPLETED', 'CANCELLED', 'CUSTOMER_CANCELLED', 'DRIVER_CANCELLED', 'CUSTOMER_NO_SHOW', 'DRIVER_NO_SHOW'].includes(r.status);
+export const money=(v:number,c='NGN')=>new Intl.NumberFormat('en-NG',{style:'currency',currency:c,maximumFractionDigits:2,minimumFractionDigits:v%100?2:0}).format(v/100);
+export const shortPlace=(s:string)=>s.split(',').slice(0,2).join(',');
+export function meters(a:Point,b:Point){const r=Math.PI/180,h=Math.sin((b.latitude-a.latitude)*r/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin((b.longitude-a.longitude)*r/2)**2;return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));}

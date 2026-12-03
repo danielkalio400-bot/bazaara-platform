@@ -1,0 +1,49 @@
+{
+  "product": "Bazaara Sign",
+  "ecosystem": 3,
+  "status": "PROPOSED_STAGING_ONLY",
+  "enabled": false,
+  "productionProvidersEnabled": false,
+  "localDemo": "synthetic_memory_only",
+  "bazId": {
+    "protocol": "OIDC_AUTHORIZATION_CODE_PKCE",
+    "enabled": false,
+    "issuerConfigured": false,
+    "requestedScopes": [
+      "sign:requests:read",
+      "sign:requests:write",
+      "sign:consent"
+    ]
+  },
+  "requiredReleaseGates": [
+    "Jurisdiction and identity-assurance review",
+    "Explicit signer action and consent",
+    "Tamper-evident completion and authorized document access"
+  ],
+  "plannedCapabilities": [
+    {
+      "name": "Sign requests, recipients, routing order and reminders",
+      "enabled": false
+    },
+    {
+      "name": "Templates, fields and signable document preview",
+      "enabled": false
+    },
+    {
+      "name": "Explicit signer consent, authentication and audit record",
+      "enabled": false
+    },
+    {
+      "name": "Tamper-evident completed document package",
+      "enabled": false
+    },
+    {
+      "name": "Completion status, revocation and document archive",
+      "enabled": false
+    },
+    {
+      "name": "Workspace, Docs and PDF integration through scoped APIs",
+      "enabled": false
+    }
+  ]
+}

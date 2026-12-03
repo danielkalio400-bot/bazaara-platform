@@ -1,0 +1,97 @@
+{
+  "expo": {
+    "name": "Drive Driver",
+    "slug": "drive-driver-mobile",
+    "scheme": "bazaara-drive-driver",
+    "version": "2.6.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "../../packages/native-modules/launcher-appearance/app.plugin.cjs",
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Drive Driver to use your location for nearby dispatch, pickup navigation and destination drop-off verification.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "locationAlwaysAndWhenInUsePermission": "Allow Drive Driver to update your location while online or on a trip, including when the app is in the background. Going offline stops tracking."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-dev-client",
+        {
+          "launchMode": "most-recent",
+          "addGeneratedScheme": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "../../packages/drive-native-ui/assets/drive-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "../../packages/drive-native-ui/assets/drive-icon.png",
+            "backgroundColor": "#000000"
+          }
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Connect selected calendars to suggest rides to your upcoming events. Your events stay on this device.",
+          "remindersPermission": false
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Choose a trusted emergency contact. Your contact list is not uploaded."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Take a selfie for private profile-photo review.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record trip safety audio after a visible notice and your permission.",
+          "enableBackgroundRecording": true,
+          "enableBackgroundPlayback": false
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.bazaara.drive.driver",
+      "adaptiveIcon": {
+        "foregroundImage": "../../packages/drive-native-ui/assets/drive-adaptive-foreground.png",
+        "backgroundColor": "#ffffff"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "ios": {
+      "bundleIdentifier": "com.bazaara.drive.driver",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Take a selfie for your Bazaara Drive profile-photo review."
+      },
+      "supportsTablet": true,
+      "requireFullScreen": false
+    },
+    "experiments": {
+      "autolinkingModuleResolution": true
+    },
+    "icon": "../../packages/drive-native-ui/assets/drive-icon.png"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.waiting_charges",
+  "text": "Your free waiting time has ended. Authorized waiting charges now apply.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "a3665acbc314a09dbb1d027fde33a8d085ae8bdacf64e5919319518a4ff4bb81",
+  "file": "el-rider-waiting-charges-e58e478f92af.wav",
+  "sha256": "e58e478f92afb1e762836121b94e5a318535c54c3e628a2b12d0826f16ea8c99",
+  "durationSeconds": 4.504666666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:08.317Z"
+}

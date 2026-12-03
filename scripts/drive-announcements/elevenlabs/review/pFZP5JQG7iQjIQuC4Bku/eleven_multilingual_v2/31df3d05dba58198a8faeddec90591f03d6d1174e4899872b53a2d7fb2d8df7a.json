@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.trip_completed",
+  "text": "Your trip is complete.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "31df3d05dba58198a8faeddec90591f03d6d1174e4899872b53a2d7fb2d8df7a",
+  "file": "el-driver-trip-completed-c11a0a787f22.wav",
+  "sha256": "c11a0a787f22806c4e7d82daf6762cd063b1023f5bcd7cb1e8fb6e43b65a79d5",
+  "durationSeconds": 1.3003333333333333,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:17.980Z"
+}

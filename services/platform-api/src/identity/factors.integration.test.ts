@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync,randomUUID,sign } from "node:crypto";
+import { db } from "@bazaara/db";
+import { registerWithEmail,loginWithIdentifier,changePassword } from "./service.js";
+import { beginTotp,confirmTotp,consumeTotp,removeTotp,registrationOptions,registerPasskey } from "./security-factors.js";
+import { totpCode } from "./factor-crypto.js";
+import { deviceOptions,registerDevice,revokeDevice,beginRecovery,pendingRecovery,approveDeviceRequest,recoveryStatus,recoveryProof,resetRecovery } from "./device-recovery.js";
+import { generateRecoveryCodes } from "./recovery-service.js";
+const decode32=(value:string)=>{const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";let bits=0,n=0;const out=[];for(const letter of value){n=(n<<5)|alphabet.indexOf(letter);bits+=5;if(bits>=8){out.push((n>>>(bits-8))&255);bits-=8;}}return Buffer.from(out);};
+test("isolated PostgreSQL MFA, signed-device approval, waiting gate, expiry and recovery replay",{skip:process.env.BAZID_IDENTITY_FIXTURE!=="1"},async()=>{
+ const tag=randomUUID().slice(0,12),password="silent orchards beneath starlight",ids:string[]=[],challengeIds:string[]=[];process.env.BAZID_SECURITY_ENCRYPTION_KEY=Buffer.alloc(32,19).toString("base64");
+ try{
+  const a=await registerWithEmail({email:"factors-a-"+tag+"@example.test",password},{}),b=await registerWithEmail({email:"factors-b-"+tag+"@example.test",password},{});ids.push(a.user.id,b.user.id);
+  const codes=await generateRecoveryCodes(a.user.id,password);assert.equal(codes.length,10);
+  const options=await deviceOptions(a.user.id,password),pair=generateKeyPairSync("ec",{namedCurve:"prime256v1"}),publicKey=pair.publicKey.export({format:"jwk"}),signature=sign("sha256",Buffer.from(options.value),{key:pair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
+  await assert.rejects(registerDevice(b.user.id,{...options,signature,publicKey,nickname:"Wrong account"}));
+  const {device}=await registerDevice(a.user.id,{...options,signature,publicKey,nickname:"Test trusted device"});
+  await assert.rejects(registerDevice(a.user.id,{...options,signature,publicKey,nickname:"Replay"}));
+  const request=await beginRecovery("factors-a-"+tag+"@example.test");assert.equal((await pendingRecovery(b.user.id)).length,0);const [pending]=await pendingRecovery(a.user.id);assert.equal(pending!.id,request.requestId);
+  await assert.rejects(approveDeviceRequest(a.user.id,request.requestId,device.id,"browser-cookie",true));
+  await assert.rejects(approveDeviceRequest(b.user.id,request.requestId,device.id,signature,true));
+  const approval=sign("sha256",Buffer.from(pending!.nonce+":allow"),{key:pair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
+  await approveDeviceRequest(a.user.id,request.requestId,device.id,approval,true);assert.equal((await recoveryStatus(request.requestId,request.statusToken)).state,"approved");
+  await assert.rejects(approveDeviceRequest(a.user.id,request.requestId,device.id,approval,true));
+  await assert.rejects(resetRecovery(request.requestId,"wrong-token","violet comets sweep the mountains"));
+  const reset=await Promise.allSettled([1,2].map(()=>resetRecovery(request.requestId,request.statusToken,"violet comets sweep the mountains")));assert.equal(reset.filter(r=>r.status==="fulfilled").length,1);
+  assert.equal(await db.session.count({where:{userId:a.user.id,status:"ACTIVE"}}),0);assert.equal(await db.identityTrustedDevice.count({where:{userId:a.user.id,revokedAt:null}}),0);assert.equal(await db.identityRecoveryCode.count({where:{userId:a.user.id,usedAt:null}}),0);
+  await assert.rejects(resetRecovery(request.requestId,request.statusToken,"amber forests greet the sunlight"));
+  const wait=await beginRecovery("factors-b-"+tag+"@example.test");assert.equal((await recoveryProof(wait.requestId,wait.statusToken,{method:"delayed"})).state,"waiting_period");
+  await db.identityRecoveryRequest.update({where:{id:wait.requestId},data:{eligibleAt:new Date(Date.now()-1000)}});await assert.rejects(resetRecovery(wait.requestId,wait.statusToken,"violet comets sweep the mountains"));
+  const unknown=await beginRecovery("unknown-"+tag+"@example.test");assert.equal(unknown.state,wait.state);assert.equal((await recoveryProof(unknown.requestId,unknown.statusToken,{method:"delayed"})).state,"waiting_period");
+  for(let attempt=0;attempt<10;attempt++)await assert.rejects(recoveryProof(unknown.requestId,unknown.statusToken,{method:"code",recoveryCode:"wrong"}));assert.equal((await recoveryStatus(unknown.requestId,unknown.statusToken)).state,"denied");await db.identityRecoveryRequest.delete({where:{id:unknown.requestId}});
+  const setup=await beginTotp(b.user.id,password),secret=decode32(setup.secret);const stored=await db.identityTotp.findUniqueOrThrow({where:{userId:b.user.id}});assert.ok(!stored.secretCiphertext.includes(setup.secret));assert.notEqual(stored.secretCiphertext,secret.toString("base64"));
+  const step=BigInt(Math.floor(Date.now()/30000)),code=totpCode(secret,step);await confirmTotp(b.user.id,code);await assert.rejects(consumeTotp(b.user.id,code));
+  const before=await db.identitySecurityChallenge.count({where:{userId:b.user.id}});await assert.rejects(deviceOptions(b.user.id,password));await assert.rejects(registrationOptions(b.user.id,password));assert.equal(await db.identitySecurityChallenge.count({where:{userId:b.user.id}}),before);
+  await assert.rejects(loginWithIdentifier({identifier:"factors-b-"+tag+"@example.test",password},{}),e=>Boolean((e as {fields?:{totpCode?:string[]}}).fields?.totpCode));
+  await db.identityTotp.update({where:{userId:b.user.id},data:{lastUsedStep:null}});const logged=await loginWithIdentifier({identifier:"factors-b-"+tag+"@example.test",password,totpCode:code},{});assert.equal(logged.user.id,b.user.id);
+  const sessions=await db.session.count({where:{userId:b.user.id}});await assert.rejects(loginWithIdentifier({identifier:"factors-b-"+tag+"@example.test",password,totpCode:code},{}));assert.equal(await db.session.count({where:{userId:b.user.id}}),sessions);
+  await db.identityTotp.update({where:{userId:b.user.id},data:{lastUsedStep:null}});await removeTotp(b.user.id,password,code);assert.equal(await db.identityTotp.count({where:{userId:b.user.id}}),0);
+  const denied=await beginRecovery("factors-b-"+tag+"@example.test");for(let attempt=0;attempt<10;attempt++)await assert.rejects(recoveryProof(denied.requestId,denied.statusToken,{method:"code",recoveryCode:"wrong"}));assert.equal((await recoveryStatus(denied.requestId,denied.statusToken)).state,"denied");
+  await db.identityRecoveryRequest.update({where:{id:wait.requestId},data:{expiresAt:new Date(Date.now()-1000)}});assert.equal((await recoveryStatus(wait.requestId,wait.statusToken)).state,"expired");await assert.rejects(resetRecovery(wait.requestId,wait.statusToken,"amber forests greet the sunlight"));
+  const auth=await registrationOptions(b.user.id,password);challengeIds.push(auth.challengeId);await db.identitySecurityChallenge.update({where:{id:auth.challengeId},data:{expiresAt:new Date(Date.now()-1000)}});await assert.rejects(registerPasskey(b.user.id,auth.challengeId,{} as never,"Forged"));
+  const revokePair=generateKeyPairSync("ec",{namedCurve:"prime256v1"}),revokePublicKey=revokePair.publicKey.export({format:"jwk"});
+  const approvalOptions=await deviceOptions(b.user.id,password),approvalSignature=sign("sha256",Buffer.from(approvalOptions.value),{key:revokePair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url");
+  const trusted=await registerDevice(b.user.id,{...approvalOptions,signature:approvalSignature,publicKey:revokePublicKey,nickname:"Revocation test"});
+  const revokeRequest=await beginRecovery("factors-b-"+tag+"@example.test");await recoveryProof(revokeRequest.requestId,revokeRequest.statusToken,{method:"delayed"});const item=(await pendingRecovery(b.user.id)).find(p=>p.id===revokeRequest.requestId)!;assert.ok(item);
+  await approveDeviceRequest(b.user.id,item.id,trusted.device.id,sign("sha256",Buffer.from(item.nonce+":allow"),{key:revokePair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url"),true);await revokeDevice(b.user.id,trusted.device.id,password);assert.equal((await recoveryStatus(item.id,revokeRequest.statusToken)).state,"cancelled");await assert.rejects(resetRecovery(item.id,revokeRequest.statusToken,"violet comets sweep the mountains"));
+  await db.passwordCredential.update({where:{userId:b.user.id},data:{failedAttempts:0,lockedUntil:null}});
+  const stale=await deviceOptions(b.user.id,password),stalePasskey=await registrationOptions(b.user.id,password);challengeIds.push(stalePasskey.challengeId,stale.challengeId);await beginTotp(b.user.id,password);
+  await changePassword(b.user.id,b.session.id,password,"amber forests greet the sunlight");assert.ok((await db.identitySecurityChallenge.findUniqueOrThrow({where:{id:stalePasskey.challengeId}})).consumedAt);assert.equal(await db.identityTotp.count({where:{userId:b.user.id}}),0);
+  await assert.rejects(registerDevice(b.user.id,{...stale,publicKey,signature:sign("sha256",Buffer.from(stale.value),{key:pair.privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url"),nickname:"Stale proof"}));
+ }finally{
+  await db.auditLog.deleteMany({where:{actorUserId:{in:ids}}});await db.outboxEvent.deleteMany({where:{aggregateType:"User",aggregateId:{in:ids}}});await db.loginAttempt.deleteMany({where:{identifier:{contains:tag}}});await db.user.deleteMany({where:{id:{in:ids}}});await db.identitySecurityChallenge.deleteMany({where:{id:{in:challengeIds}}});await db.$disconnect();
+ }
+});

@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.youth-day",
+  "text": "Celebrating young people and the journeys ahead.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "e7ed29a3b46d93e6227eba63864c38b43dbd01b98ea2424d6664ea8715484fcc",
+  "file": "el-seasonal-youth-day-fdc002fe5751.wav",
+  "sha256": "fdc002fe57514cb9b2d965575174b832d6008b8f2b81f157aa4b94388ebff1f6",
+  "durationSeconds": 2.925708333333333,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:19.097Z"
+}

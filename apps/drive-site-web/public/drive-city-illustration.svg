@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 760" role="img" aria-label="Illustrated modern car moving through a city">
+<defs>
+ <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#bdd5ff"/><stop offset=".55" stop-color="#88b3ff"/><stop offset="1" stop-color="#5d8ded"/></linearGradient>
+ <linearGradient id="car" x1="0" x2=".9" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#f1f7ff"/><stop offset="1" stop-color="#bcd0ea"/></linearGradient>
+ <linearGradient id="glass" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#32517d"/><stop offset="1" stop-color="#12294d"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+ <filter id="shade"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="950" height="760" fill="url(#sky)"/>
+<circle cx="694" cy="142" r="250" fill="url(#glow)"/>
+<g opacity=".5"><path d="M0 460V260l125-64 120 52v212" fill="#5d8bc6"/><path d="M177 460V160l92-32 110 42v290" fill="#4b7fc6"/><path d="M349 466V238l91-30 86 30v228" fill="#537fb3"/><path d="M495 465V134l140-49 140 59v321" fill="#6599d4"/><path d="M738 462V217l95-49 120 71v223" fill="#507cb7"/></g>
+<g fill="#dceaff" opacity=".52"><path d="M203 198h27v45h-27zm54 0h27v45h-27zm54 0h27v45h-27zM203 275h27v45h-27zm54 0h27v45h-27zm54 0h27v45h-27zM203 352h27v45h-27zm54 0h27v45h-27zm54 0h27v45h-27z"/><path d="M530 190h32v48h-32zm72 0h32v48h-32zm72 0h32v48h-32zM530 280h32v48h-32zm72 0h32v48h-32zm72 0h32v48h-32zM530 370h32v48h-32zm72 0h32v48h-32zm72 0h32v48h-32z"/></g>
+<path d="M0 458c190 21 346 4 493-3s318 22 457-5v310H0z" fill="#8aa0d0"/>
+<path d="M-20 538c290-61 589-34 1000-14v236H-20z" fill="#586c99"/>
+<path d="M-20 657c328-95 634-84 1000-68" stroke="#d7d9ee" stroke-width="15" stroke-dasharray="88 55" fill="none" opacity=".85"/>
+<g transform="translate(112 328) rotate(-3 380 200)"><ellipse cx="393" cy="346" rx="372" ry="36" fill="#1c2e5b" opacity=".45" filter="url(#shade)"/>
+<path d="M56 185c14-21 39-41 69-50l90-26 78-80c18-18 35-23 57-23h182c30 0 51 11 72 30l88 92 64 24c23 9 36 25 43 49l11 68c2 19-11 31-29 31H46c-20 0-35-18-30-38l14-44 26-33Z" fill="url(#car)" stroke="#e5edfb" stroke-width="7"/>
+<path d="m234 109 74-76c11-11 22-15 45-15h177c25 0 42 7 58 25l75 87-429-21Z" fill="url(#glass)"/>
+<path d="m330 33-72 74 156 8V20h-60c-8 0-17 4-24 13Zm99-12v95l210 12-68-76c-17-19-30-31-50-31h-92Z" fill="#446a9d"/>
+<path d="M419 25v96" stroke="#9ebfe1" stroke-width="8"/>
+<path d="M76 196h673l9 70H27l12-40z" fill="#d9e4f4"/>
+<path d="M75 176h657l24 29H55z" fill="#fff"/>
+<path d="M74 219h92l-15 34H53zM652 219h88l11 34h-85z" fill="#d9f3ff"/>
+<path d="M186 154h68m370 3h60" stroke="#93a5ba" stroke-width="9" stroke-linecap="round"/>
+<path d="M405 147v79" stroke="#aabccf" stroke-width="6"/>
+<path d="M65 265h685" stroke="#a1b7d1" stroke-width="6"/>
+<circle cx="188" cy="293" r="58" fill="#1d2d47"/><circle cx="188" cy="293" r="38" fill="#d3e5ee"/><circle cx="188" cy="293" r="18" fill="#97b7c8"/>
+<circle cx="628" cy="293" r="58" fill="#1d2d47"/><circle cx="628" cy="293" r="38" fill="#d3e5ee"/><circle cx="628" cy="293" r="18" fill="#97b7c8"/>
+<path d="M298 11c22-16 45-21 74-21h146c31 0 57 11 78 36" stroke="#fff" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/>
+</g>
+<path d="M0 0h950v760H0z" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="10"/>
+</svg>

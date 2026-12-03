@@ -1,0 +1,41 @@
+{
+  "scope": "Rendered production builds using isolated API fixtures; not physical-device or real audio audibility tests",
+  "checks": [
+    {
+      "screen": "Rider Home",
+      "viewport": "phone",
+      "overflow": false,
+      "extraHeader": false
+    },
+    {
+      "screen": "Rider Home",
+      "viewport": "iphone",
+      "overflow": false,
+      "extraHeader": false
+    },
+    {
+      "screen": "Rider Home",
+      "viewport": "tablet",
+      "overflow": false,
+      "extraHeader": false
+    },
+    {
+      "flow": "Campaign popup → terms → dismissal",
+      "events": [
+        "CLAIMED",
+        "VIEWED",
+        "CLICKED",
+        "DISMISSED"
+      ]
+    },
+    {
+      "flow": "Lilly optional controls and reduced motion",
+      "passed": true
+    },
+    {
+      "screen": "Operations regional rollback and audio upload",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

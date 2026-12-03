@@ -1,0 +1,150 @@
+{
+  "platform": "BAZAARA",
+  "rule": "Do not prefix application names with Bazaara unless the canonical product name explicitly includes it.",
+  "ecosystem1": {
+    "products": [
+      "Shopping",
+      "Food",
+      "Grocery",
+      "Drive",
+      "Logistics",
+      "Wallet",
+      "Business",
+      "Pharmacy",
+      "Bazasport"
+    ],
+    "sharedSystems": [
+      "BazID",
+      "GO",
+      "Operations"
+    ],
+    "plannedProducts": [
+      "Auto",
+      "BazServices",
+      "Care",
+      "Family",
+      "Gov",
+      "Health",
+      "Home",
+      "Property",
+      "Travel",
+      "Weather"
+    ]
+  },
+  "technicalCompatibility": {
+    "Wallet": [
+      "apps/pay-web",
+      "apps/pay-mobile",
+      "@bazaara/pay-web",
+      "@bazaara/pay-mobile",
+      "BAZAARA_PAY"
+    ],
+    "PlatformHome": [
+      "apps/bazaara-web",
+      "@bazaara/bazaara-web"
+    ]
+  },
+  "reservedCanonicalNames": [
+    "Bazaara.com",
+    "Bazaara AI",
+    "Bazaara One"
+  ],
+  "identityFoundation": {
+    "product": "BazID",
+    "recommendedMailDomain": "@bmail.com",
+    "mailProduct": "Bmail",
+    "mailBuildPhase": "Ecosystem 3"
+  },
+  "ecosystem2": {
+    "products": [
+      "BChat",
+      "ZimZam",
+      "BTune",
+      "Bicord",
+      "BazCut",
+      "BSend",
+      "Biflix"
+    ],
+    "retired": [
+      "BazForum",
+      "BazCircle",
+      "BazClips",
+      "BazTune",
+      "BazChat",
+      "BazSend"
+    ],
+    "rule": "Public app names use the current seven-product naming set; retired technical workspace/API identifiers may remain temporarily for compatibility.",
+    "legacyWorkspaceMappings": {
+      "BChat": "apps/bazchat-web",
+      "ZimZam": "apps/bazclips-web",
+      "BTune": "apps/baztune-web",
+      "Bicord": "apps/bazcircle-web",
+      "BazCut": "apps/bazcut-web",
+      "BSend": "apps/bazsend-web",
+      "Biflix": "apps/biflix-web"
+    },
+    "reservedPort3016": {
+      "product": "BazForum",
+      "status": "RETIRED_NOT_LAUNCHED",
+      "mergedInto": "Bicord"
+    },
+    "plannedProducts": [
+      "BazGames",
+      "BMessage",
+      "Phone"
+    ]
+  },
+  "ecosystem3": {
+    "products": [
+      "Bazaara.com",
+      "Nova",
+      "Maps",
+      "Translate",
+      "News",
+      "Bmail",
+      "Meet",
+      "Calendar",
+      "Contacts",
+      "Docs",
+      "Sheets",
+      "Slides",
+      "Forms",
+      "Notes",
+      "Box",
+      "Vault",
+      "Photos",
+      "Studio",
+      "Bazaara AI",
+      "Spaces",
+      "Boards",
+      "Projects",
+      "Flow",
+      "Workspace",
+      "Sites",
+      "Code",
+      "Cloud",
+      "Creator Hub",
+      "Seller OS",
+      "Business OS",
+      "Bazaara One"
+    ],
+    "plannedProducts": [
+      "Admin",
+      "Analytics",
+      "BazLenz",
+      "BazShield",
+      "BazStore",
+      "Browser",
+      "Dev",
+      "Groups",
+      "Jobs",
+      "Learn",
+      "Marketplace",
+      "PDF",
+      "School",
+      "Search",
+      "Tasks"
+    ],
+    "buildGate": "DO_NOT_BUILD_UNTIL_ECOSYSTEM_2_STABLE"
+  }
+}

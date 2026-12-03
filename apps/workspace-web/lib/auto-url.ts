@@ -1,0 +1,1 @@
+export function autoURL(){let configured='';try{configured=JSON.parse(process.env.NEXT_PUBLIC_BAZAARA_APP_URLS||'{}').auto||'';}catch{}try{const url=new URL(configured||process.env.AUTO_APP_ORIGIN||'http://localhost:3056/');if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password)return url.href;}catch{}return 'http://localhost:3056/';}

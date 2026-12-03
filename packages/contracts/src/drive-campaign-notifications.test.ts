@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {campaignNotice,createCampaignNotificationQueue} from './drive-campaign-notifications';
+const notice={resourceType:'DriveCampaign',resourceId:'campaign-1',notificationId:'notice-1',driveRole:'RIDER'};
+test('campaign targets accept identifiers for the correct app only, never notification URLs or scripts',()=>{assert.deepEqual(campaignNotice(notice,'RIDER'),{campaignId:'campaign-1',notificationId:'notice-1',role:'RIDER'});for(const value of [null,[],{...notice,driveRole:'DRIVER'},{...notice,resourceType:'SupportCase'},{...notice,resourceId:'javascript:evil()'},{...notice,resourceId:'../private'},{...notice,notificationId:undefined}])assert.equal(campaignNotice(value,'RIDER'),null);});
+test('cold-start taps wait for authenticated readiness and initial redelivery is deduplicated',()=>{const q=createCampaignNotificationQueue('RIDER');assert.equal(q.accept(notice,'push-1',true,1000)?.ready,false);assert.equal(q.ready('account-1').length,1);assert.equal(q.accept(notice,'push-1',true,4000),null);q.opened('notice-1');assert.deepEqual(q.ready('account-1'),[]);});
+test('account changes, sign-out and page reloads do not execute or leak queued actions',()=>{const q=createCampaignNotificationQueue('RIDER');q.ready('account-1');assert.equal(q.accept(notice,'push-1',false,1000)?.ready,true);q.pause();assert.equal(q.accept({...notice,notificationId:'notice-2'},'push-2',false,3000)?.ready,false);assert.deepEqual(q.ready('account-2'),[]);q.accept(notice,'push-3',false,5000);q.reset();assert.deepEqual(q.ready('account-1'),[]);});
+
+test('platform notification identifiers are bounded but may use FCM punctuation',()=>{const q=createCampaignNotificationQueue('RIDER');assert.ok(q.accept(notice,'0:1234%abcdef',false));assert.equal(q.accept(notice,'x'.repeat(201),false),null);});

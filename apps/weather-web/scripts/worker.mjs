@@ -1,0 +1,6 @@
+import {readFileSync,existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const file=fileURLToPath(new URL('../.env.local',import.meta.url));if(existsSync(file)){for(const line of readFileSync(file,'utf8').split(/\r?\n/)){const m=line.match(/^([A-Z_]+)=(.*)$/);if(m&&!process.env[m[1]])process.env[m[1]]=m[2];}}
+const origin=process.env.WEATHER_APP_ORIGIN||'http://localhost:3079';if(!process.env.WEATHER_WORKER_TOKEN||process.env.WEATHER_WORKER_TOKEN.length<32)throw Error('Run npm run setup:weather before starting the Weather worker.');
+let busy=false;async function tick(){if(busy)return;busy=true;try{const response=await fetch(new URL('/api/worker',origin),{method:'POST',headers:{'x-weather-worker':process.env.WEATHER_WORKER_TOKEN},redirect:'error',signal:AbortSignal.timeout(90000)});console.log(new Date().toISOString()+' Weather worker '+(response.ok?'checked queued reminders':'will retry after a service failure'));}catch{console.log(new Date().toISOString()+' Weather is unavailable; worker will retry.');}finally{busy=false;}}
+void tick();const timer=setInterval(()=>void tick(),60000);for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{clearInterval(timer);process.exit(0);});

@@ -1,0 +1,31 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import Fastify from 'fastify';import cookie from '@fastify/cookie';
+const url=new URL(process.env.DRIVE_TEST_DATABASE_URL??'http://invalid');if(url.hostname!=='127.0.0.1'||!/^\/drive_test_[a-f0-9]+$/.test(url.pathname))throw Error('Use a disposable loopback drive_test database.');
+Object.assign(process.env,{DATABASE_URL:url.href,NODE_ENV:'test',DRIVE_PIN_ENCRYPTION_KEY:'isolated-saved-place-key-32-characters'});
+const {db}=await import('../../packages/db/src/index.ts');const {driveSavedPlaceRoutes}=await import('../../services/platform-api/src/drive/saved-place-routes.ts');const {driveExperienceRoutes}=await import('../../services/platform-api/src/drive/experience-routes.ts');
+const app=Fastify();await app.register(cookie);app.addHook('onRequest',async req=>{if(req.headers['x-test-user'])req.auth={userId:req.headers['x-test-user'],sessionId:'fixture',channel:'WEB',scopes:[]};});app.setErrorHandler((e,_req,reply)=>reply.code(e.statusCode??(e.name==='ZodError'?400:500)).send({error:{message:e.message}}));await driveSavedPlaceRoutes(app);await driveExperienceRoutes(app);
+const a=await db.user.create({data:{displayName:'Private account A'}}),b=await db.user.create({data:{displayName:'Private account B'}}),base='/v1/drive/saved-places';
+async function call(method,path,user,payload,status=200){const r=await app.inject({method,url:path,payload,headers:user?{'x-test-user':user.id}:{}});assert.equal(r.statusCode,status,r.body);return {data:r.json(),headers:r.headers};}
+test.after(async()=>{await app.close();await db.$disconnect();});
+test('saved places encrypt legacy/new data, retain revisions and owner isolation, reconcile concurrent edits and decrypt export',async()=>{
+ const value={name:'Home',label:'An isolated private address',latitude:4.81,longitude:7.02};const legacy=await db.driveSavedPlace.create({data:{userId:a.id,...value}});
+ const reads=await Promise.all([call('GET',base,a),call('GET',base,a)]);assert.deepEqual(reads[0].data,reads[1].data);const before=reads[0],old=before.data.places[0];assert.equal(old.id,legacy.id);assert.equal(before.headers['cache-control'],'private, no-store');assert.equal(old.label,value.label);
+ const raw=await db.driveSavedPlace.findUniqueOrThrow({where:{id:legacy.id}});assert.ok(raw.encryptedData.startsWith('BSP1:'));assert.equal(raw.label,'');assert.equal(raw.latitude,0);assert.equal(raw.longitude,0);assert.notEqual(raw.name,value.name);
+ assert.equal((await call('GET',base,a)).data.places[0].revision,old.revision);assert.equal((await call('GET',base,b)).data.places.length,0);await call('GET',base,null,undefined,401);await call('DELETE',base+'/'+legacy.id,b,undefined,404);
+ const payload={...value,label:'A changed isolated private address',expectedRevision:old.revision};const edits=await Promise.all([call('PATCH',base+'/'+legacy.id,a,payload),call('PATCH',base+'/'+legacy.id,a,payload)]);assert.deepEqual(edits[0].data,edits[1].data);
+ await call('PATCH',base+'/'+legacy.id,a,{...value,label:'A stale address must not replace the current address',expectedRevision:old.revision},409);
+ const created=await Promise.all([call('POST',base,a,{...value,name:'Work'},201),call('POST',base,a,{...value,name:'Work'},201)]);assert.equal(created[0].data.place.id,created[1].data.place.id);assert.equal(await db.driveSavedPlace.count({where:{userId:a.id}}),2);
+ const exported=await call('GET','/v1/drive/privacy/export?role=RIDER',a);assert.equal(exported.headers['cache-control'],'private, no-store');assert.equal(exported.data.savedPlaces.length,2);assert.equal(exported.data.savedPlaces.find(x=>x.name==='Home').label,payload.label);assert.equal(JSON.stringify(exported.data.savedPlaces).includes('BSP1:'),false);
+ const row=await db.driveSavedPlace.findUniqueOrThrow({where:{id:legacy.id}});await db.driveSavedPlace.update({where:{id:row.id},data:{encryptedData:'BSP1:corrupt'}});await call('GET',base,a,undefined,503);await db.driveSavedPlace.update({where:{id:row.id},data:{encryptedData:row.encryptedData}});
+ await call('DELETE',base+'/'+created[0].data.place.id,a);assert.equal((await call('GET',base,a)).data.places.length,1);
+});
+test('bulk legacy conversion is dry-run by default, repeatable and logs counts without addresses',async()=>{
+ const legacy=await db.driveSavedPlace.create({data:{userId:b.id,name:'School',label:'Private legacy school location',latitude:5.1,longitude:7.1}});
+ function run(...args){const output=execFileSync(process.execPath,['--import','tsx','scripts/migrations/encrypt-drive-saved-places.mjs',...args],{env:process.env,encoding:'utf8'});assert.equal(output.includes(legacy.label),false);return JSON.parse(output);}
+ assert.equal(run().changed,0);assert.equal((await db.driveSavedPlace.findUniqueOrThrow({where:{id:legacy.id}})).encryptedData,null);assert.equal(run('--apply').legacyRemaining,0);assert.equal(run('--apply').processedAccounts,0);assert.equal((await call('GET',base,b)).data.places[0].label,legacy.label);
+});
+
+test('missing original key fails safely and a concurrent delete cannot recreate a removed favourite',async()=>{
+ const payload={name:'Concurrent deletion test',label:'A removable isolated address',latitude:4.9,longitude:7.2};const created=(await call('POST',base,a,payload,201)).data.place;
+ const previous=process.env.DRIVE_SAVED_PLACES_KEY;process.env.DRIVE_SAVED_PLACES_KEY='a-different-fixture-key-must-not-decrypt-addresses';try{await call('GET',base,a,undefined,503);}finally{if(previous===undefined)delete process.env.DRIVE_SAVED_PLACES_KEY;else process.env.DRIVE_SAVED_PLACES_KEY=previous;}
+ const responses=await Promise.all([app.inject({method:'PATCH',url:base+'/'+created.id,payload:{...payload,label:'A concurrent changed address',expectedRevision:created.revision},headers:{'x-test-user':a.id}}),app.inject({method:'DELETE',url:base+'/'+created.id,headers:{'x-test-user':a.id}})]);assert.ok([200,404,409].includes(responses[0].statusCode),responses[0].body);assert.equal(responses[1].statusCode,200);assert.equal((await call('GET',base,a)).data.places.some(p=>p.id===created.id),false);assert.equal(await db.driveSavedPlace.count({where:{id:created.id}}),0);
+});

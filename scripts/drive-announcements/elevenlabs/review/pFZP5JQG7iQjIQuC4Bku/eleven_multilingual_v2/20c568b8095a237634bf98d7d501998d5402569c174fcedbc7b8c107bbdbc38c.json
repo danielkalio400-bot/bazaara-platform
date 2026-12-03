@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.new-years-eve",
+  "text": "Here's to the journeys ahead. Happy New Year from Bazaara!",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "20c568b8095a237634bf98d7d501998d5402569c174fcedbc7b8c107bbdbc38c",
+  "file": "el-seasonal-new-years-eve-5ff103793c1d.wav",
+  "sha256": "5ff103793c1dc9977fa6a73207d157d2bffd31a4ca403a17e329def4f2750778",
+  "durationSeconds": 3.5294166666666666,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:22.173Z"
+}

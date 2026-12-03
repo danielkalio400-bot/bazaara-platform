@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Logistics",
+    "slug": "logistics-mobile",
+    "scheme": "bazaara-logistics",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "../../packages/native-modules/launcher-appearance/app.plugin.cjs",
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "android": {
+      "package": "com.bazaara.logistics"
+    },
+    "ios": {
+      "bundleIdentifier": "com.bazaara.logistics"
+    }
+  }
+}

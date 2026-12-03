@@ -1,0 +1,14 @@
+.console-modern .console-area-toggle{display:flex;align-items:center;gap:11px;cursor:pointer;color:#c4d3e8;font-size:11px;min-height:42px;padding:9px 10px;border:0;border-radius:6px;font-weight:500;width:100%;text-align:left;background:transparent;font-family:inherit;line-height:1.4}
+.console-modern .console-area-toggle>.console-icon:first-child{width:21px;color:#b5cdf0}
+.console-modern .console-area-toggle>span{flex:1;min-width:0}
+.console-modern .console-area-toggle .console-chevron{transition:transform .15s}
+.console-modern .console-area-toggle[aria-expanded=true]{background:#102132;color:#f1f5ff}
+.console-modern .console-area-toggle[aria-expanded=true] .console-chevron{transform:rotate(90deg)}
+.console-modern .console-area-children[hidden]{display:none}
+.console-modern button.console-all-areas{background:transparent;border:0;padding:5px 0;font-family:inherit;font-weight:500;cursor:pointer;text-align:left;min-height:34px}
+.console-modern .console-all-areas .console-more-chevron{transform:rotate(90deg);transition:transform .15s}
+.console-modern .console-all-areas[aria-expanded=true] .console-more-chevron{transform:rotate(-90deg)}
+.console-modern .console-rail-expand{display:flex;justify-content:center;align-items:center;min-height:40px;width:100%;padding:0;border:0;background:transparent;color:#bad1ef;border-radius:5px;cursor:pointer}
+.console-modern .console-rail-expand:hover,.console-modern .console-area-toggle:hover{background:#142d4c;color:#e4efff}
+.console-modern .console-area-toggle:focus-visible,.console-modern .console-all-areas:focus-visible,.console-modern .console-rail-expand:focus-visible{outline:2px solid #91bfff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.console-modern .console-area-toggle .console-chevron,.console-modern .console-all-areas .console-more-chevron{transition:none}}

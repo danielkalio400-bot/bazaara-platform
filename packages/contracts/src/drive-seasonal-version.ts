@@ -1,0 +1,2 @@
+export const DRIVE_SEASONAL_ART_VERSION='2026.11.16.stage1';
+export const DRIVE_SEASONAL_RULES_VERSION='2026.11.16.gregorian-v1';

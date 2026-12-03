@@ -1,0 +1,192 @@
+.bz17-select {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  color: var(--text, #e9edf6);
+}
+.bz17-select header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.bz17-select small {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  color: #42cfc4;
+}
+.bz17-select h1 {
+  font-size: clamp(30px, 5vw, 52px);
+  letter-spacing: -0.05em;
+  margin: 10px 0;
+}
+.bz17-select p {
+  font-size: 14px;
+  line-height: 1.7;
+  opacity: 0.78;
+  max-width: 660px;
+}
+.bz17-select header > span {
+  border: 1px solid #7983a244;
+  border-radius: 100px;
+  padding: 10px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bz17-select-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 0;
+}
+.bz17-select button,
+.bz17-select select,
+.bz17-select textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #7a84aa55;
+  border-radius: 12px;
+  background: transparent;
+  padding: 10px 14px;
+}
+.bz17-select button {
+  cursor: pointer;
+}
+.bz17-select button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bz17-select button[aria-pressed="true"] {
+  background: #42cfc422;
+  border-color: #42cfc4;
+}
+.bz17-select button:focus-visible,
+.bz17-select select:focus-visible,
+.bz17-select textarea:focus-visible {
+  outline: 3px solid #42cfc4;
+  outline-offset: 3px;
+}
+.bz17-select-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  margin-top: 12px;
+}
+.bz17-select-canvas {
+  min-width: 0;
+  background: #1923310a;
+  padding: 16px;
+  border: 1px solid #7a84aa33;
+  border-radius: 22px;
+}
+.bz17-select canvas {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 8px;
+}
+.bz17-select aside {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #7378a00a;
+  padding: 20px;
+  border: 1px solid #7a84aa33;
+  border-radius: 22px;
+}
+.bz17-select aside h2 {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+.bz17-select label {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bz17-select-tools label {
+  flex-direction: row;
+  align-items: center;
+}
+.bz17-select textarea {
+  resize: vertical;
+  min-height: 100px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.bz17-select .bz17-consent {
+  flex-direction: row;
+  align-items: flex-start;
+  line-height: 1.6;
+}
+.bz17-select .bz17-primary {
+  background: linear-gradient(110deg, #8051f7, #17a8d8);
+  color: white;
+  border: 0;
+}
+.bz17-select-empty {
+  padding: 80px 28px;
+  border: 1px dashed #7983a255;
+  border-radius: 24px;
+  text-align: center;
+}
+.bz17-select-empty p {
+  margin: 0 auto;
+}
+.bz17-error {
+  color: #e56f76;
+  opacity: 1 !important;
+}
+@media (max-width: 800px) {
+  .bz17-select header {
+    display: block;
+  }
+  .bz17-select header > span {
+    display: inline-block;
+  }
+  .bz17-select-layout {
+    grid-template-columns: 1fr;
+  }
+  .bz17-select {
+    padding: 24px 16px;
+  }
+  .bz17-select aside {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz17-select * {
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+}
+.bz17-rectangle-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+}
+.bz17-rectangle-fields input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #7a84aa55;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  padding: 9px;
+  font: inherit;
+}
+.bz17-rectangle-fields input:focus-visible {
+  outline: 3px solid #42cfc4;
+  outline-offset: 3px;
+}
+.bz17-select details summary {
+  cursor: pointer;
+  font-size: 13px;
+}

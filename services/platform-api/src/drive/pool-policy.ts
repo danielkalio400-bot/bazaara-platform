@@ -1,0 +1,12 @@
+import { z } from 'zod';
+import { DRIVE_CELEBRATIONS, driveCelebrationDate, driveSeasonalLocalDate, POOL_RULE_VERSION } from '@bazaara/contracts';
+const detail = z.string().trim().min(15).max(2000);
+export const poolConfig = z.object({ event: z.enum(DRIVE_CELEBRATIONS), localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), reviewedMothersDay: z.string().optional(), opensAt: z.string().datetime(), closesAt: z.string().datetime(), appealDeadline: z.string().datetime(), prizeAcceptanceDeadline: z.string().datetime(), boardMode: z.enum(['SHARED', 'SEPARATE']), maxEntrants: z.number().int().min(10).max(200), minMatches: z.number().int().min(1).max(20), maxMatches: z.number().int().min(1).max(20), turnSeconds: z.number().int().min(30).max(300), timeout: z.enum(['VOID', 'FORFEIT']), minAge: z.number().int().min(18).max(100), ranking: z.literal('WINS_THEN_REVIEWED_TIE'), rulesVersion: z.literal(POOL_RULE_VERSION), payout: z.literal('APPROVED_BAZAARA_WALLET'), eligibility: detail, tieRules: detail, disconnectRules: detail, matchmakingRules: detail, overlapDecision: detail, suspiciousResults: detail, prizeAcceptance: detail, unclaimedPrizes: detail, appealRules: detail, support: detail, reason: detail }).strict().superRefine((c, ctx) => { const bad = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message }); const year = Number(c.localDate.slice(0, 4)); if (driveCelebrationDate(c.event, 'NG', year, { mothersDay: c.reviewedMothersDay }) !== c.localDate)
+    bad('Competition date must match the approved Nigerian celebration rule.'); if (driveSeasonalLocalDate(new Date(c.opensAt), 'NG') !== c.localDate || driveSeasonalLocalDate(new Date(c.closesAt), 'NG') !== c.localDate || Date.parse(c.closesAt) <= Date.parse(c.opensAt) || Date.parse(c.appealDeadline) <= Date.parse(c.closesAt))
+    bad('Publish a same-celebration Africa/Lagos window and a later appeal deadline.'); if (Date.parse(c.prizeAcceptanceDeadline) <= Date.parse(c.appealDeadline))
+    bad('Prize acceptance closes after appeals.'); if (c.maxMatches < c.minMatches)
+    bad('Maximum matches must cover the published qualification minimum.'); });
+export type PoolConfig = z.infer<typeof poolConfig>;
+export const poolBoards = (c: PoolConfig) => c.boardMode === 'SHARED' ? ['ALL'] : ['RIDER', 'DRIVER'];
+export const poolBudget = (c: PoolConfig) => 10000000n * BigInt(poolBoards(c).length);
+export const poolReason = detail;

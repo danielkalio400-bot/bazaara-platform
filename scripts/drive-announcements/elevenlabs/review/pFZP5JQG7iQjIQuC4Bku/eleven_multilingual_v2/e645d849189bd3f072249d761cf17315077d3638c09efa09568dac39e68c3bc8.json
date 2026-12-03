@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.completion_pin",
+  "text": "When safely stopped at the destination, enter the rider’s completion PIN to finish the trip.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "e645d849189bd3f072249d761cf17315077d3638c09efa09568dac39e68c3bc8",
+  "file": "el-driver-completion-pin-fc6cb6d09fc6.wav",
+  "sha256": "fc6cb6d09fc65518d0d28247c06e869db10f35014a7e366b1451dfbf42f883cf",
+  "durationSeconds": 5.619208333333333,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:17.582Z"
+}

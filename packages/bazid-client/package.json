@@ -1,0 +1,10 @@
+{
+  "name": "@bazaara/bazid-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
+  "dependencies": { "@bazaara/api-client": "0.1.0" },
+  "devDependencies": { "typescript": "7.0.2" }
+}

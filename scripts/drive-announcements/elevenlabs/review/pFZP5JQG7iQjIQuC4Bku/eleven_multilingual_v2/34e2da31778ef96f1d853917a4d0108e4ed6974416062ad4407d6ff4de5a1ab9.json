@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.waiting_authorization",
+  "text": "Your free waiting time has ended. Check the app to authorize additional waiting.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "34e2da31778ef96f1d853917a4d0108e4ed6974416062ad4407d6ff4de5a1ab9",
+  "file": "el-rider-waiting-authorization-d122268de971.wav",
+  "sha256": "d122268de971f73d69039ff535e9cb4dea42f535145c2d8d0209cd1d1fd84c80",
+  "durationSeconds": 5.061958333333333,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:08.934Z"
+}

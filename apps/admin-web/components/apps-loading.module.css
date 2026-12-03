@@ -1,0 +1,14 @@
+.loading { display: grid; gap: 14px; }
+.loading p { margin: 0; color: var(--console-muted, #aec2de); }
+.filters, .grid { display: grid; gap: 10px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.card { display: grid; justify-items: start; gap: 10px; min-width: 0; min-height: 110px; padding: 14px; border: 1px solid var(--console-line, #2a4160); border-radius: 14px; background: var(--console-panel, #132238); }
+.loading span, .loading i { display: block; border-radius: 8px; background: #294567; }
+.filters span { height: 36px; }
+.card i { width: 29px; height: 29px; }
+.card span { width: 70%; height: 12px; }
+.card span:last-child { width: 48%; }
+@media (max-width: 560px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .loading :is(span,i) { animation: placeholder-pulse 1.25s ease-in-out infinite alternate; }
+  @keyframes placeholder-pulse { from { opacity: .52; } to { opacity: 1; } }
+}

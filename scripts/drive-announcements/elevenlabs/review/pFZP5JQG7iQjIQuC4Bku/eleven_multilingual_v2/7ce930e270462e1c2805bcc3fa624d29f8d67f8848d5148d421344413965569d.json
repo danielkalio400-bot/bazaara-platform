@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.arrived_5",
+  "text": "Your driver has arrived at your pickup location. You have five minutes of free waiting time.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "7ce930e270462e1c2805bcc3fa624d29f8d67f8848d5148d421344413965569d",
+  "file": "el-rider-arrived-5-a90d893282a9.wav",
+  "sha256": "a90d893282a989f7174d312800958c416c5e83252e52a5cca18de63a355d7949",
+  "durationSeconds": 5.2941666666666665,
+  "approved": false,
+  "createdAt": "2026-11-05T20:45:48.550Z"
+}

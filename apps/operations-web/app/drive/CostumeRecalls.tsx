@@ -1,0 +1,7 @@
+'use client';
+import {useState,useRef} from 'react';import {createApiClient} from '../../lib/operations-api';
+const api=createApiClient({baseUrl:'http://operations.invalid'});
+type Row={id:string;status:string;package:{name:string;version:number};stock:{centre:{name:string}};latestNotice:{readAt:string|null;createdAt:string}|null};
+export default function CostumeRecalls(){const [rows,setRows]=useState<Row[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),lock=useRef(false);async function load(){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{const data=await api.get<{bookings:Row[]}>('/v1/admin/drive/costumes/recalls',{cache:'no-store'});setRows(data.bookings);}catch(e){setRows([]);setError(String(e));}finally{lock.current=false;setBusy(false);}}
+ return <section aria-label="Costume recall follow-up"><h3>Recall follow-up</h3><p>Recent active bookings for withdrawn packages. Acknowledgement confirms receipt only; safe removal and independent inspection remain separate.</p><button disabled={busy} onClick={()=>void load()}>Load recall follow-up</button>{error&&<p role="alert">{error}</p>}<ul>{rows.map(row=><li key={row.id}>{row.package.name} · {row.stock.centre.name} · {row.id} · {row.status} · {row.latestNotice?(row.latestNotice.readAt?'Notice acknowledged':'Notice awaiting acknowledgement'):'Notice pending worker delivery'}</li>)}</ul></section>;
+}

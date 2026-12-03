@@ -1,0 +1,2 @@
+CREATE TABLE "DriveSeasonalProgramme" ("market" TEXT NOT NULL,"version" INTEGER NOT NULL,"state" TEXT NOT NULL,"startsYear" INTEGER NOT NULL,"events" TEXT[] NOT NULL,"priorities" JSONB NOT NULL DEFAULT '{}',"mothersDayRule" TEXT NOT NULL,"artVersion" TEXT NOT NULL,"rulesVersion" TEXT NOT NULL,"authoredBy" TEXT NOT NULL,"decidedBy" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY("market","version"));
+CREATE TABLE "DriveSeasonalRuntime" ("market" TEXT NOT NULL PRIMARY KEY,"activeKey" TEXT,"checkedAt" TIMESTAMP(3) NOT NULL);

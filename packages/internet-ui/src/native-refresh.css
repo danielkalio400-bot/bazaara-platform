@@ -1,0 +1,54 @@
+/* Scoped refresh for the existing product roots; API and interaction code stay intact. */
+.bzs-v5-page,.bz83-news-page,.bz83-feature-page,.bz83-lens-page,.bf-root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.bzs-search-form,.bzm-floating-search,.bzm-floating-panel{border-radius:20px!important;box-shadow:0 8px 30px rgb(25 45 85 / 8%)}
+.bzs-result-body,.bz83-news-lead,.bz83-story-copy,.bz83-lens-results,.bz83-live-transcript{border-radius:18px}
+.bzs-tabs button,.bz83-inline-actions button,.bz83-editor-tools button,.bzm-place-actions button,.bf-root .bf-actions button{min-height:44px;border-radius:12px}
+.bzs-search-form input,.bz83-site-form input,.bf-root input{min-height:46px;border-radius:12px}
+.bzs-v5-page :focus-visible,.bz83-news-page :focus-visible,.bz83-feature-page :focus-visible,.bz83-lens-page :focus-visible,.bzm :focus-visible,.bf-root :focus-visible{outline:3px solid #447bde;outline-offset:3px}
+.bzs-result-title,.bz83-section-title{line-height:1.35;text-wrap:pretty}
+.bz83-news-lead,.bz83-story-card,.bzm-place-card,.bf-root .entry{transition:border-color .16s,box-shadow .16s}
+@media(prefers-reduced-motion:reduce){.bzs-v5-page *,.bz83-news-page *,.bz83-feature-page *,.bz83-lens-page *,.bzm *,.bf-root *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.bzs-search-form,.bzm-floating-search,.bzm-floating-panel,.bf-root .entry{border:1px solid CanvasText!important}}
+
+/* Preserve product palettes, map placement and all existing connected workflows. */
+.bzs-v5-page,.bz83-news-page,.bz83-feature-page,.bz83-lens-page,.bf-root{min-width:0}
+.bzs-result-body,.bz83-story-copy,.bz83-lens-results,.bz83-live-transcript{overflow-wrap:anywhere}
+.bzs-v5-page input,.bz83-feature-page input,.bz83-lens-page input,.bf-root input{min-width:0;font-size:16px}
+.bz83-news-page h1,.bz83-feature-page h1,.bz83-lens-page h1{letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+.bz83-story-copy p,.bzs-result-body p{line-height:1.7}
+.bzs-tabs,.bz83-inline-actions,.bz83-editor-tools,.bzm-place-actions{scrollbar-width:thin;overscroll-behavior-x:contain}
+.bzs-v5-page button,.bz83-news-page button,.bz83-feature-page button,.bz83-lens-page button,.bf-root button{touch-action:manipulation}
+@media(max-width:600px){
+ .bzs-v5-page input,.bz83-feature-page input,.bz83-lens-page input,.bf-root input{font-size:16px}
+ .bzs-tabs{max-width:100%;overflow-x:auto}
+ .bz83-inline-actions,.bz83-editor-tools,.bzm-place-actions{gap:8px;flex-wrap:wrap}
+ .bz83-story-copy,.bz83-lens-results,.bz83-live-transcript{min-width:0}
+}
+
+/* Native interface corrections verified against the uploaded homepages. */
+.bzs-v5-page .bzs-search-form:focus-within{box-shadow:0 0 0 3px #715eff26}
+.bz83-news-page .bz83-empty{border:1px solid var(--bz83-line);border-radius:20px;padding:28px}
+.bz83-lens-page .bz83-lens-command{min-width:0}
+@media(max-width:760px){
+ .bz83-translate-title-row{padding:20px 18px 16px}
+ .bz83-translate-title-row h1{font-size:clamp(28px,8vw,38px)}
+ .bz83-translate-input{min-height:180px;padding:16px 18px}
+ .bz83-translate-input textarea{height:112px;font-size:24px}
+ .bz83-translate-output{min-height:160px;padding:18px}
+ .bz83-output-empty{font-size:24px}
+ .bz83-translate-primary-actions{margin-top:18px}
+ .bz83-translate-home{padding-bottom:100px}
+ .bz83-lens-empty{min-height:240px;padding:24px 16px}
+ .bz83-lens-heading h1{font-size:clamp(28px,8vw,40px)}
+ .bz83-lens-mode-dock{max-width:100%;overflow-x:auto}
+ .bzm.bzm-live-v6 .bz8-map-mobile-nav{display:none}
+ .internet-map-page .bs-launch{top:126px;bottom:auto;left:10px;right:auto;min-height:44px;padding:8px 12px;max-width:200px}
+ .internet-map-page .bzm-provider-note{max-width:calc(100% - 90px);bottom:78px}
+ .internet-map-page .bzm.bzm-live-v6 .bzm-map-controls{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(min-width:761px){.bzm-live-v6 .bzm-wordmark{max-width:180px}.bzm-wordmark strong{font-size:16px}}
+@media(max-width:760px){
+ .internet-product-page .bs-launch{width:44px;height:44px;min-height:44px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));padding:0;justify-content:center;gap:0;border-radius:14px}
+ .internet-product-page .bs-launch>span:nth-child(2),.internet-product-page .bs-launch kbd{display:none}
+ .internet-map-page .bzm.bzm-live-v6 .bzm-provider-note{max-width:150px;left:10px;bottom:78px;line-height:1.4}
+}

@@ -1,0 +1,8 @@
+.filters, .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-block: 14px; align-items: start; }
+.editor, .editor label { display: grid; gap: 8px; }
+.editor input, .editor textarea { width: 100%; box-sizing: border-box; }
+.editor textarea { resize: vertical; }
+.revision { padding: 12px 0; border-bottom: 1px solid currentColor; }
+.revision summary { cursor: pointer; }
+.revision button { margin-inline-end: 8px; margin-bottom: 8px; }
+.preview { white-space: pre-wrap; overflow-wrap: anywhere; }

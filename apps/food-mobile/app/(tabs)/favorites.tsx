@@ -1,0 +1,14 @@
+import {useCallback,useEffect,useState} from "react";import {Pressable,Text,View} from "react-native";import {router} from "expo-router";import {Screen,EmptyState} from "@bazaara/mobile-ui";import {ApiError,foodApi} from "@/lib/api";import {signInWithBazId} from "@/lib/auth";import {foodStyles as s} from "@/ui/theme";
+/* BAZAARA_PLATFORM_SYNC_LOADERS_V1 */
+import {useSyncGuard, useSyncReload} from "../../../../packages/platform-sync/src/native";
+
+
+type Restaurant={id:string;slug:string;name:string;cuisineTags:string[];rating:number};type Item={id:string;name:string;priceMinor:number;restaurant:Restaurant};
+export default function Favorites(){
+const __bzSyncGuard0=useSyncGuard();
+useSyncReload(()=>load(),["food.catalog"],{...(foodApi.syncOptions()),onAccessLost:()=>{__bzSyncGuard0();setData(null);setAuth(true);setError('Your access changed. Sign in again or contact an authorized administrator.');}});
+const[data,setData]=useState<{restaurants:Restaurant[];items:Item[]}|null>(null);const[auth,setAuth]=useState(true);const[error,setError]=useState("");const load=useCallback(async()=>{
+const __bzSyncCurrent0=__bzSyncGuard0();
+try{((value:Parameters<typeof setData>[0])=>__bzSyncCurrent0()?setData(value):undefined)(await foodApi.get("/v1/food/favorites",{cache:"no-store"}));((value:Parameters<typeof setAuth>[0])=>__bzSyncCurrent0()?setAuth(value):undefined)(true)}catch(e){if(e instanceof ApiError&&e.status===401)((value:Parameters<typeof setAuth>[0])=>__bzSyncCurrent0()?setAuth(value):undefined)(false);else ((value:Parameters<typeof setError>[0])=>__bzSyncCurrent0()?setError(value):undefined)(e instanceof Error?e.message:"Could not load favourites")}},[]);useEffect(()=>{void load()},[load]);if(!auth)return <Screen><EmptyState title="Sign in for favourites" message="Your saved restaurants and dishes follow your BazID." action={<Pressable style={s.button} onPress={()=>void signInWithBazId("/(tabs)/favorites")}><Text style={s.buttonText}>Continue with BazID</Text></Pressable>}/></Screen>;return <Screen><Text style={s.h1}>Favourites</Text><Text style={s.p}>Restaurants and dishes you saved.</Text>{error?<Text style={s.error}>{error}</Text>:null}{data?.restaurants.map(r=><Pressable key={r.id} style={s.card} onPress={()=>router.push(`/restaurant/${r.slug}`)}><Text style={s.name}>{r.name}</Text><Text style={s.meta}>★ {r.rating.toFixed(1)} · {r.cuisineTags.join(" · ")}</Text></Pressable>)}{data?.items.map(i=><Pressable key={i.id} style={s.card} onPress={()=>router.push(`/restaurant/${i.restaurant.slug}`)}><Text style={s.name}>{i.name}</Text><Text style={s.meta}>{i.restaurant.name}</Text><Text style={s.price}>₦{Math.round(i.priceMinor/100).toLocaleString()}</Text></Pressable>)}{data&&!data.restaurants.length&&!data.items.length?<EmptyState title="Nothing saved yet" message="Tap the heart on a restaurant or dish to keep it here."/>:null}</Screen>}
+
+/* BAZAARA_PLATFORM_SYNC_ACCESS_V1 */

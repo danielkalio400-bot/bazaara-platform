@@ -1,0 +1,18 @@
+export type Place={id:string;name:string;admin:string;country:string;lat:number;lon:number;timezone?:string};
+type Current='temperature_2m'|'relative_humidity_2m'|'apparent_temperature'|'is_day'|'precipitation'|'weather_code'|'cloud_cover'|'wind_speed_10m'|'wind_direction_10m'|'wind_gusts_10m'|'surface_pressure';
+type Hourly='temperature_2m'|'relative_humidity_2m'|'precipitation_probability'|'precipitation'|'weather_code'|'visibility'|'uv_index'|'wind_speed_10m'|'dew_point_2m';
+type Daily='weather_code'|'temperature_2m_max'|'temperature_2m_min'|'uv_index_max'|'precipitation_probability_max'|'precipitation_sum'|'wind_speed_10m_max'|'daylight_duration';
+export type Forecast={timezone:string;utc_offset_seconds:number;current:{time:string}&Record<Current,number>;hourly:{time:string[]}&Record<Hourly,number[]>;daily:{time:string[];sunrise:string[];sunset:string[]}&Record<Daily,number[]>};
+export type Air={current?:{us_aqi?:number;european_aqi?:number;pm2_5?:number;pm10?:number;ozone?:number;nitrogen_dioxide?:number}};
+export type Settings={place:Place;cities:Place[];unit:'c'|'f';theme:'light'|'dark'};
+export const CURRENT:string,HOURLY:string,DAILY:string;
+export function dateValid(value:unknown,time?:boolean):boolean;
+export function parseForecast(raw:unknown):Forecast;
+export function parseAir(raw:unknown):Air;
+export function parsePlace(raw:unknown):Place;
+export function parsePlaces(raw:unknown):Place[];
+export function parseGeocoding(raw:unknown):Place[];
+export function numberText(value:unknown,suffix?:string,digits?:number):string;
+export function todayIndex(wx:Forecast):number;
+export function parseExport(raw:unknown):Settings;
+export function exportSettings(data:Settings):string;

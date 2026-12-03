@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.trip_completed",
+  "text": "You have arrived at your destination. Thank you for riding with Bazaara.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "08f0b8cd2eeb65cd325c7bdfdbf4e1eb0130180de48f399f6b0be5cde2301fe7",
+  "file": "el-rider-trip-completed-f8ce09dd3ca0.wav",
+  "sha256": "f8ce09dd3ca0a8e9bdb05531f1bd5acd497449783add030beddcfc93e3b0e307",
+  "durationSeconds": 4.133166666666667,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:11.187Z"
+}

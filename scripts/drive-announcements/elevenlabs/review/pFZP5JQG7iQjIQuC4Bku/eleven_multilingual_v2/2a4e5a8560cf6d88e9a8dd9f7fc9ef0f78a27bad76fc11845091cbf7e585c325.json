@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.pickup_pin",
+  "text": "Share your pickup PIN only after confirming your driver and vehicle details.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "2a4e5a8560cf6d88e9a8dd9f7fc9ef0f78a27bad76fc11845091cbf7e585c325",
+  "file": "el-rider-pickup-pin-5af09e5d70c5.wav",
+  "sha256": "5af09e5d70c589b3e47a0323f775f1cf21d7b6b1647d03f3d9560dcaea6c8751",
+  "durationSeconds": 4.597541666666666,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:05.260Z"
+}

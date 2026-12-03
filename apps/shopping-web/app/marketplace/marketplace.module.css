@@ -1,0 +1,18 @@
+.main { padding-block: 24px 70px; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 18px; }
+.links a, .extensions, .listing {
+  padding: 14px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+}
+.extensions summary { cursor: pointer; min-height: 36px; }
+.main form, .main form label { display: grid; gap: 8px; }
+.main form { max-width: 620px; margin-block: 12px 18px; }
+.main input:not([type="checkbox"]), .main textarea, .main select {
+  width: 100%; min-height: 44px; padding: 8px; border-radius: 6px;
+}
+.main button { min-height: 44px; padding: 8px 12px; cursor: pointer; }
+.listingGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 12px; padding: 0; list-style: none; }
+.listing { overflow-wrap: anywhere; }
+.listing p { white-space: pre-wrap; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-block: 16px; }

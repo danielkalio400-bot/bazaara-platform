@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.teachers-day",
+  "text": "Thank you to the teachers guiding every generation.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "4d6d5255da358422d8713d8ad52055c9b38b36b11c07dca6175d9ee1960478f4",
+  "file": "el-seasonal-teachers-day-29da2db6f052.wav",
+  "sha256": "29da2db6f0526d29eb2966f6b9e1e24dede049df75a6fe60886eed592870c2d8",
+  "durationSeconds": 2.8792916666666666,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:20.080Z"
+}

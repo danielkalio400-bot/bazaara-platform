@@ -1,0 +1,13 @@
+{
+    "status":  "configuration-map-not-live-dns-proof",
+    "portal":  "https://bazaàra.com",
+    "api":  "https://api.bazaàra.com",
+    "bazid":  "https://id.bazaàra.com",
+    "business":  "https://business.bazaàra.com",
+    "operations":  "https://operations.bazaàra.com",
+    "shopping":  "https://shopping.bazaàra.com",
+    "grocery":  "https://grocery.bazaàra.com",
+    "food":  "https://food.bazaàra.com",
+    "logistics":  "https://logistics.bazaàra.com",
+    "wallet":  "https://wallet.bazaàra.com"
+}

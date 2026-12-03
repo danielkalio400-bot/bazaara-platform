@@ -1,0 +1,12 @@
+import type {Data} from './booking.mjs';
+export type Conflict={key:string;kind:'notes'|'reservations'|'preferences';id:string;local:unknown;remote:unknown};
+export type Snapshot={revision:number;data:Data};
+export type Cache=Snapshot&{base:Data;conflicts:Conflict[]};
+export const emptyData:()=>Data;
+export function equal(a:unknown,b:unknown):boolean;
+export function validData(value:unknown):Data;
+export function validSnapshot(value:unknown):Snapshot;
+export function mergeSnapshots(base:Data,local:Data,remote:Data):{data:Data;conflicts:Conflict[]};
+export function resolveConflict(data:Data,conflict:Conflict,choice:'local'|'remote'):Data;
+export function importDeviceData(account:Data,device:Data):Data;
+export function validCache(value:unknown):Cache;

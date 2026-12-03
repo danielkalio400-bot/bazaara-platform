@@ -1,0 +1,30 @@
+{
+  "platform": "BAZAARA",
+  "repository": "bazaara-platform",
+  "strategy": "one-monorepo-build-by-ecosystem",
+  "buildSequence": [
+    1,
+    2,
+    3
+  ],
+  "activeEcosystem": 1,
+  "gates": {
+    "ecosystem-1": "ACTIVE",
+    "ecosystem-2": "BLOCKED_UNTIL_ECOSYSTEM_1_STABLE",
+    "ecosystem-3": "BLOCKED_UNTIL_ECOSYSTEM_2_STABLE"
+  },
+  "rules": [
+    "Do not physically duplicate application source under ecosystems/.",
+    "Keep runtime source in apps/, services/ and packages/.",
+    "Finish and stabilize Ecosystem 1 before implementing Ecosystem 2.",
+    "Finish and stabilize Ecosystem 2 before implementing Ecosystem 3.",
+    "Shared foundations must remain reusable across all ecosystems."
+  ],
+  "developmentMilestones": {
+    "ecosystem-1": "ACTIVE_BUILD",
+    "ecosystem-2": "INDEPENDENT_PRODUCT_BETA_1_PREVIEW_ONLY",
+    "ecosystem-3": "PROTOTYPE_FOLDERS_EXIST_RELEASE_RESERVED"
+  },
+  "gateSemantics": "A prototype, existing app folder or beta milestone does not authorize release or override stabilization gates.",
+  "plannedReconciliation": "Proposed catalog assignments are recorded in ecosystem-N manifest plannedProducts; products[] stays unchanged until a deliberate approval."
+}

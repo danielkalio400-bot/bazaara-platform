@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "seasonal.boxing-day",
+  "text": "Keep the celebrations moving. Happy Boxing Day!",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "25e016b13603b80df8790dbbeb9fe1bc07e3b8e7604cf4f88c7dd664aee83361",
+  "file": "el-seasonal-boxing-day-72638f08dfac.wav",
+  "sha256": "72638f08dfac63fffc0a2a495d339c9f00a5b5f380d3595370e3851324077ff0",
+  "durationSeconds": 2.600625,
+  "approved": false,
+  "createdAt": "2026-11-15T07:24:21.613Z"
+}

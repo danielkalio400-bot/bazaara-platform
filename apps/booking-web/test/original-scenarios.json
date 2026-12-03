@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Browse and save a listing on mobile",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": [
+      "explore page",
+      "browse stays",
+      "favorites toggle",
+      "saved page",
+      "local favorites persistence",
+      "mobile bottom navigation"
+    ],
+    "description": "A traveler can discover a property, save it and find the saved property after refresh on mobile.",
+    "steps": [
+      "Open the Explore page and locate The Eko Pearl Residence",
+      "Tap the heart button to save The Eko Pearl Residence",
+      "Tap Saved in the bottom navigation",
+      "Refresh the browser"
+    ],
+    "expected": "The Eko Pearl Residence remains in the Saved page after refresh."
+  },
+  {
+    "name": "Search, filter and inspect listings",
+    "viewport": "desktop",
+    "covers": [
+      "destination search",
+      "price filter",
+      "sorting",
+      "listing detail modal",
+      "category switching",
+      "filter reset"
+    ],
+    "description": "Search and filters change visible listings, and details can be opened.",
+    "steps": [
+      "Enter Lagos in the destination field and click Search",
+      "Verify The Eko Pearl Residence is shown and Cape Azure is not",
+      "Open The Eko Pearl Residence details and close the dialog",
+      "Choose the Flights tab, then the Stays tab",
+      "Clear the search using Reset all in the filter sidebar"
+    ],
+    "expected": "The original unfiltered Stays grid is restored after clearing the filters."
+  },
+  {
+    "name": "Book a demo stay and cancel",
+    "viewport": "desktop",
+    "covers": [
+      "property details",
+      "checkout",
+      "guest form",
+      "date price breakdown",
+      "create reservation",
+      "confirmation",
+      "trips page",
+      "cancel confirmation",
+      "trip persistence"
+    ],
+    "description": "A demo booking can be created, viewed and cancelled with persistent state.",
+    "steps": [
+      "Open Cape Azure Boutique Hotel from the Stays results",
+      "Click Reserve in demo",
+      "Enter Test Traveler as full name and test.traveler@example.com as email",
+      "Click Confirm demo reservation",
+      "Click View my trips",
+      "Find the new Cape Azure reservation and click Cancel demo booking",
+      "Choose Yes, cancel booking",
+      "Refresh the page"
+    ],
+    "expected": "The Cape Azure reservation is present with a Cancelled status after refresh, and no real payment occurred."
+  },
+  {
+    "name": "Block invalid booking details",
+    "viewport": "mobile",
+    "covers": [
+      "booking validation",
+      "empty name validation",
+      "invalid input guardrail",
+      "mobile checkout"
+    ],
+    "description": "A demo reservation cannot be confirmed without adequate guest details.",
+    "steps": [
+      "In Explore, open The Eko Pearl Residence details",
+      "Click Reserve in demo",
+      "Leave the Full name field empty and fill email with test@example.com",
+      "Press Confirm demo reservation"
+    ],
+    "expected": "A visible message requests a full name, and no new trip is created."
+  },
+  {
+    "name": "Manage profile and browse experience ideas",
+    "viewport": "mobile",
+    "covers": [
+      "profile edit",
+      "local profile persistence",
+      "notifications preference",
+      "experience category",
+      "date input",
+      "guest stepper"
+    ],
+    "description": "The traveler can change their display name and explore other booking categories.",
+    "steps": [
+      "Use Account in the bottom bar",
+      "Change Display name to Nomad One and click Save changes",
+      "Refresh the browser and confirm Nomad One is shown",
+      "Return to Explore, choose Experiences, and open Cape Town coastal sunset",
+      "Close the details dialog"
+    ],
+    "expected": "The profile name Nomad One persists, and the Experiences category displays interactive listing details."
+  }
+]

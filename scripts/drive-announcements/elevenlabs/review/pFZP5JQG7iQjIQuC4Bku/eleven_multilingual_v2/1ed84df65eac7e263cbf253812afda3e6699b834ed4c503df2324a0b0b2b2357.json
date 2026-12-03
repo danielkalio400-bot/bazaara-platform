@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "rider.ride_cancelled",
+  "text": "Your ride has been cancelled.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "1ed84df65eac7e263cbf253812afda3e6699b834ed4c503df2324a0b0b2b2357",
+  "file": "el-rider-ride-cancelled-92330ea3baad.wav",
+  "sha256": "92330ea3baadca9239dbd59e816fe651afa7c8e9df958ddec2db1025b33d3272",
+  "durationSeconds": 1.4860833333333334,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:11.578Z"
+}

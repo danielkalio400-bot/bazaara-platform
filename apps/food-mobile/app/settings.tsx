@@ -1,0 +1,26 @@
+import {useEffect,useMemo,useState} from "react";
+import {Linking,Pressable,Switch,Text,View} from "react-native";
+import {router} from "expo-router";
+import {ApiError} from "@bazaara/api-client";
+import {Screen} from "@bazaara/mobile-ui";
+import {foodApi} from "@/lib/api";
+import {foodStyles as s,foodTone} from "@/ui/theme";
+/* BAZAARA_PLATFORM_SYNC_EFFECTS_V1 */
+import {useSyncEffect,useSyncGuard} from "../../../packages/platform-sync/src/native";
+
+
+type Preference={id:string;category:string;channel:"IN_APP"|"PUSH"|"EMAIL"|"SMS";enabled:boolean};
+const PAY_WEB=process.env.EXPO_PUBLIC_PAY_WEB_BASE_URL??"http://localhost:3010";
+const BAZID=process.env.EXPO_PUBLIC_BAZID_BASE_URL??"http://localhost:3004";
+const toggles=[
+  {category:"FOOD_ORDER",channel:"PUSH",title:"Order push updates",copy:"Preparation, courier and delivery status."},
+  {category:"FOOD_ORDER",channel:"EMAIL",title:"Order emails",copy:"Receipts and important order updates."},
+  {category:"FOOD_PROMOTIONS",channel:"PUSH",title:"Deals & Prime alerts",copy:"Nearby offers and member benefits."},
+] as const;
+export default function FoodSettings(){
+const __bzEffectGuard0=useSyncGuard();
+const[prefs,setPrefs]=useState<Preference[]>([]);const[notice,setNotice]=useState("");const[busy,setBusy]=useState("");useSyncEffect(()=>{
+const __bzEffectCurrent0=__bzEffectGuard0();
+void foodApi.get<{preferences:Preference[]}>("/v1/notifications/preferences",{cache:"no-store"}).then(r=>((value:Parameters<typeof setPrefs>[0])=>__bzEffectCurrent0()?setPrefs(value):undefined)(r.preferences)).catch(e=>{if(!(e instanceof ApiError&&e.status===401))((value:Parameters<typeof setNotice>[0])=>__bzEffectCurrent0()?setNotice(value):undefined)(e instanceof Error?e.message:"Could not load notification settings")})},[],["account","food.orders","food.catalog","wallet","notifications","support"],{...(foodApi.syncOptions()),onAccessLost:()=>{__bzEffectGuard0();setPrefs([]);setNotice("");}});const values=useMemo(()=>{const m=new Map<string,boolean>();prefs.forEach(p=>m.set(`${p.category}:${p.channel}`,p.enabled));return m},[prefs]);async function change(item:(typeof toggles)[number],enabled:boolean){const key=`${item.category}:${item.channel}`;setBusy(key);try{const r=await foodApi.put<{preference:Preference}>(`/v1/notifications/preferences/${item.category}/${item.channel}`,{enabled});setPrefs(prev=>[...prev.filter(p=>!(p.category===item.category&&p.channel===item.channel)),r.preference])}catch(e){setNotice(e instanceof Error?e.message:"Could not save setting")}finally{setBusy("")}}return <Screen tabBarSafe={false}><View style={s.top}><Pressable onPress={()=>router.back()}><Text style={s.status}>← BACK</Text></Pressable><Text style={s.status}>FOOD SETTINGS</Text></View><Text style={s.h1}>Built around you.</Text><Text style={s.p}>Location, Nigerian languages, Wallet, notifications and BazID controls.</Text><View style={{marginTop:14}}><Pressable style={s.menuRow} onPress={()=>router.push("/location" as never)}><View style={s.menuIcon}><Text style={s.menuIconText}>⌖</Text></View><View style={{flex:1}}><Text style={s.menuTitle}>Delivery location</Text><Text style={s.menuCopy}>Bazaara Maps preview and saved places</Text></View><Text style={s.menuChevron}>›</Text></Pressable><Pressable style={s.menuRow} onPress={()=>router.push("/language" as never)}><View style={s.menuIcon}><Text style={s.menuIconText}>文</Text></View><View style={{flex:1}}><Text style={s.menuTitle}>Language</Text><Text style={s.menuCopy}>Nigerian language rollout</Text></View><Text style={s.menuChevron}>›</Text></Pressable><Pressable style={s.menuRow} onPress={()=>void Linking.openURL(PAY_WEB)}><View style={s.menuIcon}><Text style={s.menuIconText}>₦</Text></View><View style={{flex:1}}><Text style={s.menuTitle}>Wallet</Text><Text style={s.menuCopy}>Wallet, card/bank top-up and transfers</Text></View><Text style={s.menuChevron}>›</Text></Pressable><Pressable style={s.menuRow} onPress={()=>void Linking.openURL(`${BAZID}/account?from=food`)}><View style={s.menuIcon}><Text style={s.menuIconText}>◎</Text></View><View style={{flex:1}}><Text style={s.menuTitle}>Account & privacy</Text><Text style={s.menuCopy}>BazID security, phone and data controls</Text></View><Text style={s.menuChevron}>›</Text></Pressable><Pressable style={s.menuRow} onPress={()=>router.push("/support" as never)}><View style={s.menuIcon}><Text style={s.menuIconText}>?</Text></View><View style={{flex:1}}><Text style={s.menuTitle}>Live support</Text><Text style={s.menuCopy}>Report a Food case and chat with Bazaara Support</Text></View><Text style={s.menuChevron}>›</Text></Pressable></View><Text style={[s.h2,{marginTop:20}]}>Notifications</Text><Text style={s.p}>In-app delivery notifications always remain on.</Text>{toggles.map(item=>{const key=`${item.category}:${item.channel}`;const enabled=values.get(key)??true;return <View style={s.settingsToggleRow} key={key}><View style={{flex:1}}><Text style={s.menuTitle}>{item.title}</Text><Text style={s.menuCopy}>{item.copy}</Text></View><Switch disabled={busy===key} value={enabled} onValueChange={v=>void change(item,v)} trackColor={{true:foodTone.secondary,false:"#374151"}}/></View>})}{notice?<Text style={[s.error,{marginTop:12}]}>{notice}</Text>:null}</Screen>}
+
+/* BAZAARA_PLATFORM_SYNC_ACCESS_V1 */

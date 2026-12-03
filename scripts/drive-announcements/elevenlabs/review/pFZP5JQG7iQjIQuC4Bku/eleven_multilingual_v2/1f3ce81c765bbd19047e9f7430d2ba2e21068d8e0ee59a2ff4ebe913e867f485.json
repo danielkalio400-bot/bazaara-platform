@@ -1,0 +1,20 @@
+{
+  "provider": "elevenlabs",
+  "id": "driver.destination_changed",
+  "text": "The rider has updated the destination. Check your route.",
+  "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+    "stability": 0.65,
+    "similarity_boost": 0.75,
+    "style": 0,
+    "speed": 0.96,
+    "use_speaker_boost": true
+  },
+  "fingerprint": "1f3ce81c765bbd19047e9f7430d2ba2e21068d8e0ee59a2ff4ebe913e867f485",
+  "file": "el-driver-destination-changed-575dadd83779.wav",
+  "sha256": "575dadd837795572e58ad94999245bd0b7111c62ad9f03d38ed37f255f994a4b",
+  "durationSeconds": 3.29725,
+  "approved": false,
+  "createdAt": "2026-11-05T20:46:16.842Z"
+}

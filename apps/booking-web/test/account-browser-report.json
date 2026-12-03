@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "Anonymous planning keeps the existing device records",
+    "Verified sign-in loads only account records and leaves device records untouched",
+    "Device records upload only after a reviewed merge, keeping the account profile",
+    "A separate browser device retrieves the same server-owned plans",
+    "Offline edits survive reload and conflicting server edits require review",
+    "Choosing a conflict version synchronizes that choice without losing other records",
+    "Edits made during an in-flight save are retained and synchronized",
+    "An account switch closes private drafts and does not copy plans to the new account",
+    "Expired sign-in restores the device view while retaining the account cache separately",
+    "Reminder form persists a schedule on the authenticated server",
+    "A reminder becomes due on the server while the Booking tab is closed",
+    "Inbox read state persists and unconfigured browser push is clearly disabled",
+    "Saving the planning-reminder opt-out changes server behavior and disables scheduling",
+    "Reviewed removal clears old browser subscriptions only for the current account",
+    "The web proxy rejects unknown paths, query injection and cross-site writes",
+    "Connected account, reminder and status panels fit desktop, tablet and small phones",
+    "No browser runtime errors during account and reminder flows"
+  ],
+  "errors": [],
+  "environment": "Next.js 16.3.4 production; real Booking HTTP API and SQLite, isolated BazID verification fixture; no external credentials, push service or live booking provider used",
+  "version": "0.2.0"
+}

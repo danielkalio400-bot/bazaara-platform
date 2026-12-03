@@ -1,0 +1,13 @@
+.root{color:var(--drive-ink,#12223e);line-height:1.55;min-width:0}
+.root h2,.root h3{color:inherit;margin:0 0 12px}.root p{margin:10px 0}
+.root label{display:grid;gap:6px;color:var(--drive-ink,#12223e);font-weight:600;margin:12px 0;min-width:0}
+.root input:not([type=checkbox]),.root select,.root textarea{width:100%;max-width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--drive-line,#d8e3f4);border-radius:8px;background:#fff;color:#12223e;font:inherit;color-scheme:light}
+.root textarea{min-height:100px;resize:vertical}
+.root fieldset{display:grid;gap:8px;min-width:0;margin:12px 0;padding:16px;border:1px solid var(--drive-line,#d8e3f4);border-radius:12px;background:var(--drive-paper,#f4f7ff)}
+.root .check{display:flex;align-items:flex-start;gap:10px;font-weight:400}.root input[type=checkbox]{flex:0 0 18px;width:18px;height:18px;margin-top:4px;accent-color:#075bff}
+.root button{min-height:44px;padding:10px 16px;border:1px solid #075bff;border-radius:9px;background:#075bff;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.root button:disabled{background:#e2e8f0;color:#465a73;border-color:#bbc9d8;opacity:1;cursor:not-allowed}
+.root summary{cursor:pointer;font-weight:600;margin:16px 0}.root article{margin:18px 0;padding-block:16px;border-top:1px solid var(--drive-line,#d8e3f4)}
+.root audio{width:100%;margin:16px 0}.root [role=alert]{color:#a91f35;font-weight:600}.root [role=status]{color:#184d86}
+.root :is(button,input,select,textarea,summary):focus-visible{outline:3px solid #075bff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.root *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
