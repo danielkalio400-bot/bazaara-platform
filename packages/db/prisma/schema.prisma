@@ -2411,6 +2411,7 @@ model FoodOrder {
   @@index([userId, createdAt])
   @@index([groupOrderId, createdAt])
   @@index([restaurantId, status, createdAt])
+  @@index([courierUserId, status])
 }
 
 model FoodOrderItem {
@@ -3253,6 +3254,8 @@ model DriveFareHold {
   amountMinor          BigInt
   currency             String
   sourceType           String    @default("WALLET")
+  captureTiming        String    @default("BOOKING")
+  firstCapturedAt      DateTime?
   depositMinor         BigInt    @default(0)
   reservedMinor        BigInt    @default(0)
   capturedAt           DateTime?
@@ -4800,6 +4803,10 @@ model DriveProfilePhoto {
 
 model DrivePlusSubscription {
   userId String @id
+  plan String @default("FULL_TIME")
+  period String?
+  autoRenew Boolean @default(false)
+  commissionBps Int @default(0)
   startsAt DateTime
   endsAt DateTime
   priceMinor BigInt

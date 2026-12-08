@@ -6,6 +6,7 @@ import {supportPushTargets} from './support-target.js';
 import { db, Prisma } from "@bazaara/db";
 import { env } from "../config.js";
 import { AppError } from "../errors.js";
+import { resendLocalEnabled, sendResendEmail } from "./resend.js";
 
 const EXPO_PUSH_ENDPOINT = "https://exp.host/--/api/v2/push/send";
 const MAX_DELIVERY_ATTEMPTS = 5;
@@ -166,6 +167,34 @@ async function deliver(row: any) {
     return { providerReference: JSON.stringify(result?.data ?? result).slice(0, 500) };
   }
   if (row.channel === "EMAIL") {
+    if (
+      resendLocalEnabled() &&
+      row.notification.category === "RESEND_LOCAL_TEST"
+    ) {
+      const verified = await db.userEmail.findFirst({
+        where: {
+          userId: row.notification.userId,
+          email: row.destination,
+          isPrimary: true,
+          verifiedAt: { not: null }
+        }
+      });
+
+      if (!verified) {
+        throw new Error("Verified primary email required");
+      }
+
+      const result = await sendResendEmail({
+        to: verified.email,
+        subject: row.notification.title,
+        text: row.notification.body,
+        idempotencyKey: `notification/${row.id}`
+      });
+
+      return {
+        providerReference: result.id
+      };
+    }
     if (!env.NOTIFICATION_EMAIL_WEBHOOK_URL) throw new Error("Email notification adapter is not configured");
     const result = await sendJson(env.NOTIFICATION_EMAIL_WEBHOOK_URL, env.NOTIFICATION_EMAIL_WEBHOOK_TOKEN, { to: row.destination, title: row.notification.title, body: row.notification.body, category: row.notification.category, notificationId: row.notification.id });
     return { providerReference: String(result?.id ?? result?.reference ?? "email-webhook").slice(0, 240) };

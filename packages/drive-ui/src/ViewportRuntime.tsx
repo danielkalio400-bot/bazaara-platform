@@ -1,12 +1,13 @@
 'use client';
 import {useEffect} from 'react';
 import {viewportLayout,type Segment} from './viewport-model';
-type NativeViewport={fontScale?:number;keyboard?:boolean};
+type NativeViewport={fontScale?:number;keyboard?:boolean;reduceMotion?:boolean;reduceTransparency?:boolean};
 export default function ViewportRuntime(){useEffect(()=>{
  const win=window as Window&{__DRIVE_NATIVE__?:boolean;__DRIVE_VIEWPORT__?:NativeViewport;viewport?:{segments?:readonly Segment[]}},root=document.documentElement;let frame=0,nav:Element|null=null;const navObserver=new ResizeObserver(()=>{if(nav){const height=nav.getBoundingClientRect().height;if(height>0)root.style.setProperty('--drive-measured-nav-height',Math.ceil(height)+'px');}});
  const update=()=>{frame=0;const currentNav=document.querySelector('.d-bottom-nav');if(currentNav!==nav){navObserver.disconnect();nav=currentNav;if(nav)navObserver.observe(nav);}const visual=window.visualViewport,native=win.__DRIVE_VIEWPORT__,active=document.activeElement,editing=!!active?.matches('input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]');let segments:readonly Segment[]|undefined;try{segments=win.viewport?.segments;}catch{}
  const view=viewportLayout({width:document.documentElement.clientWidth||window.innerWidth,height:window.innerHeight,visual:visual?{width:visual.width,height:visual.height,offsetLeft:visual.offsetLeft,offsetTop:visual.offsetTop,scale:visual.scale}:null,segments,native:win.__DRIVE_NATIVE__,fontScale:native?.fontScale,editing,nativeKeyboard:native?.keyboard});
  for(const [key,value]of Object.entries({'--drive-vh':view.height+'px','--drive-vw':view.width+'px','--drive-pane-x':view.left+'px','--drive-pane-y':view.top+'px','--drive-device-font-scale':String(view.fontScale)}))root.style.setProperty(key,value);
+ root.dataset.driveSystemReducedMotion=String(native?.reduceMotion===true);root.dataset.driveSystemReducedTransparency=String(native?.reduceTransparency===true);
  root.dataset.driveSize=view.size;root.dataset.driveNarrow=String(view.width<360);root.dataset.driveShort=String(view.short);root.dataset.driveWide=String(view.wide);root.dataset.driveKeyboard=String(view.keyboard);root.dataset.driveNative=String(view.native);root.dataset.driveSegmented=String(view.segmented);
  if(editing&&view.keyboard&&active instanceof HTMLElement)requestAnimationFrame(()=>{const rect=active.getBoundingClientRect();if(rect.bottom>view.top+view.height-12||rect.top<view.top+12)active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});});
  };

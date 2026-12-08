@@ -75,13 +75,13 @@ has("apps/drive-web/app/page.tsx", "driveRideId: linkedRideId", "Drive attaches 
 hasAny("apps/drive-web/app/page.tsx", ["Get trip help", "openRideSupport(activeRideId)"], "Drive trip support action");
 hasAny("apps/drive-web/app/page.tsx", ["View fare in Wallet", "&rideId=${encodeURIComponent(activeRideId)}"], "Drive -> Wallet exact-ride handoff in Account");
 hasAny("apps/drive-web/app/page.tsx", ["Send to Operations", 'category: "DRIVE"'], "Drive -> Operations support handoff");
-has("apps/pay-web/app/page.tsx", "supportDriveRideId", "Wallet support stores ride context");
-has("apps/pay-web/app/page.tsx", "supportLedgerTransactionId", "Wallet support stores ledger context");
-has("apps/pay-web/app/page.tsx", "Get help with this transaction", "transaction-level support action");
-has("apps/pay-web/app/page.tsx", "setSupportLedgerTransactionId(row.transactionId)", "transaction help uses LedgerTransaction id, not LedgerEntry id");
-has("apps/pay-web/app/page.tsx", "value={row.transactionId}", "support transaction selector uses canonical transaction id");
-has("apps/pay-web/app/page.tsx", "LINKED DRIVE RIDE", "Wallet deep-link context banner");
-has("apps/pay-web/app/page.tsx", "Open Operations case", "Wallet -> Operations support action");
+has("apps/wallet/app/page.tsx", "supportDriveRideId", "Wallet support stores ride context");
+has("apps/wallet/app/page.tsx", "supportLedgerTransactionId", "Wallet support stores ledger context");
+has("apps/wallet/app/page.tsx", "Get help with this transaction", "transaction-level support action");
+has("apps/wallet/app/page.tsx", "setSupportLedgerTransactionId(row.transactionId)", "transaction help uses LedgerTransaction id, not LedgerEntry id");
+has("apps/wallet/app/page.tsx", "value={row.transactionId}", "support transaction selector uses canonical transaction id");
+has("apps/wallet/app/page.tsx", "LINKED DRIVE RIDE", "Wallet deep-link context banner");
+has("apps/wallet/app/page.tsx", "Open Operations case", "Wallet -> Operations support action");
 
 // Operations retains canonical context between Support, Mobility and Finance.
 has("services/platform-api/src/drive/routes.ts", "rideId:z.string().min(1).optional()", "admin Drive exact ride filter");
@@ -103,8 +103,8 @@ has("apps/operations-web/app/pay/page.tsx", "/v1/operations/pay/ledger-transacti
 // Responsive V11 visual system across web and native surfaces.
 has("apps/drive-web/app/globals.css", "BAZAARA Drive V11", "Drive V11 theme marker");
 has("apps/drive-web/app/globals.css", "#00c2b8", "Drive electric teal system");
-has("apps/pay-web/app/globals.css", "BAZAARA Wallet V11", "Wallet V11 theme marker");
-has("apps/pay-web/app/globals.css", "#00c2b8", "Wallet electric teal system");
+has("apps/wallet/app/globals.css", "BAZAARA Wallet V11", "Wallet V11 theme marker");
+has("apps/wallet/app/globals.css", "#00c2b8", "Wallet electric teal system");
 has("apps/operations-web/app/globals.css", "BAZAARA Operations V11", "Operations V11 theme marker");
 has("apps/operations-web/app/globals.css", "#00c2b8", "Operations electric teal system");
 hasAny("apps/drive-rider-mobile/app/index.tsx", ["Wallet details", "&rideId=${encodeURIComponent(ride.ride.id)}"], "Rider mobile exact ride payment handoff in Account");
@@ -112,9 +112,9 @@ hasAny("apps/drive-rider-mobile/app/index.tsx", ["Get trip help", "section=suppo
 hasAny("apps/drive-rider-mobile/app/index.tsx", ['#071423', "backgroundColor:'#fff'"], "Rider mobile current theme");
 has("apps/drive-driver-mobile/app/index.tsx", '#071423', "Driver mobile midnight navy");
 has("apps/drive-driver-mobile/app/index.tsx", '#00C2B8', "Driver mobile teal action system");
-has("apps/pay-mobile/app/index.tsx", "LATEST DRIVE RIDE", "Wallet mobile ride context");
-has("apps/pay-mobile/app/index.tsx", "openDriveSupport", "Wallet mobile Drive support handoff");
-has("apps/pay-mobile/app/index.tsx", '#00C2B8', "Wallet mobile teal action system");
+has("apps/wallet-mobile/app/index.tsx", "LATEST DRIVE RIDE", "Wallet mobile ride context");
+has("apps/wallet-mobile/app/index.tsx", "openDriveSupport", "Wallet mobile Drive support handoff");
+has("apps/wallet-mobile/app/index.tsx", '#00C2B8', "Wallet mobile teal action system");
 
 // Permission boundary must stay intact: Mobility does not silently gain finance authority.
 has("services/platform-api/src/drive/routes.ts", 'requirePermission(request,"payment.read")', "finance read remains permission-gated");
@@ -123,13 +123,13 @@ has("services/platform-api/src/drive/routes.ts", 'requirePermission(request,"pay
 // Hygiene on changed files.
 for (const file of [
   "apps/drive-web/app/page.tsx",
-  "apps/pay-web/app/page.tsx",
+  "apps/wallet/app/page.tsx",
   "apps/operations-web/app/drive/page.tsx",
   "apps/operations-web/app/pay/page.tsx",
   "apps/operations-web/app/support/page.tsx",
   "apps/drive-rider-mobile/app/index.tsx",
   "apps/drive-driver-mobile/app/index.tsx",
-  "apps/pay-mobile/app/index.tsx",
+  "apps/wallet-mobile/app/index.tsx",
   "services/platform-api/src/support/service.ts",
   "services/platform-api/src/support/routes.ts",
 ]) {

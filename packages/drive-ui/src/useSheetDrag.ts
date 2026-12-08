@@ -2,7 +2,7 @@
 import {useEffect,useRef,type Dispatch,type RefObject,type SetStateAction} from 'react';
 
 // Cards keep their normal tap actions. A held pointer belongs to the sheet.
-export function useSheetDrag(panel:RefObject<HTMLElement|null>,enabled:boolean,height:number,adjust:Dispatch<SetStateAction<number>>) {
+export function useSheetDrag(panel:RefObject<HTMLElement|null>,enabled:boolean,height:number,adjust:Dispatch<SetStateAction<number>>,handleOnly=false) {
  const latest=useRef({height,adjust});latest.current={height,adjust};
  useEffect(()=>{
   const element=panel.current;if(!enabled||!element)return;
@@ -19,6 +19,7 @@ export function useSheetDrag(panel:RefObject<HTMLElement|null>,enabled:boolean,h
    suppressUntil=0;
    const available=element.closest('.d-journey')?.getBoundingClientRect().height;if(!available)return;
    const immediate=Boolean(target.closest('.d-home-sheet-toggle'));
+   if(handleOnly&&!immediate)return;
    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,lastY:event.clientY,height:latest.current.height,available,held:immediate,moved:false,scrolling:false};
    if(immediate){capture();event.preventDefault();}
    else timer=setTimeout(()=>{if(!gesture)return;gesture.held=true;capture();element.dataset.dragging='true';},240);
@@ -57,5 +58,5 @@ export function useSheetDrag(panel:RefObject<HTMLElement|null>,enabled:boolean,h
    element.removeEventListener('lostpointercapture',end);element.removeEventListener('click',click,true);
    element.removeEventListener('contextmenu',context);
   };
- },[enabled,panel]);
+ },[enabled,panel,handleOnly]);
 }

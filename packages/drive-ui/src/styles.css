@@ -2606,3 +2606,39 @@ dialog::backdrop {
 .d-trip-history-price small{display:flex;align-items:center;gap:3px}
 .d-trip-history-price .d-icon{width:14px;height:14px}
 @media(max-width:359px){.d-trip-history-info{flex-wrap:wrap}.d-trip-history-info>.d-vehicle-art{width:48px;flex-basis:48px}.d-trip-history-price{margin-left:auto;max-width:100%}}
+
+/* Native vertical scrolling takes precedence over a tap on a fare card. */
+.d-rider-map .d-ride-option { touch-action: pan-y pinch-zoom; width: 100%; }
+
+/* Shared Drive finish. Existing map and sheet layout controls own sizing. */
+.d-app[data-role] .d-journey .d-trip-sheet {
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.d-app[data-role] :is(.d-where-bar, .d-floating-route, .d-ride-option) {
+  border-radius: 16px;
+}
+.d-app[data-role="rider"] .d-ride-option.selected {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 6%, var(--paper));
+}
+.d-app[data-role] .d-ride-option strong {
+  font-variant-numeric: tabular-nums;
+}
+.d-app[data-role] .d-journey :is(button, summary):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -3px;
+}
+.d-app[data-role="driver"] .d-driver-top .d-today {
+  font-variant-numeric: tabular-nums;
+}
+.d-app[data-role="driver"] .dd-driver-sheet[data-phase="availability"] .d-empty {
+  gap: 10px;
+}
+.d-app[data-role="driver"] .dd-driver-sheet[data-phase="availability"] .d-empty > h2 {
+  margin-block: 4px 8px;
+  text-wrap: balance;
+}
+.d-app[data-role="driver"] .dd-driver-sheet[data-phase="availability"] details > summary {
+  min-height: 44px;
+}

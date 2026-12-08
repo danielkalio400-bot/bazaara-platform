@@ -8,22 +8,39 @@ import {createSupportNotificationQueue,supportNotice} from './support-notificati
 import {driverRegistrationUrl,logisticsRegistrationUrl,accountShareText,decodeDriveMessage} from './account-links';
 import React, {useEffect, useRef, useState} from 'react';
 import {speakAnnouncement,stopAnnouncementSpeech} from './announcement-speech';
-import {AppState, Keyboard, useWindowDimensions, Appearance, StatusBar, Linking, Platform, PermissionsAndroid, Share, StyleSheet, Text, Pressable, View} from 'react-native';
+import {AccessibilityInfo, AppState, Keyboard, useWindowDimensions, Appearance, StatusBar, Linking, Platform, PermissionsAndroid, Share, StyleSheet, Text, Pressable, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {WebView, type WebViewMessageEvent} from 'react-native-webview';
 import * as Location from 'expo-location';
+import * as Haptics from 'expo-haptics';
+import {GlassView,isGlassEffectAPIAvailable,isLiquidGlassAvailable} from 'expo-glass-effect';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
 import type {ApiClient, ApiRequestOptions} from '@bazaara/api-client';
 import {allowedDriveRequest, trustedDrivePage, type DriveRole} from './drive-bridge-policy';
 import {driveWebsiteDestination, driveWebsiteEntries} from '../../contracts/src/drive-website-links';
+import {driveGlassNavigationAction, driveGlassNavigationPress, parseGlassNavigation, type GlassNavigation} from '../../contracts/src/drive-glass-navigation';
+import DriveGlassNavigation from './DriveGlassNavigation';
 type Props = {role:DriveRole; url:string; bazid:string; wallet:string; api:ApiClient; signIn:()=>Promise<unknown>; signOut:()=>Promise<unknown>; isSignedIn:()=>Promise<boolean>; tracking?:(enabled:boolean)=>Promise<unknown>; speak?:(text:string)=>Promise<unknown>; uploadDocument?:(type:string,expiresAt:string)=>Promise<unknown>};
 Notifications.setNotificationHandler({handleNotification:async notification=>({shouldShowBanner:!['DriveCancellation','DriveCampaign'].includes(String(notification.request.content.data?.resourceType)),shouldShowList:true,shouldPlaySound:false,shouldSetBadge:false})});
 const serial=(v:unknown)=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 export default function DriveNativeApp(p:Props) {
   const dimensions=useWindowDimensions(),[keyboard,setKeyboard]=useState(false);
-  const viewport={fontScale:dimensions.fontScale,keyboard};
+  const [reduceMotion,setReduceMotion]=useState(true),[reduceTransparency,setReduceTransparency]=useState(Platform.OS==='ios');
+  useEffect(()=>{
+    let mounted=true,motionChanged=false,transparencyChanged=false;
+    const motion=AccessibilityInfo.addEventListener('reduceMotionChanged',value=>{motionChanged=true;setReduceMotion(value);});
+    void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(mounted&&!motionChanged)setReduceMotion(value);}).catch(()=>{});
+    const transparency=Platform.OS==='ios'?AccessibilityInfo.addEventListener('reduceTransparencyChanged',value=>{transparencyChanged=true;setReduceTransparency(value);}):null;
+    if(Platform.OS==='ios')void AccessibilityInfo.isReduceTransparencyEnabled().then(value=>{if(mounted&&!transparencyChanged)setReduceTransparency(value);}).catch(()=>{});
+    return()=>{mounted=false;motion.remove();transparency?.remove();};
+  },[]);
+  const [glassMenu,setGlassMenu]=useState<GlassNavigation|null>(null);
+  const glassAvailable=Platform.OS==='ios'&&!reduceTransparency&&isGlassEffectAPIAvailable()&&isLiquidGlassAvailable();
+  const nativeGlassNavigationAvailable=glassAvailable&&!keyboard&&dimensions.fontScale<=1.35;
+  const nativeGlassNavigationPresented=nativeGlassNavigationAvailable&&glassMenu!==null;
+  const viewport={fontScale:dimensions.fontScale,keyboard,reduceMotion,reduceTransparency,nativeGlassNavigationAvailable,nativeGlassNavigationPresented};
   const viewportScript='window.__DRIVE_VIEWPORT__='+serial(viewport)+';window.dispatchEvent(new Event("bazaara-drive:viewport"));true;';
   const [surface,setSurface]=useState(()=>{try{return SecureStore.getItem('drive-surface:'+p.role)|| (Appearance.getColorScheme()==='dark'?'#000000':'#ffffff');}catch{return Appearance.getColorScheme()==='dark'?'#000000':'#ffffff';}});
   const ref=useRef<WebView<object>>(null), mounted=useRef(true), active=useRef(new Set<string>());
@@ -65,11 +82,15 @@ export default function DriveNativeApp(p:Props) {
     return()=>{mounted.current=false;supportNavigation.current.pause();campaignNavigation.current.pause();subscription.remove();taps.remove();};
   },[]);
   useEffect(()=>{const sub=AppState.addEventListener('change',state=>{if(state!=='active')void stopAnnouncementSpeech();ref.current?.injectJavaScript("window.__DRIVE_FOREGROUND__="+(state==='active')+";window.dispatchEvent(new CustomEvent('bazaara-drive:audio-visibility',{detail:{active:"+(state==='active'?'true':'false')+"}}));true;");});return()=>{sub.remove();void stopAnnouncementSpeech();};},[]);
-  useEffect(()=>{ref.current?.injectJavaScript(viewportScript);},[dimensions.width,dimensions.height,dimensions.fontScale,keyboard]);
+  useEffect(()=>{ref.current?.injectJavaScript(viewportScript);},[viewportScript,dimensions.width,dimensions.height]);
   useEffect(()=>{const show=Keyboard.addListener('keyboardDidShow',()=>setKeyboard(true)),hide=Keyboard.addListener('keyboardDidHide',()=>setKeyboard(false));return()=>{show.remove();hide.remove();};},[]);
   async function handle(e:WebViewMessageEvent) {
     if(!trustedDrivePage(e.nativeEvent.url,p.url))return;
     const m=decodeDriveMessage(e.nativeEvent.data);
+    if(m?.action===driveGlassNavigationAction){
+      setGlassMenu(nativeGlassNavigationAvailable?parseGlassNavigation(m.menu,p.role):null);
+      return;
+    }
     if(!m||typeof m.id!=='string'||m.id.length>100||active.current.has(m.id))return;
     const id=m.id;active.current.add(id);
     try {
@@ -82,7 +103,19 @@ export default function DriveNativeApp(p:Props) {
         case 'api': {
           if(!allowedDriveRequest(m.path,m.method,p.role))throw Error('This Drive request is not permitted.');
           if(m.key!==undefined&&(typeof m.key!=='string'||m.key.length>160))throw Error('Invalid request key.');
-          data=await p.api.request(m.path,{method:m.method as ApiRequestOptions['method'],body:m.body,idempotencyKey:m.key as string|undefined,cache:'no-store'});break;
+          const isRead=m.method==='GET';
+          const controller=isRead?new AbortController():undefined;
+          if(controller)syncReads.current.set(m.id,controller);
+          try {
+            data=await p.api.request(m.path,{method:m.method as ApiRequestOptions['method'],body:m.body,idempotencyKey:m.key as string|undefined,cache:'no-store',signal:controller?.signal});
+          } finally {
+            if(controller)syncReads.current.delete(m.id);
+          }
+          break;
+        }
+        case 'themeHaptic': {
+          if(!reduceMotion&&AppState.currentState==='active')await Haptics.selectionAsync();
+          data={handled:true};break;
         }
         case 'themeSurface':if(!['#000000','#101919','#ffffff'].includes(String(m.color)))throw Error('Invalid theme surface.');setSurface(String(m.color));StatusBar.setBarStyle(m.color==='#ffffff'?'dark-content':'light-content');await SecureStore.setItemAsync('drive-surface:'+p.role,String(m.color));data={saved:true};break;
         case 'tripAudioStatus':data={recording:tripAudio.recording,status:tripAudio.status,rideId:tripAudio.rideId,pending:tripAudio.pending};break;
@@ -93,7 +126,7 @@ export default function DriveNativeApp(p:Props) {
           data={granted:true};break;
         }
         case 'location': {
-          if((await Location.requestForegroundPermissionsAsync()).status!=='granted')throw Error('Allow location access or choose a point on the map.');
+          if((await Location.requestForegroundPermissionsAsync()).status!=='granted')throw Error(p.role==='DRIVER'?'Location required.':'Allow location access or choose a point on the map.');
           const loc=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.High});
           if(loc.coords.accuracy==null)throw Error('A precise GPS location is required.');
           data={label:'Current location',latitude:loc.coords.latitude,longitude:loc.coords.longitude,accuracyMeters:loc.coords.accuracy,recordedAt:new Date(loc.timestamp).toISOString(),mocked:loc.mocked??false};break;
@@ -174,6 +207,16 @@ export default function DriveNativeApp(p:Props) {
       const err=error as Error&{status?:number};if(mounted.current)ref.current?.injectJavaScript(`window.__driveReply?.(${serial({id,error:err.message||'Unable to complete the request.',status:err.status})});true;`);
     } finally {active.current.delete(id);}
   }
-  return <SafeAreaView style={[styles.root,{backgroundColor:surface}]}>{failed?<View style={styles.error}><Text style={styles.title}>Cannot reach Drive</Text><Text>Check your connection and try again.</Text><Pressable accessibilityRole="button" onPress={()=>{setFailed(false);ref.current?.reload();}} style={styles.button}><Text style={styles.white}>Try again</Text></Pressable></View>:<WebView<object> ref={ref} webviewDebuggingEnabled={__DEV__} source={{uri:p.url}} style={[styles.web,{backgroundColor:surface}]} textZoom={100} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} onLoadEnd={()=>ref.current?.injectJavaScript(viewportScript)} onLoadStart={()=>{supportNavigation.current.pause();campaignNavigation.current.pause();}} onMessage={e=>void handle(e)} onShouldStartLoadWithRequest={r=>trustedDrivePage(r.url,p.url)} injectedJavaScriptBeforeContentLoaded={viewportScript+'window.__DRIVE_NATIVE__=true;window.__DRIVE_FOREGROUND__='+(AppState.currentState==='active')+';true;'} onError={()=>setFailed(true)} onHttpError={e=>{if(e.nativeEvent.statusCode>=400)setFailed(true);}} allowFileAccess={false} mixedContentMode="never" thirdPartyCookiesEnabled={false} cacheEnabled={false} allowsInlineMediaPlayback mediaCapturePermissionGrantType="grantIfSameHostElsePrompt" mediaPlaybackRequiresUserAction={false} javaScriptCanOpenWindowsAutomatically={false} setSupportMultipleWindows={false}/>}</SafeAreaView>;
+  const dark=surface!=='#ffffff';
+  const navigateFromGlass=(key:GlassNavigation['items'][number]['key'])=>{
+    ref.current?.injectJavaScript(`window.dispatchEvent(new CustomEvent(${serial(driveGlassNavigationPress)},{detail:${serial(key)}}));true;`);
+  };
+  const retry=<Pressable accessibilityRole="button" onPress={()=>setFailed(false)} style={styles.button}><Text style={styles.white}>Try again</Text></Pressable>;
+  const recovery=<><Text style={[styles.title,dark&&styles.white]}>Cannot reach Drive</Text><Text style={dark&&styles.white}>Check your connection and try again.</Text>{retry}</>;
+  return <SafeAreaView style={[styles.root,{backgroundColor:surface}]}>{failed?<View style={styles.error}>{glassAvailable
+    ? <GlassView style={styles.recovery} colorScheme={dark?'dark':'light'} glassEffectStyle="regular">{recovery}</GlassView>
+    : <View style={styles.recovery}>{recovery}</View>}</View>:<View style={styles.web}><WebView<object> ref={ref} webviewDebuggingEnabled={__DEV__} source={{uri:p.url}} style={[styles.web,{backgroundColor:surface}]} textZoom={100} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} onLoadEnd={()=>ref.current?.injectJavaScript(viewportScript)} onLoadStart={()=>{setGlassMenu(null);supportNavigation.current.pause();campaignNavigation.current.pause();}} onMessage={e=>void handle(e)} onShouldStartLoadWithRequest={r=>trustedDrivePage(r.url,p.url)} injectedJavaScriptBeforeContentLoaded={viewportScript+'window.__DRIVE_NATIVE__=true;window.__DRIVE_FOREGROUND__='+(AppState.currentState==='active')+';true;'} onError={()=>setFailed(true)} onHttpError={e=>{if(e.nativeEvent.statusCode>=400)setFailed(true);}} allowFileAccess={false} mixedContentMode="never" thirdPartyCookiesEnabled={false} cacheEnabled={false} allowsInlineMediaPlayback mediaCapturePermissionGrantType="grantIfSameHostElsePrompt" mediaPlaybackRequiresUserAction={false} javaScriptCanOpenWindowsAutomatically={false} setSupportMultipleWindows={false}/>
+    {nativeGlassNavigationPresented&&glassMenu&&<DriveGlassNavigation menu={glassMenu} role={p.role} dark={dark} reduceMotion={reduceMotion} onNavigate={navigateFromGlass}/>}
+  </View>}</SafeAreaView>;
 }
-const styles=StyleSheet.create({root:{flex:1,backgroundColor:'#fff'},web:{flex:1},error:{flex:1,justifyContent:'center',alignItems:'center',gap:16,padding:24},title:{fontSize:24,fontWeight:'700',color:'#08163a'},button:{padding:16,borderRadius:14,backgroundColor:'#075bff'},white:{color:'#fff',fontWeight:'700'}});
+const styles=StyleSheet.create({root:{flex:1,backgroundColor:'#fff'},web:{flex:1},error:{flex:1,justifyContent:'center',alignItems:'center',padding:16},recovery:{gap:16,padding:24,alignItems:'center',borderRadius:28,maxWidth:400},title:{fontSize:24,fontWeight:'700',color:'#08163a'},button:{padding:16,borderRadius:14,backgroundColor:'#075bff'},white:{color:'#fff',fontWeight:'700'}});

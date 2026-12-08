@@ -19,7 +19,7 @@ export default function MotionRuntime(){
     }
    }
   };
-  const lifecycle=()=>{document.documentElement.dataset.bazaaraMotionPaused=String(document.visibilityState==='hidden');if(document.visibilityState==='hidden'||media.matches||document.documentElement.dataset.driveReduced==='true'||document.querySelector('.d-app.d-reduced-motion,[data-motion-quiet=true]'))stop();};
+  const lifecycle=()=>{document.documentElement.dataset.bazaaraMotionPaused=String(document.visibilityState==='hidden');if(document.visibilityState==='hidden'||media.matches||document.documentElement.dataset.driveReduced==='true'||document.documentElement.dataset.driveSystemReducedMotion==='true'||document.querySelector('.d-app.d-reduced-motion,[data-motion-quiet=true]'))stop();};
   const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
    for(const entry of entries){if(!entry.isIntersecting)continue;observer?.unobserve(entry.target);const el=entry.target as HTMLElement;
     if(!motionAllowed(el))continue;const cancel=playMotion(el,[{opacity:.82},{opacity:1}],{duration:160,easing:'ease-out'});active.set(el,cancel);
@@ -31,7 +31,7 @@ export default function MotionRuntime(){
   scan(document.body);
   const changes=new MutationObserver(records=>{if(records.some(r=>r.type==='attributes'))lifecycle();for(const [el,cancel]of active)if(!el.isConnected){cancel();active.delete(el);}for(const r of records)for(const node of r.addedNodes)if(node instanceof Element)scan(node);});
   changes.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-motion-quiet']});
-  const preferences=new MutationObserver(lifecycle);preferences.observe(document.documentElement,{attributes:true,attributeFilter:['data-drive-reduced']});
+  const preferences=new MutationObserver(lifecycle);preferences.observe(document.documentElement,{attributes:true,attributeFilter:['data-drive-reduced','data-drive-system-reduced-motion']});
   document.addEventListener('visibilitychange',lifecycle);media.addEventListener('change',lifecycle);lifecycle();
   return()=>{changes.disconnect();preferences.disconnect();observer?.disconnect();stop();document.removeEventListener('visibilitychange',lifecycle);media.removeEventListener('change',lifecycle);delete document.documentElement.dataset.bazaaraMotionPaused;};
  },[]);

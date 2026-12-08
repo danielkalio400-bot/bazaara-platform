@@ -26,6 +26,8 @@ import { audit } from "../audit.js";
 import { AppError } from "../errors.js";
 import { withIdempotency } from "../idempotency.js";
 import { appendOutboxEvent } from "../outbox.js";
+import { captureAcceptedFare } from "./finance.js";
+import { assertTransportAvailable } from "../transport/workload.js";
 import { env } from "../config.js";
 import {
   DRIVE_DEFAULT_MAX_PICKUP_DISTANCE_METERS, DRIVE_DEFAULT_MAX_PICKUP_ETA_SECONDS, DRIVE_DRIVER_CANCEL_FEE_BPS, DRIVE_DROPOFF_VIOLATION_FEE_BPS,
@@ -293,7 +295,7 @@ export async function driveRoutes(app:FastifyInstance){
    const auth = await requireAuth(request);
    requireDriveDriverScope(auth);
    const { id } = z.object({ id: z.string() }).parse(request.params);
-   const input = z.object({ expectedCommissionBps: z.union([z.literal(0), z.literal(1500)]).optional() }).strict().parse(request.body ?? {});
+   const input = z.object({ expectedCommissionBps: z.union([z.literal(0), z.literal(500), z.literal(1500), z.literal(2500)]).optional() }).strict().parse(request.body ?? {});
    const rules = await currentDriveRules();
    const ride = await driveTransaction(async tx => {
      const offer = await tx.driveDispatchOffer.findUnique({ where: { id } });
@@ -343,6 +345,7 @@ export async function driveRoutes(app:FastifyInstance){
      if (!selectedVehicle || !documentsCurrent)
        throw new AppError("CONFLICT", "Current approved vehicle and driver documents are required", 409);
      if (committed) throw new AppError("CONFLICT", "Finish the active trip before accepting another", 409);
+     await assertTransportAvailable(tx, auth.userId, "DRIVE");
      if(!await dutyEligible(tx,auth.userId,now))throw new AppError("CONFLICT","A confirmed duty window and any required offline break are needed before accepting another offer.",409);
      const rate = await driverCommission(tx, auth.userId, now);
      if (input.expectedCommissionBps !== undefined && input.expectedCommissionBps !== rate)
@@ -355,6 +358,8 @@ export async function driveRoutes(app:FastifyInstance){
      const assignment = await tx.driveRide.updateMany({ where: { id: offer.rideId, status: "MATCHING", driverUserId: null },
        data: { driverUserId: auth.userId, status: "DRIVER_ASSIGNED", acceptedAt, platformFeeBps: rate, driverEarningsMinor: entitlement.driver } });
      if (assignment.count !== 1) throw new AppError("CONFLICT", "Ride is no longer available", 409);
+     await captureAcceptedFare(tx, offer.rideId, acceptedAt);
+     await appendOutboxEvent(tx, { aggregateType: "DriveRide", aggregateId: offer.rideId, eventType: "drive.offer.accepted", payload: { rideId: offer.rideId, offerId: id } });
      await tx.driveDispatchOffer.updateMany({ where: { rideId: offer.rideId, status: "OFFERED" }, data: { status: "WITHDRAWN", respondedAt: acceptedAt } });
      await tx.driveDriverProfile.update({ where: { userId: auth.userId }, data: { availability: "BUSY" } });
      await tx.driveRideEvent.create({ data: { rideId: offer.rideId, type: "DRIVER_ASSIGNED", payload: { driverUserId: auth.userId, offerId: id, assignment:captureAssignedIdentity(auth.userId,user.displayName,selectedVehicle,acceptedAt) } } });
@@ -395,7 +400,7 @@ export async function driveRoutes(app:FastifyInstance){
   }).parse(request.query);
   const rides = await db.driveRide.findMany({
     where: { status: query.status, id: query.rideId },
-    include: { quote: true, penalties: true },
+    include: { quote: true, penalties: true, fareHold: { select: { firstCapturedAt: true, capturedAt: true, captureTiming: true } } },
     orderBy: { createdAt: "desc" },
     take: query.limit,
   });
@@ -423,7 +428,7 @@ export async function driveRoutes(app:FastifyInstance){
       pickup: locationSchema.safeParse(ride.quote.pickup).data ?? null,
       dropoff: locationSchema.safeParse(ride.quote.dropoff).data ?? null,
       arrivedAt: ride.arrivedAt, pickupVerifiedAt: ride.pickupVerifiedAt,
-      dropoffVerifiedAt: ride.dropoffVerifiedAt, settledAt: ride.settledAt, events, location, offers,
+      dropoffVerifiedAt: ride.dropoffVerifiedAt, settledAt: ride.settledAt, fareCapture: ride.fareHold, events, location, offers,
     };
   }
   return {

@@ -1,4 +1,6 @@
 'use client';
+import {DriveSkeleton} from './DriveSkeleton';
+
 
 import { useProgramLoad } from './AccountPrograms';
 import { useProgramAction } from './program-client';
@@ -17,7 +19,7 @@ export default function DriversDay({ onExit }: { onExit: () => void }) {
     <AccountHeader title="Bazaara Drivers’ Day" onBack={onExit}/>
     <div className="da-body">
       <p>Celebrate Bazaara drivers every September 30. Approved programmes explain selection and travel arrangements.</p>
-      {load.loading && <p role="status">Loading programmes…</p>}
+      {load.loading&&!load.data&&<DriveSkeleton label="Loading programmes"/>}
       {(load.error || action.error) && <Notice error>{load.error || action.error}</Notice>}
       {load.error && <Button secondary onClick={load.reload}>Retry</Button>}
       {load.data?.programmes.length === 0 && <Notice>Programme details will appear after approval.</Notice>}

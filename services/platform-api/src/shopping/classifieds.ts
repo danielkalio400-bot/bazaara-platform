@@ -35,8 +35,11 @@ async function classifiedStorage<T>(work: () => Promise<T>) {
   try {
     return await work();
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2010' && error.meta?.code === '42P01') {
-      throw new AppError('PROVIDER_UNAVAILABLE', 'Classified listings storage is unavailable.', 503);
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2010') {
+      const adapter = error.meta?.driverAdapterError as {cause?: {kind?: string}} | undefined;
+      if (error.meta?.code === '42P01' || adapter?.cause?.kind === 'TableDoesNotExist') {
+        throw new AppError('PROVIDER_UNAVAILABLE', 'Classified listings storage is unavailable.', 503);
+      }
     }
     throw error;
   }

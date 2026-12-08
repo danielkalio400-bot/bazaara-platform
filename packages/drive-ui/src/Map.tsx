@@ -7,6 +7,8 @@ import FlatMap from './FlatMap';
 import {mapPinGesture} from './map-pin-gesture';
 import {mapPadding,accuracyPolygon,insideLocation,locationCamera,visibleMapCentre,reducedMapMotion,wavingPickupSvg,type LocationView,type LocationFocus} from './map-location-camera';
 
+import {createVehicleMotion,type VehicleFix} from './vehicle-motion';
+import {revealRoute} from './route-reveal';
 import type {NearbyCar} from './useNearbyCars';
 
 const libertyStyle = 'https://tiles.openfreemap.org/styles/liberty';
@@ -16,13 +18,13 @@ const libertySpriteAliases = new Map([
   ['swimming_pool', 'swimming'],
 ]);
 
-type Props={draggablePickup?:boolean;nearbyCars?:NearbyCar[];showFitControl?:boolean;wavingPickup?:boolean;onLocationView?:(value:LocationView)=>void;focus?:LocationFocus|null;pickup:Point|null;dropoff?:Point|null;driver?:Point|null;route?:Route|null;onPin?:(p:Point)=>void;vehicle?:VehicleAppearance|null;rideClass?:string};
+type Props={draggablePickup?:boolean;nearbyCars?:NearbyCar[];showFitControl?:boolean;wavingPickup?:boolean;onLocationView?:(value:LocationView)=>void;focus?:LocationFocus|null;pickup:Point|null;dropoff?:Point|null;driver?:VehicleFix|null;route?:Route|null;onPin?:(p:Point)=>void;vehicle?:VehicleAppearance|null;rideClass?:string};
 export default function DriveMap({draggablePickup=false,nearbyCars,showFitControl=true,wavingPickup=false,onLocationView,focus,pickup,dropoff,driver,route,onPin,vehicle,rideClass='GO'}:Props) {
-  const host=useRef<HTMLDivElement>(null),map=useRef<VectorMap|null>(null),markers=useRef<Marker[]>([]),pin=useRef(onPin),fitted=useRef(''),lastDriver=useRef<Point|null>(null),initial=useRef(pickup),bounds=useRef<()=>void>(()=>{});
+  const host=useRef<HTMLDivElement>(null),map=useRef<VectorMap|null>(null),markers=useRef<Marker[]>([]),pin=useRef(onPin),fitted=useRef(''),initial=useRef(pickup),bounds=useRef<()=>void>(()=>{});
   const [ready,setReady]=useState(false),[flat,setFlat]=useState(false),[failed,setFailed]=useState(false);
   pin.current=onPin;
   const appliedLocation=useRef<number|null>(null),currentFocus=useRef(focus),locationCallback=useRef(onLocationView),following=useRef(false);currentFocus.current=focus;locationCallback.current=onLocationView;
-  const report=(settled:boolean)=>{const m=map.current,f=currentFocus.current,h=host.current;if(!m||!f||!h||appliedLocation.current!==f.request)return;const centre=m.unproject(visibleMapCentre(h)),inside=insideLocation(f.point,{latitude:centre.lat,longitude:centre.lng});if(settled&&!inside)following.current=false;locationCallback.current?.({request:f.request,inside,settled});};
+  const report=(settled:boolean)=>{const m=map.current,f=currentFocus.current,h=host.current;if(!m||!f||!h?.clientWidth||!h.clientHeight||appliedLocation.current!==f.request)return;const centre=m.unproject(visibleMapCentre(h)),inside=insideLocation(f.point,{latitude:centre.lat,longitude:centre.lng});if(settled&&!inside)following.current=false;locationCallback.current?.({request:f.request,inside,settled});};
   const line=JSON.stringify(route?.geometry.coordinates??[]),appearance=JSON.stringify(vehicle??{});
   useEffect(()=>{
     const gesture=mapPinGesture(point=>pin.current?.(point));
@@ -35,7 +37,7 @@ export default function DriveMap({draggablePickup=false,nearbyCars,showFitContro
         const style = process.env.NEXT_PUBLIC_DRIVE_MAP_STYLE_URL || libertyStyle;
         const m=new L.Map({container:host.current,style,center:p?[p.longitude,p.latitude]:[8.68,9.08],zoom:p?15:5,pitch:0,bearing:0,attributionControl:false,renderWorldCopies:false,doubleClickZoom:true,touchZoomRotate:true});
         if (style === libertyStyle) {
-          m.setMissingStyleImageResolver(id => {
+          m.on('styleimagemissing', ({id}) => {
             const alias = libertySpriteAliases.get(id);
             if (!alias || m.hasImage(id)) return;
             const sprite = m.getImage(alias);
@@ -65,13 +67,66 @@ export default function DriveMap({draggablePickup=false,nearbyCars,showFitContro
     }).catch(()=>{if(!stopped)setFlat(true);});
     return()=>{gesture.cancel();stopped=true;if(timeout)clearTimeout(timeout);observer?.disconnect();markers.current.forEach(m=>m.remove());markers.current=[];map.current?.remove();map.current=null;};
   },[]);
+  const latestVehicleFix=useRef(driver);
+  latestVehicleFix.current=driver;
+  const vehicleMotion=useRef<ReturnType<typeof createVehicleMotion>|null>(null);
+  const hasVehicle=Boolean(driver);
+  useEffect(()=>{
+    if(!ready||!hasVehicle)return;
+    let cancelled=false;
+    let remove:(()=>void)|undefined;
+    void import('maplibre-gl').then(L=>{
+      const current=map.current,canvas=host.current,point=latestVehicleFix.current;
+      if(cancelled||!current||!canvas||!point)return;
+      const element=document.createElement('div');
+      element.className='d-vector-marker vehicle';
+      element.setAttribute('role','img');
+      element.setAttribute('aria-label','Vehicle location');
+      element.innerHTML=vehicleMarkerSvg(vehicle,rideClass);
+      const marker=new L.Marker({element,rotationAlignment:'map',pitchAlignment:'map'})
+        .setLngLat([point.longitude,point.latitude]).addTo(current);
+      remove=()=>{marker.remove();};
+      const controller=createVehicleMotion(pose=>{
+        marker.setLngLat([pose.longitude,pose.latitude]).setRotation(pose.heading);
+      },()=>document.hidden||reducedMapMotion(canvas));
+      vehicleMotion.current=controller;
+      controller.update(point);
+    });
+    return()=>{
+      cancelled=true;
+      vehicleMotion.current?.stop();
+      vehicleMotion.current=null;
+      remove?.();
+    };
+  },[ready,hasVehicle,appearance,rideClass]);
+  useEffect(()=>{
+    if(driver)vehicleMotion.current?.update(driver);
+  },[driver]);
   useEffect(()=>{
     if(!ready)return;
+    let cancelled=false;
+    const nearbyMarkers: {remove():unknown}[]=[];
     void import('maplibre-gl').then(L=>{
-      const m=map.current;if(!m)return;
+      const current=map.current;
+      if(cancelled||!current)return;
+      for(const car of nearbyCars??[]){
+        const element=document.createElement('div');
+        element.className='d-vector-marker nearby-vehicle';
+        element.innerHTML=vehicleMarkerSvg(null,car.rideClass);
+        element.setAttribute('aria-hidden','true');
+        nearbyMarkers.push(new L.Marker({element}).setLngLat([car.longitude,car.latitude]).addTo(current));
+      }
+    });
+    return()=>{cancelled=true;nearbyMarkers.forEach(marker=>marker.remove());};
+  },[ready,nearbyCars]);
+  useEffect(()=>{
+    if(!ready)return;
+    let cancelled=false;
+    let stopReveal=()=>{};
+    void import('maplibre-gl').then(L=>{
+      const m=map.current,canvas=host.current;if(cancelled||!m||!canvas)return;
       markers.current.forEach(marker=>marker.remove());markers.current=[];
-      const add=(point:Point,kind:string,category=rideClass)=>{const el=document.createElement('div');el.className='d-vector-marker '+kind;el.setAttribute('role','img');el.setAttribute('aria-label',point.label);el.title=point.label;if(kind==='nearby-vehicle'){el.innerHTML=vehicleMarkerSvg(null,category);}else if(kind==='vehicle'){el.innerHTML=vehicleMarkerSvg(vehicle,rideClass);}else if(kind==='pickup'&&wavingPickup){el.className+=' waving';el.innerHTML=wavingPickupSvg();}else{const inner=document.createElement('span');el.appendChild(inner);}const marker=new L.Marker({element:el,anchor:kind==='destination'||kind==='pickup'&&wavingPickup?'bottom':'center',...(kind==='vehicle'?{rotationAlignment:'map' as const,pitchAlignment:'map' as const}: {})}).setLngLat([point.longitude,point.latitude]).addTo(m);markers.current.push(marker);return marker;};
-      nearbyCars?.forEach(car=>add({...car,label:'Nearby available car · approximate location'},'nearby-vehicle',car.rideClass));
+      const add=(point:Point,kind:string)=>{const el=document.createElement('div');el.className='d-vector-marker '+kind;el.setAttribute('role','img');el.setAttribute('aria-label',point.label);el.title=point.label;if(kind==='pickup'&&wavingPickup){el.className+=' waving';el.innerHTML=wavingPickupSvg();}else{const inner=document.createElement('span');el.appendChild(inner);}const marker=new L.Marker({element:el,anchor:kind==='destination'||kind==='pickup'&&wavingPickup?'bottom':'center'}).setLngLat([point.longitude,point.latitude]).addTo(m);markers.current.push(marker);return marker;};
       if(pickup){
         const marker = add(pickup,'pickup');
         if (draggablePickup) marker.setDraggable(true).on('dragend', () => {
@@ -80,13 +135,19 @@ export default function DriveMap({draggablePickup=false,nearbyCars,showFitContro
         });
       }
       if(dropoff)add(dropoff,'destination');
-      if(driver){const marker=add(driver,'vehicle'),old=lastDriver.current;if(old&&(Math.abs(driver.latitude-old.latitude)+Math.abs(driver.longitude-old.longitude))>.00001){const r=Math.PI/180,dl=(driver.longitude-old.longitude)*r;marker.setRotation(Math.atan2(Math.sin(dl)*Math.cos(driver.latitude*r),Math.cos(old.latitude*r)*Math.sin(driver.latitude*r)-Math.sin(old.latitude*r)*Math.cos(driver.latitude*r)*Math.cos(dl))*180/Math.PI);}lastDriver.current=driver;}
-      (m.getSource('drive-route') as GeoJSONSource|undefined)?.setData({type:'FeatureCollection',features:route?.geometry.coordinates.length?[{type:'Feature',properties:{},geometry:route.geometry}]:[]});
-      const points:[number,number][]=route?.geometry.coordinates.length?route.geometry.coordinates:[pickup,dropoff,driver].filter((p):p is Point=>Boolean(p)).map(p=>[p.longitude,p.latitude]);
-      const fit=()=>{if(!points.length||map.current!==m||!host.current?.clientWidth||!host.current.clientHeight)return;const box=new L.LngLatBounds(points[0]!,points[0]!);points.forEach(p=>box.extend(p));const padding=mapPadding(host.current);m.setPadding({top:0,bottom:0,left:0,right:0});m.fitBounds(box,{padding,bearing:m.getBearing(),maxZoom:16,duration:window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:700});};bounds.current=fit;
+      const source=m.getSource('drive-route') as GeoJSONSource|undefined;
+      const coordinates=route?.geometry.coordinates??[];
+      stopReveal=revealRoute(canvas,coordinates,visible=>{
+        if(map.current!==m)return;
+        source?.setData({type:'FeatureCollection',features:visible.length>1
+          ?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:visible}}]:[]});
+      });
+      const points:[number,number][]=route?.geometry.coordinates.length?route.geometry.coordinates:[pickup,dropoff,latestVehicleFix.current].filter((p):p is Point=>Boolean(p)).map(p=>[p.longitude,p.latitude]);
+      const fit=()=>{if(!points.length||map.current!==m||!host.current?.clientWidth||!host.current.clientHeight)return;const box=new L.LngLatBounds(points[0]!,points[0]!);points.forEach(p=>box.extend(p));const padding=mapPadding(host.current);m.setPadding({top:0,bottom:0,left:0,right:0});m.fitBounds(box,{padding,bearing:m.getBearing(),maxZoom:16,duration:reducedMapMotion(host.current)?0:700});};bounds.current=fit;
       const key=JSON.stringify([pickup?.latitude,pickup?.longitude,dropoff?.latitude,dropoff?.longitude,line]);if(fitted.current!==key){fitted.current=key;fit();}
     });
-  },[ready,pickup?.latitude,pickup?.longitude,dropoff?.latitude,dropoff?.longitude,driver?.latitude,driver?.longitude,line,appearance,rideClass,wavingPickup,nearbyCars,draggablePickup]);
+    return()=>{cancelled=true;stopReveal();};
+  },[ready,pickup?.latitude,pickup?.longitude,dropoff?.latitude,dropoff?.longitude,line,wavingPickup,draggablePickup]);
   useEffect(()=>{
     if(!ready||flat||!focus)return;let stopped=false,marker:Marker|undefined;
     void import('maplibre-gl').then(L=>{const m=map.current;if(stopped||!m||!host.current)return;

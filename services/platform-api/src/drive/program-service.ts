@@ -3,19 +3,22 @@ import {settingsSchema} from './settings.js';
 import {Prisma} from '@bazaara/db';
 import {AppError} from '../errors.js';
 import {walletAccount,transferWallet} from './wallet-ledger.js';
-import {commissionRate,nextBillingMonth,PLUS_PRICE_MINOR,spendMonth} from './program-policy.js';
-import {minorNumber} from './domain.js';
+import {commissionRate,driverPlanQuote,spendMonth} from './program-policy.js';
 
 export async function driverCommission(tx:Prisma.TransactionClient,userId:string,now=new Date()){return commissionRate(await tx.drivePlusSubscription.findUnique({where:{userId}}),now);}
-export async function purchasePlus(tx:Prisma.TransactionClient,userId:string,key:string){
+export async function purchasePlus(tx:Prisma.TransactionClient,userId:string,key:string,quote:ReturnType<typeof driverPlanQuote>,autoRenew=false){
  const profile=await tx.driveDriverProfile.findUnique({where:{userId}});
- if(profile?.approvalStatus!=='APPROVED')throw new AppError('CONFLICT','An approved Drive driver account is required before paying for Plus.',409);
+ if(profile?.approvalStatus!=='APPROVED')throw new AppError('FORBIDDEN','Driver approval is required.',403);
  const now=new Date(),old=await tx.drivePlusSubscription.findUnique({where:{userId}});
- if(old&&old.endsAt.getTime()>now.getTime()+7*86400000)throw new AppError('CONFLICT','Your plan is active. Renew during its final seven days.',409);
- const startsAt=old&&old.endsAt>now?old.startsAt:now,extendFrom=old&&old.endsAt>now?old.endsAt:now,endsAt=nextBillingMonth(extendFrom);
- await transferWallet(tx,{reference:'drive-plus:'+userId+':'+key,kind:'DRIVE_PLUS_SUBSCRIPTION',amountMinor:PLUS_PRICE_MINOR,currency:'NGN',sourceOwner:'user:'+userId,sourceUserId:userId,destinationOwner:'system:drive-subscriptions',description:'Drive Plus: one calendar month, 0% commission on newly accepted rides; manual renewal'});
- const subscription=await tx.drivePlusSubscription.upsert({where:{userId},create:{userId,startsAt,endsAt,priceMinor:PLUS_PRICE_MINOR,currency:'NGN'},update:{startsAt,endsAt,priceMinor:PLUS_PRICE_MINOR,currency:'NGN'}});
- return{startsAt:subscription.startsAt.toISOString(),endsAt:subscription.endsAt.toISOString(),priceMinor:minorNumber(PLUS_PRICE_MINOR),currency:'NGN',commissionBps:0,autoRenew:false};
+ if(old&&old.endsAt>now)throw new AppError('CONFLICT','You already have an active plan.',409);
+ const startsAt=new Date(quote.startsAt),endsAt=new Date(quote.endsAt);
+ const age=+now-+startsAt;
+ if(age<0||age>120000)throw new AppError('CONFLICT','This quote expired. Request a new quote.',409);
+ const priceMinor=BigInt(quote.priceMinor),currency=quote.currency;
+ await transferWallet(tx,{reference:'drive-plus:'+userId+':'+key,kind:'DRIVE_PLUS_SUBSCRIPTION',amountMinor:priceMinor,currency,sourceOwner:'user:'+userId,sourceUserId:userId,destinationOwner:'system:drive-subscriptions',description:'Drive '+quote.plan+' · '+quote.period+' · manual renewal'});
+ const data={startsAt,endsAt,priceMinor,currency,plan:quote.plan,period:quote.period,autoRenew,commissionBps:quote.commissionBps};
+ await tx.drivePlusSubscription.upsert({where:{userId},create:{userId,...data},update:data});
+ return {...quote,autoRenew};
 }
 export async function familyPayer(tx:Prisma.TransactionClient,input:{riderId:string;familyId?:string;amountMinor:bigint;rideId:string;currency:string}){
  if(!input.familyId)return input.riderId;

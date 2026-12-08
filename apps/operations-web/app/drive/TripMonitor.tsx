@@ -12,6 +12,7 @@ type Monitor = {
   pickupVerifiedAt: string | null;
   dropoffVerifiedAt: string | null;
   settledAt: string | null;
+  fareCapture?: { captureTiming: string; firstCapturedAt: string | null; capturedAt: string | null } | null;
   events: { id: string; type: string; createdAt: string }[];
   offers?: { id: string; driverUserId: string; status: string; createdAt: string; expiresAt: string; respondedAt: string | null }[];
   location: {
@@ -75,6 +76,12 @@ export default function TripMonitor({ rideId }: { rideId: string }) {
     <section className="ops-v31-panel" aria-label="Trip details">
       <h3>Trip timeline</h3>
       <p>{label(ride.status)} · Fare {label(ride.fareFundingStatus)}</p>
+      {monitor.fareCapture?.captureTiming === "DRIVER_ACCEPTANCE" && (
+        <dl>
+          <div><dt>Driver acceptance capture</dt><dd>{time(monitor.fareCapture.firstCapturedAt)}</dd></div>
+          <div><dt>Pickup PIN capture</dt><dd>{time(monitor.fareCapture.capturedAt)}</dd></div>
+        </dl>
+      )}
       <dl>
         <dt>Assigned driver</dt><dd>{monitor.driverUserId ?? "Waiting for assignment"}</dd>
         <dt>Pickup</dt><dd>{monitor.pickup?.label ?? "—"}</dd>

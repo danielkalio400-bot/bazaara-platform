@@ -15,6 +15,7 @@ const { default: Fastify } = await import("fastify");
 const { default: cookie } = await import("@fastify/cookie");
 const { db } = await import("../../packages/db/src/index.ts");
 const { driveRoutes } = await import("../../services/platform-api/src/drive/routes.ts");
+const { logisticsRoutes } = await import("../../services/platform-api/src/logistics/routes.ts");
 const { walletAccount, ledgerBalance } = await import("../../services/platform-api/src/drive/finance.ts");
 const { postJournal } = await import("../../packages/ledger/src/index.ts");
 const {TEST_POLICY}=await import('../../services/platform-api/src/drive/test-fixtures/policy.ts');
@@ -24,10 +25,11 @@ const app = Fastify({ logger: false });
 await app.register(cookie);
 app.addHook("onRequest", async req => {
   const userId = req.headers["x-drive-test-user"];
-  if (userId) req.auth = { userId, channel: req.headers["x-drive-test-driver"] ? "NATIVE" : "WEB", sessionId: "isolated-test", verificationLevel: "IDENTITY_VERIFIED", scopes: ["drive.driver"] };
+  if (userId) req.auth = { userId, channel: req.headers["x-drive-test-driver"] ? "NATIVE" : "WEB", sessionId: "isolated-test", verificationLevel: "IDENTITY_VERIFIED", scopes: ["drive.driver", "logistics.courier"] };
 });
 app.setErrorHandler((e, req, reply) => reply.code(e.statusCode ?? (e.name === "ZodError" ? 400 : 500)).send({ error: { message: e.message, code: e.code } }));
 await driveRoutes(app);
+await logisticsRoutes(app);
 await app.ready();
 const runId = randomUUID(); let ops; const createdUsers = [], createdDrivers = [];
 const pickup = { label: "Test pickup", latitude: 4.8156, longitude: 7.0498 };
@@ -64,11 +66,11 @@ async function actor(driver = false, credit = 500000n) {
 async function balance(user) {
   return db.$transaction(async tx => { const wallet = await walletAccount(tx, `user:${user.id}`, "NGN", user.id); return ledgerBalance(tx, wallet.account.id); });
 }
-async function quote(user, fare = 500000n) {
-  const q = await db.drivePricingQuote.create({ data: { userId: user.id, pickup, dropoff, rideClass: "GO", distanceMeters: 6500, durationSeconds: 1200, baseFareMinor: fare, distanceFareMinor: 0n, timeFareMinor: 0n, subtotalMinor: fare, platformFeeMinor: fare * 15n / 100n, driverEarningsMinor: fare * 85n / 100n, totalMinor: fare, pricingRuleVersion: DRIVE_RULE_VERSION, pricingSnapshot: { policyId: "isolated-test", policy: APPROVED_TEST_POLICY, waiting: CURRENT_WAITING_TERMS, pilot: false, route: {source:"OSRM",distanceMeters:6500,durationSeconds:1200,geometry:{type:"LineString",coordinates:[[pickup.longitude,pickup.latitude],[dropoff.longitude,dropoff.latitude]]}} }, expiresAt: new Date(Date.now() + 300000) } }); return q;
+async function quote(user, fare = 500000n, policy = APPROVED_TEST_POLICY) {
+  const q = await db.drivePricingQuote.create({ data: { userId: user.id, pickup, dropoff, rideClass: "GO", distanceMeters: 6500, durationSeconds: 1200, baseFareMinor: fare, distanceFareMinor: 0n, timeFareMinor: 0n, subtotalMinor: fare, platformFeeMinor: fare * 15n / 100n, driverEarningsMinor: fare * 85n / 100n, totalMinor: fare, pricingRuleVersion: DRIVE_RULE_VERSION, pricingSnapshot: { policyId: "isolated-test", policy, waiting: CURRENT_WAITING_TERMS, pilot: false, route: {source:"OSRM",distanceMeters:6500,durationSeconds:1200,geometry:{type:"LineString",coordinates:[[pickup.longitude,pickup.latitude],[dropoff.longitude,dropoff.latitude]]}} }, expiresAt: new Date(Date.now() + 300000) } }); return q;
 }
-async function book(user = null) {
-  const rider = user ?? await actor(); const q = await quote(rider); const k = randomUUID();
+async function book(user = null, policy = APPROVED_TEST_POLICY) {
+  const rider = user ?? await actor(); const q = await quote(rider, 500000n, policy); const k = randomUUID();
   const result = await call("POST", "/v1/drive/rides", rider, { quoteId: q.id }, { status: 201, key: k });
   return { rider, q, ...result, k };
 }
@@ -287,6 +289,105 @@ test('server dispatch starts a scheduled ride only inside the existing matching 
   await db.driveRide.update({ where: { id: b.ride.id }, data: { scheduledFor: new Date(Date.now() + 15 * 60000) } });await runDriveDispatchPass({ limit: 100 });
   assert.equal((await db.driveDispatchOffer.findFirstOrThrow({ where: { rideId: b.ride.id, status: 'OFFERED' } })).driverUserId, driver.id);
 });
+test("assignment-timed fare reserves all funds, then captures each half exactly once", async () => {
+  await clearMatching();
+  const b = await book(null, { ...APPROVED_TEST_POLICY, fareCaptureTiming: "DRIVER_ACCEPTANCE" });
+  const fareReference = (stage) => stage + ":" + b.ride.id;
+  const journalCount = (stage) => db.ledgerTransaction.count({ where: { reference: fareReference(stage) } });
+  const track = () => call("GET", "/v1/drive/rides/" + b.ride.id + "/live", b.rider);
+  assert.equal(b.ride.fareFundingStatus, "RESERVED");
+  assert.equal(await balance(b.rider), 0n);
+  assert.equal(await journalCount("drive-deposit"), 0);
+  assert.equal((await track()).reservedMinor, 500000);
+  const driver = await eligibleDriver();
+  const offer = await assignNearestDriver(b.ride.id);
+  const accepted = await Promise.all([1, 2].map(() => call("POST", "/v1/drive/driver/offers/" + offer.id + "/accept", driver, {})));
+  assert.equal(accepted[0].ride.fareFundingStatus, "DEPOSIT_AND_RESERVED");
+  assert.equal(accepted[0].ride.id, accepted[1].ride.id);
+  assert.equal(await journalCount("drive-deposit"), 1);
+  assert.equal((await track()).reservedMinor, 250000);
+  assert.equal((await track()).capturedFareMinor, 250000);
+  await arrive(b, driver);
+  const startKey = randomUUID();
+  await start(b, driver, startKey);
+  await start(b, driver, startKey);
+  assert.equal((await track()).capturedFareMinor, 500000);
+  assert.equal(await journalCount("drive-capture"), 1);
+  await locate(driver, dropoff);
+  const codes = await call("GET", "/v1/drive/rides/" + b.ride.id + "/pins", b.rider);
+  await call("PATCH", "/v1/drive/rides/" + b.ride.id + "/status", driver, { status: "COMPLETED", dropoffPin: codes.dropoff });
+  const receipt = await call("GET", "/v1/drive/rides/" + b.ride.id + "/receipt", b.rider);
+  assert.equal(receipt.commissionMinor, 75000);
+  assert.equal(receipt.ride.driverEarningsMinor, 425000);
+});
+
+test("Drive and Logistics cannot concurrently assign overlapping work to one account", async () => {
+  await clearMatching();
+  const b = await book();
+  const driver = await eligibleDriver();
+  const offer = await assignNearestDriver(b.ride.id);
+  const q = await db.logisticsQuote.create({ data: {
+    userId: b.rider.id, pickup, dropoff, serviceLevel: "CAR", weightGrams: 500,
+    distanceMeters: 6500, etaMinutes: 20, amountMinor: 175000n, expiresAt: new Date(Date.now() + 300000),
+  } });
+  const delivery = await db.logisticsBooking.create({ data: {
+    userId: b.rider.id, quoteId: q.id, publicCode: randomUUID(), trackingCode: randomUUID(),
+    pickupVerificationHash: "local-test-pickup", deliveryVerificationHash: "local-test-delivery",
+    fundingStatus: "FUNDED", amountPaidMinor: 175000n,
+  } });
+  const nearby = await call("GET", "/v1/logistics/courier/offers?latitude=" + pickup.latitude + "&longitude=" + pickup.longitude, driver);
+  assert.equal(nearby.offers.find(item => item.id === delivery.id)?.dropoff, null);
+  const headers = { "x-drive-test-user": driver.id, "x-drive-test-driver": "1" };
+  const results = await Promise.all([
+    app.inject({ method: "POST", url: "/v1/drive/driver/offers/" + offer.id + "/accept", headers, payload: {} }),
+    app.inject({ method: "POST", url: "/v1/logistics/courier/offers/" + delivery.id + "/accept", headers,
+      payload: { latitude: pickup.latitude, longitude: pickup.longitude } }),
+  ]);
+  assert.deepEqual(results.map(response => response.statusCode).sort(), [200, 409], results.map(r => r.body).join(" / "));
+  const workload = await call("GET", "/v1/logistics/courier/workload", driver);
+  assert.equal(workload.hasActiveAssignment, true);
+  assert.equal(await db.driveRide.count({ where: { id: b.ride.id, driverUserId: driver.id } }) +
+    await db.logisticsBooking.count({ where: { id: delivery.id, assignedCourierUserId: driver.id } }), 1);
+});
+
+test("reviewed rider no-show uses the accepted charge and returns the rest of the fare", async () => {
+  await clearMatching();
+  const b = await book(null, { ...APPROVED_TEST_POLICY, fareCaptureTiming: "DRIVER_ACCEPTANCE", riderNoShowChargeBps: 3000 });
+  const driver = await eligibleDriver();
+  const offer = await assignNearestDriver(b.ride.id);
+  await call("POST", "/v1/drive/driver/offers/" + offer.id + "/accept", driver, {});
+  await arrive(b, driver);
+  const before = new Date(Date.now() - 12 * 60_000);
+  await db.driveRide.update({ where: { id: b.ride.id }, data: { arrivedAt: before, riderNotifiedAt: before } });
+  await locate(driver, pickup);
+  const result = await call("POST", "/v1/admin/drive/rides/" + b.ride.id + "/no-show", ops, {
+    party: "CUSTOMER",
+    evidence: "Confirmed arrival and notice. The customer did not reach pickup after the grace period.",
+  });
+  assert.equal(result.chargeMinor, 150000);
+  assert.equal(result.returnedMinor, 350000);
+  assert.equal(await balance(b.rider), 350000n);
+  assert.equal(result.ride.platformChargeMinor, 0);
+});
+
+test("unmatched cancellation releases the full reservation without charging", async () => {
+  await clearMatching();
+  const b = await book(null, { ...APPROVED_TEST_POLICY, fareCaptureTiming: "DRIVER_ACCEPTANCE" });
+  await db.driveRide.update({ where: { id: b.ride.id }, data: { createdAt: new Date(Date.now() - 15 * 60_000) } });
+  const path = "/v1/drive/rides/" + b.ride.id;
+  const terms = await call("GET", path + "/cancellation", b.rider);
+  assert.equal(terms.feeMinor, 0);
+  const challenge = await call("POST", path + "/cancellation-code", b.rider, { reasonCode: "OTHER", reason: "Need to change the pickup", expectedFeeMinor: 0 }, { status: 201 });
+  const notice = (await call("GET", "/v1/drive/notifications?role=RIDER", b.rider)).notifications.find(row => row.challengeId === challenge.challengeId);
+  const response = await app.inject({ method: "PATCH", url: path + "/status", payload: {
+    status: "CANCELLED", challengeId: challenge.challengeId, cancellationCode: notice.body.match(/\b\d{6}\b/)[0],
+  }, headers: { "x-drive-test-user": b.rider.id, "idempotency-key": randomUUID() } });
+  assert.equal(response.statusCode, 200, response.body);
+  assert.equal(response.json().returnedMinor, 500000);
+  assert.equal(await balance(b.rider), 500000n);
+  assert.equal(await db.ledgerTransaction.count({ where: { reference: "drive-deposit:" + b.ride.id } }), 0);
+});
+
 test('concurrent retries of an accepted offer return one assigned ride and one event', async () => {
   await clearMatching();const b = await book(), driver = await eligibleDriver(), offer = await assignNearestDriver(b.ride.id);
   const results = await Promise.all([1, 2].map(() => call('POST', `/v1/drive/driver/offers/${offer.id}/accept`, driver, {})));

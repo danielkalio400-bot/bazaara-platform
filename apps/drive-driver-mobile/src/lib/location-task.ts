@@ -21,7 +21,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(TASK, async ({ 
 const control=createTrackingControl({
  permissions:async()=>await TaskManager.isAvailableAsync()&&(await Location.requestForegroundPermissionsAsync()).status==='granted'&&(await Location.requestBackgroundPermissionsAsync()).status==='granted',
  disable:async()=>{await SecureStore.deleteItemAsync(ENABLED);if(await Location.hasStartedLocationUpdatesAsync(TASK))await Location.stopLocationUpdatesAsync(TASK);},
- enable:async()=>{await SecureStore.setItemAsync(ENABLED,'true');if(!await Location.hasStartedLocationUpdatesAsync(TASK))await Location.startLocationUpdatesAsync(TASK,{accuracy:Location.Accuracy.High,timeInterval:15000,distanceInterval:20,pausesUpdatesAutomatically:false,showsBackgroundLocationIndicator:true,foregroundService:{notificationTitle:'Drive Driver location is active',notificationBody:'Location supports online availability and your active trip. Use Drive to manage availability.',killServiceOnDestroy:true}});},
+ enable:async()=>{await SecureStore.setItemAsync(ENABLED,'true');if(!await Location.hasStartedLocationUpdatesAsync(TASK))await Location.startLocationUpdatesAsync(TASK,{accuracy:Location.Accuracy.High,timeInterval:15000,distanceInterval:20,pausesUpdatesAutomatically:false,showsBackgroundLocationIndicator:true,foregroundService:{notificationTitle:'Drive Driver location is active',notificationBody:'Location supports online availability and your active trip. Use Drive to manage availability.',killServiceOnDestroy:false}});},
 });
 export async function stopDriverTracking(){await control.stop();}
 export async function startDriverTracking():Promise<'BACKGROUND'|'FOREGROUND_ONLY'>{return control.start();}

@@ -10,7 +10,8 @@ import {driveTransaction} from './transactions.js';
 import {requireDriveDriverScope} from './access.js';
 import {walletAccount,ledgerBalance,transferWallet} from './wallet-ledger.js';
 import {purchasePlus,driverCommission} from './program-service.js';
-import {familyCreate,familyInvite,familyDecision,id,promotionCode,promotionCreate,FAMILY_TERMS,PLUS_PRICE_MINOR,spendMonth} from './program-policy.js';
+import {sandboxDriverCheckout,blockWalletDuringExternalCheckout,createDriverPayment,latestDriverPayment,reconcileDriverPayment} from './driver-subscription-monnify.js';
+import {familyCreate,familyInvite,familyDecision,id,promotionCode,promotionCreate,FAMILY_TERMS,PLUS_PRICE_MINOR,BASIC_COMMISSION_BPS,driverPlanCatalogue,driverPlanQuote,driverPlanSelection,spendMonth} from './program-policy.js';
 import {minorNumber} from './domain.js';
 import {rideView,pricingView} from './views.js';
 const params=z.object({id}).strict();
@@ -25,13 +26,37 @@ async function memberAccess(tx:Prisma.TransactionClient,userId:string,memberId:s
 export async function driveProgramRoutes(app:FastifyInstance){
  app.get('/v1/drive/driver/plus',async req=>{
   const auth=await requireAuth(req);requireDriveDriverScope(auth);
-  const [subscription,profile,recent]=await Promise.all([db.drivePlusSubscription.findUnique({where:{userId:auth.userId}}),db.driveDriverProfile.findUnique({where:{userId:auth.userId},select:{approvalStatus:true}}),db.driveRide.aggregate({where:{driverUserId:auth.userId,status:'COMPLETED',completedAt:{gte:new Date(Date.now()-30*86400000)}},_sum:{fundedAmountMinor:true},_count:{_all:true}})]);
-  const now=new Date(),active=Boolean(subscription&&subscription.startsAt<=now&&subscription.endsAt>now),gross=recent._sum.fundedAmountMinor??0n,baseline=(gross*1500n+5000n)/10000n;
-  return{plan:active?'FULL_TIME':'BASIC',priceMinor:minorNumber(PLUS_PRICE_MINOR),currency:'NGN',commissionBps:active?0:1500,startsAt:subscription?.startsAt??null,endsAt:subscription?.endsAt??null,autoRenew:false,canPurchase:profile?.approvalStatus==='APPROVED'&&(!active||subscription!.endsAt.getTime()<=now.getTime()+7*86400000),recent:{days:30,trips:recent._count._all,grossMinor:minorNumber(gross),basicCommissionMinor:minorNumber(baseline),estimatedSavingMinor:minorNumber(baseline-PLUS_PRICE_MINOR)}};
+  const [subscription,recent]=await Promise.all([db.drivePlusSubscription.findUnique({where:{userId:auth.userId}}),db.driveRide.aggregate({where:{driverUserId:auth.userId,status:'COMPLETED',completedAt:{gte:new Date(Date.now()-30*86400000)}},_sum:{fundedAmountMinor:true},_count:{_all:true}})]);
+  const now=new Date(),active=Boolean(subscription&&subscription.startsAt<=now&&subscription.endsAt>now),gross=recent._sum.fundedAmountMinor??0n,baseline=(gross*BigInt(BASIC_COMMISSION_BPS)+5000n)/10000n;
+  return{plan:active?subscription!.plan:'BASIC',priceMinor:minorNumber(subscription?.priceMinor??PLUS_PRICE_MINOR),currency:'NGN',commissionBps:active?subscription!.commissionBps:BASIC_COMMISSION_BPS,startsAt:subscription?.startsAt??null,endsAt:subscription?.endsAt??null,autoRenew:subscription?.autoRenew??false,period:subscription?.period??null,canPurchase:!active&&driverPlanCatalogue.purchaseEnabled,directSandboxPayments:sandboxDriverCheckout(),catalogue:driverPlanCatalogue,recent:{days:30,trips:recent._count._all,grossMinor:minorNumber(gross),basicCommissionMinor:minorNumber(baseline),estimatedSavingMinor:minorNumber(baseline-PLUS_PRICE_MINOR)}};
+ });
+ app.post('/v1/drive/driver/plus/quote',async req=>{
+  const auth=await requireAuth(req);requireDriveDriverScope(auth);
+  if(!driverPlanCatalogue.purchaseEnabled)throw new AppError('CONFLICT','Driver purchases are unavailable.',409);
+  return driverPlanQuote(driverPlanSelection.parse(req.body),new Date());
  });
  app.post('/v1/drive/driver/plus',async req=>{
-  const auth=await requireAuth(req);requireDriveDriverScope(auth);const input=z.object({accept:z.literal(true),priceMinor:z.literal(5000000),currency:z.literal('NGN'),manualRenewal:z.literal(true)}).strict().parse(req.body),requestKey=key(req);
-  return driveCommand({actorId:auth.userId,scope:'drive.plus.purchase',key:requestKey,payload:input,execute:tx=>purchasePlus(tx,auth.userId,requestKey)});
+  const auth=await requireAuth(req);requireDriveDriverScope(auth);
+  if(!driverPlanCatalogue.purchaseEnabled)throw new AppError('CONFLICT','Driver purchases are unavailable.',409);
+  const input=driverPlanSelection.extend({startsAt:z.string().datetime(),priceMinor:z.number().int(),commissionBps:z.number().int(),accept:z.literal(true),autoRenew:z.boolean().default(false)}).parse(req.body);
+  const quote=driverPlanQuote({plan:input.plan,period:input.period},new Date(input.startsAt));
+  if(input.priceMinor!==quote.priceMinor||input.commissionBps!==quote.commissionBps)throw new AppError('CONFLICT','Plan terms changed. Request a new quote.',409);
+  const requestKey=key(req);
+  return driveCommand({actorId:auth.userId,scope:'drive.plus.purchase',key:requestKey,payload:input,execute:async tx=>{await blockWalletDuringExternalCheckout(tx,auth.userId);return purchasePlus(tx,auth.userId,requestKey,quote,input.autoRenew);}});
+ });
+ app.get('/v1/drive/driver/plus/direct-payment',async req=>{const auth=await requireAuth(req);requireDriveDriverScope(auth);return latestDriverPayment(auth.userId);});
+ app.post('/v1/drive/driver/plus/direct-payment',{config:{rateLimit:{max:10,timeWindow:'1 minute'}}},async req=>{
+  const auth=await requireAuth(req);requireDriveDriverScope(auth);
+  const input=driverPlanSelection.extend({startsAt:z.string().datetime(),priceMinor:z.number().int(),commissionBps:z.number().int(),accept:z.literal(true),paymentMethod:z.enum(['MONNIFY_CARD','MONNIFY_BANK'])}).parse(req.body);
+  const quote=driverPlanQuote({plan:input.plan,period:input.period},new Date(input.startsAt));
+  if(input.priceMinor!==quote.priceMinor||input.commissionBps!==quote.commissionBps)throw new AppError('CONFLICT','Plan terms changed. Request a new quote.',409);
+  return createDriverPayment(auth.userId,key(req),quote,input.paymentMethod);
+ });
+ app.post('/v1/drive/driver/plus/direct-payment/:id/reconcile',{config:{rateLimit:{max:20,timeWindow:'1 minute'}}},async req=>{const auth=await requireAuth(req);requireDriveDriverScope(auth);const {id}=z.object({id:z.string().uuid()}).parse(req.params);return reconcileDriverPayment(auth.userId,id);});
+ app.delete('/v1/drive/driver/plus/renewal',async req=>{
+  const auth=await requireAuth(req);requireDriveDriverScope(auth);
+  await driveTransaction(tx=>tx.drivePlusSubscription.updateMany({where:{userId:auth.userId},data:{autoRenew:false}}));
+  return {autoRenew:false};
  });
  app.get('/v1/drive/family',async req=>{
   const auth=await riderAuth(req),phones=await db.userPhone.findMany({where:{userId:auth.userId,verifiedAt:{not:null}},select:{e164:true}});

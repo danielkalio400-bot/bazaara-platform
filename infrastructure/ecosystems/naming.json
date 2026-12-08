@@ -33,10 +33,10 @@
   },
   "technicalCompatibility": {
     "Wallet": [
-      "apps/pay-web",
-      "apps/pay-mobile",
-      "@bazaara/pay-web",
-      "@bazaara/pay-mobile",
+      "apps/wallet",
+      "apps/wallet-mobile",
+      "@bazaara/wallet",
+      "@bazaara/wallet-mobile",
       "BAZAARA_PAY"
     ],
     "PlatformHome": [

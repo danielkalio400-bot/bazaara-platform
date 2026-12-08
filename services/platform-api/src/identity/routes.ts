@@ -25,8 +25,11 @@ function setSessionCookie(reply: any, rawToken: string, expiresAt: Date) {
   });
 }
 
+import { primaryEmailVerificationRoutes, emailVerificationConfigured } from "./email-verification-local.js";
+
 export async function identityRoutes(app: FastifyInstance) {
   await identitySecurityRoutes(app);
+  await primaryEmailVerificationRoutes(app);
   app.addHook("onSend", async (_request, reply, payload) => { reply.header("cache-control", "no-store"); return payload; });
   app.get("/v1/bazid/handles/availability", { config: { rateLimit: { max: 40, timeWindow: "15 minutes" } } }, async (request) => {
     const input = z.object({ handle: z.string().max(100) }).parse(request.query);
@@ -48,7 +51,7 @@ export async function identityRoutes(app: FastifyInstance) {
       db.identityTotp.findUnique({where:{userId:auth.userId},select:{verifiedAt:true}}),
       db.identityTrustedDevice.findMany({where:{userId:auth.userId,revokedAt:null},select:{id:true,nickname:true,createdAt:true,lastUsedAt:true}}),
     ]);
-    return { release: "bazid-unified2026-v17", password: { configured: Boolean(credential), changedAt: credential?.passwordChangedAt ?? null }, recovery: { availableCodes: recoveryCodes, method: "single_use_codes" }, nativeSessions, activity, events, passkeys, totp: {enabled:Boolean(totp?.verifiedAt),configured:totpConfigured()}, devices, capabilities: { emailVerification: false, bmailProvisioning: false, passkeys: webauthnConfigured(), totp: totpConfigured(), trustedDevices: true, delayedRecovery: "proof_required" } };
+    return { release: "bazid-unified2026-v17", password: { configured: Boolean(credential), changedAt: credential?.passwordChangedAt ?? null }, recovery: { availableCodes: recoveryCodes, method: "single_use_codes" }, nativeSessions, activity, events, passkeys, totp: {enabled:Boolean(totp?.verifiedAt),configured:totpConfigured()}, devices, capabilities: { emailVerification: emailVerificationConfigured(), bmailProvisioning: false, passkeys: webauthnConfigured(), totp: totpConfigured(), trustedDevices: true, delayedRecovery: "proof_required" } };
   });
   app.post("/v1/bazid/recovery/codes", { config: { rateLimit: { max: 5, timeWindow: "15 minutes" } } }, async (request) => {
     const auth = await requireAuth(request);

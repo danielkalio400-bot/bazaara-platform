@@ -1,4 +1,6 @@
 'use client';
+import {DriveSkeleton} from './DriveSkeleton';
+
 import {useEffect,useRef,useState} from 'react';
 import {api,errorText} from './client';
 import type {Point} from './model';
@@ -38,7 +40,7 @@ let stale=false;((value:Parameters<typeof setResults>[0])=>__bzEffectCurrent0()?
    <button type="button" className="d-route-map" aria-label={'Choose '+f+' on map'} disabled={locating} onClick={()=>p.onMap(f)}><Icon name="pin"/></button>
   </div>)}</div><button type="button" className="d-route-swap" disabled={locating} onClick={()=>{setDrafts({pickup:p.dropoff?.label||'',destination:p.pickup?.label||''});p.onSwap();}} aria-label="Swap pickup and dropoff">⇅</button></div>
   <div className="d-route-results">{field==='pickup'&&<button type="button" className="d-route-place d-route-current" disabled={p.busy||locating} onClick={()=>void currentLocation()}>{locating?<span className="d-route-spinner" aria-hidden="true"/>:<Icon name="target"/>}<span role={locating?'status':undefined}>{locating?'Finding your location…':'Choose current location'}</span></button>}
-   {p.error&&<Notice error>{p.error}</Notice>}{localError&&<Notice error>{localError}</Notice>}{searching&&<p role="status">Searching places…</p>}
+   {p.error&&<Notice error>{p.error}</Notice>}{localError&&<Notice error>{localError}</Notice>}{searching&&<DriveSkeleton label="Searching places" rows={2}/>}
    {places.map((point,i)=>{const parts=point.label.split(','),name='name' in point?String(point.name):parts[0],address='name' in point?point.label:parts.slice(1).join(',').trim();return <button type="button" className="d-route-place" key={'id' in point?String(point.id):i} disabled={locating} onClick={()=>select(field,point)}><Icon name={query?'pin':'clock'}/><span><strong>{name}</strong>{address&&<small>{address}</small>}</span></button>;})}
    {p.scheduleOpen&&<label className="d-route-schedule">Scheduled pickup<input aria-label="Scheduled pickup" type="datetime-local" value={p.schedule} onChange={e=>p.setSchedule(e.target.value)}/></label>}
   </div>

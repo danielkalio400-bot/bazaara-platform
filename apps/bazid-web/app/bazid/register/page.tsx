@@ -64,7 +64,7 @@ const __bzEffectCurrent0=__bzEffectGuard0();
         {step === 2 ? <>
           <label className="bazid-v16-field">Use your existing email<input type="email" autoComplete="email" required maxLength={320} value={details.email} onChange={(event) => update("email", event.target.value)} /></label>
           <label className="bazid-v16-field">Public BazID handle (optional)<input type="text" autoComplete="username" maxLength={31} placeholder="@yourname" value={details.handle} onChange={(event) => update("handle", event.target.value)} /><small aria-live="polite">{availability || "Handles can contain 3–30 letters, digits, dots or underscores."}</small></label>
-          <p className="muted">Creating a BazID does not create a BMail mailbox or verify your email. BMail address creation and communication-channel verification are not available yet.</p>
+          <p className="muted">Creating a BazID does not create a BMail mailbox or verify your email. After registration, open Account to verify your primary email when the service is available. BMail provisioning remains unavailable.</p>
         </> : null}
         {step === 3 ? <>
           <label className="bazid-v16-field">Create a password<input type="password" autoComplete="new-password" minLength={12} maxLength={256} required value={details.password} onChange={(event) => update("password", event.target.value)} /><small>Use a unique passphrase with 12–256 characters. Spaces are welcome. Avoid your name, identifier, repeated patterns and common passwords.</small></label>

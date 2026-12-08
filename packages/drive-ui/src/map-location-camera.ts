@@ -11,7 +11,7 @@ export function mapPadding(host:HTMLElement):MapPadding {
  return{top:24,left:24,right:Math.min(right,Math.max(24,rect.width-100)),bottom:Math.min(bottom,Math.max(24,rect.height-100))};
 }
 export function visibleMapCentre(host:HTMLElement):[number,number]{const p=mapPadding(host),r=host.getBoundingClientRect();return[(p.left+r.width-p.right)/2,(p.top+r.height-p.bottom)/2];}
-export function reducedMapMotion(host:HTMLElement){return !!host.closest('.d-reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+export function reducedMapMotion(host:HTMLElement){return document.documentElement.dataset.driveSystemReducedMotion==='true'||!!host.closest('.d-reduced-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
 export function locationCamera(point:Point,host:HTMLElement,reducedMotion:boolean){return {center:[point.longitude,point.latitude] as [number,number],zoom:16,duration:reducedMotion?0:900,padding:mapPadding(host),bearing:0,pitch:0};}
 // A geographic accuracy circle uses metres rather than a fixed-size decorative halo.
 export function accuracyPolygon(point:LocationFocus['point']){const coordinates:[number,number][]=[],r=locationRadius(point)/6371000,lat=point.latitude*Math.PI/180,lon=point.longitude*Math.PI/180;for(let i=0;i<=64;i++){const a=i*2*Math.PI/64,y=Math.asin(Math.sin(lat)*Math.cos(r)+Math.cos(lat)*Math.sin(r)*Math.cos(a)),x=lon+Math.atan2(Math.sin(a)*Math.sin(r)*Math.cos(lat),Math.cos(r)-Math.sin(lat)*Math.sin(y));coordinates.push([((x*180/Math.PI+540)%360)-180,y*180/Math.PI]);}return{type:'Feature' as const,properties:{},geometry:{type:'Polygon' as const,coordinates:[coordinates]}};}

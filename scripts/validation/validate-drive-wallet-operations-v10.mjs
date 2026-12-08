@@ -75,13 +75,13 @@ has("apps/operations-web/app/pay/page.tsx", "/reconcile-wallet", "Operations rec
 has("apps/operations-web/app/drive/page.tsx", "Open Pay / Finance", "Drive-to-Finance navigation");
 has("services/platform-api/src/support/routes.ts", '"DRIVE"', "Drive support category accepted");
 has("apps/operations-web/app/support/page.tsx", 'value="DRIVE"', "Drive support queue filter");
-has("apps/pay-web/app/page.tsx", 'setSupportCategory("DRIVE")', "Wallet-to-Drive support handoff");
+has("apps/wallet/app/page.tsx", 'setSupportCategory("DRIVE")', "Wallet-to-Drive support handoff");
 
 // Wallet web/mobile and Drive rider/driver surfaces.
-has("apps/pay-web/app/page.tsx", "DRIVE + WALLET", "Wallet Web Drive workspace");
-has("apps/pay-web/app/page.tsx", "/v1/drive/driver/payouts", "Wallet Web payout action");
-has("apps/pay-mobile/app/index.tsx", "One money rail", "Wallet Mobile Drive workspace");
-has("apps/pay-mobile/app/index.tsx", "Move Drive earnings to Wallet", "Wallet Mobile payout action");
+has("apps/wallet/app/page.tsx", "DRIVE + WALLET", "Wallet Web Drive workspace");
+has("apps/wallet/app/page.tsx", "/v1/drive/driver/payouts", "Wallet Web payout action");
+has("apps/wallet-mobile/app/index.tsx", "One money rail", "Wallet Mobile Drive workspace");
+has("apps/wallet-mobile/app/index.tsx", "Move Drive earnings to Wallet", "Wallet Mobile payout action");
 has("apps/drive-web/app/page.tsx", "moveDriverEarnings()", "Drive Web payout action");
 has("apps/drive-web/app/page.tsx", "/v1/drive/wallet", "Drive Web Wallet context");
 // Account moved into a dedicated component. Verify actual Wallet balance, funding,
@@ -129,8 +129,8 @@ for (const file of [
   "apps/drive-web/app/page.tsx",
   "apps/drive-rider-mobile/app/index.tsx",
   "apps/drive-driver-mobile/app/index.tsx",
-  "apps/pay-web/app/page.tsx",
-  "apps/pay-mobile/app/index.tsx",
+  "apps/wallet/app/page.tsx",
+  "apps/wallet-mobile/app/index.tsx",
   "apps/operations-web/app/pay/page.tsx",
   "services/platform-api/src/drive/routes.ts",
   "services/platform-api/src/drive/service.ts",

@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [business-web, operations-web, shopping-web, bazid-web, bazaara-web, grocery-web, food-web, logistics-web, drive-web, drive-driver-web, drive-site-web, pay-web, pharmacy-web, bazasport-web]
+        app: [business-web, operations-web, shopping-web, bazid-web, bazaara-web, grocery-web, food-web, logistics-web, drive-web, drive-driver-web, drive-site-web, wallet, pharmacy-web, bazasport-web]
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_API_BASE_URL: https://api.bazaara.com

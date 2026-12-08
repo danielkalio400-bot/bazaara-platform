@@ -1,4 +1,6 @@
 'use client';
+import {DriveSkeleton} from './DriveSkeleton';
+
 import {useState} from 'react';
 import {AccountHeader} from './account-ui';
 import {Button,Icon,Notice} from './ui';
@@ -20,7 +22,7 @@ export default function RiderPlus({onExit}:{onExit:()=>void}){
  async function pause(value:boolean){await action.run(async()=>{await action.write('/v1/drive/rider/plus/pause',{pause:value,confirm:true});if(action.alive.current){action.setNotice(value?'Membership paused. Your unused time and allowance are saved.':'Membership resumed. Your unused time has been restored.');setScreen('benefits');setConsent(false);refreshPrograms();}});}
  return <section className="da-page rp-page"><AccountHeader title={screen==='confirm'?'Confirm membership':screen==='pause'?'Pause membership':'Bazaara Plus'} onBack={back}/><div className="da-body rp-body">
  {action.error&&<Notice error>{action.error}</Notice>}{action.notice&&<Notice>{action.notice}</Notice>}
- {load.loading&&!data&&<p role="status">Loading rider membership…</p>}
+ {load.loading&&!data&&<DriveSkeleton label="Loading rider membership" rows={2}/>}
  {load.error&&<><Notice error>{load.error}</Notice><Button secondary onClick={load.reload}>Retry Rider Plus</Button></>}
  {data&&terms&&<>
  {screen==='benefits'&&<>

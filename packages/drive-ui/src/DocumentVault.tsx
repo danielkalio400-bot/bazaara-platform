@@ -1,5 +1,6 @@
 'use client';
 
+import {DriveSkeleton} from './DriveSkeleton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EVIDENCE_LABELS, type VerificationKind } from '@bazaara/contracts';
 import { api, DriveError, errorText } from './client';
@@ -143,7 +144,7 @@ export default function DocumentVault({ reason, onExit, onSupport, onRenew }: {
       {!roadside && !preview && <>{reason && <Notice>{reason}</Notice>}<Button secondary onClick={() => { lock(); onRenew(); }}>Review application or submit documents</Button></>}
       {error && <Notice error>{error}</Notice>}
       {status.error && <><Notice error>{status.error}</Notice><Button secondary onClick={status.reload}>Retry</Button></>}
-      {status.loading && !status.data && <p role="status">Checking My Documents…</p>}
+      {status.loading && !status.data && <DriveSkeleton label="Checking My Documents"/>}
       {status.data && !status.data.configured && <Notice>My Documents is awaiting secure passcode configuration.</Notice>}
       {!grant && status.data?.configured && <form className="d-form da-vault-lock" onSubmit={event => { event.preventDefault(); void submit(); }}>
         <header className="da-vault-heading"><span><Icon name="lock"/></span><div><h2>My Documents</h2><p>Protected driver and vehicle records</p></div></header>

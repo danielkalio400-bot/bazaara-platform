@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { db, Prisma } from '@bazaara/db';
 import { postJournal } from '@bazaara/ledger';
+import { hasActiveTransportAssignment } from '../transport/workload.js';
 import { check, money, type Doc, type Journal, type Store, type Tx } from './engine.js';
 const json = (x: unknown) => JSON.parse(JSON.stringify(x)) as Prisma.InputJsonValue;
 async function account(tx: Prisma.TransactionClient, key: string) {
@@ -72,6 +73,7 @@ export class PrismaStore implements Store {
             // and bounded read models require equivalent race tests before scale-out.
             await p.$queryRawUnsafe('SELECT pg_advisory_xact_lock(48291703)::text');
             const tx: Tx = {
+              hasOtherTransportAssignment: (userId) => hasActiveTransportAssignment(p, userId, "LOGISTICS_V2"),
               get: async (kind, id) => {
                 const row = await p.logisticsV2Record.findUnique({
                   where: { kind_id: { kind, id } },

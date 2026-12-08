@@ -5,7 +5,7 @@ on:
       app:
         type: choice
         required: true
-        options: [shopping-mobile, grocery-mobile, food-mobile, logistics-mobile, logistics-courier-mobile, drive-rider-mobile, drive-driver-mobile, pay-mobile, business-mobile, pharmacy-mobile, bazasport-mobile]
+        options: [shopping-mobile, grocery-mobile, food-mobile, logistics-mobile, logistics-courier-mobile, drive-rider-mobile, drive-driver-mobile, wallet-mobile, business-mobile, pharmacy-mobile, bazasport-mobile]
       platform:
         type: choice
         required: true

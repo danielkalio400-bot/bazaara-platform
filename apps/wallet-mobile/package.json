@@ -31,7 +31,7 @@
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },
-  "name": "@bazaara/pay-mobile",
+  "name": "@bazaara/wallet-mobile",
   "expo": {
     "autolinking": {
       "nativeModulesDir": "../../packages/native-modules"

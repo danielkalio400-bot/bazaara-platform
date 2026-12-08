@@ -123,7 +123,7 @@ export async function createPayFundingIntent(input: {
   }
 }
 
-async function completeFunding(intentId: string) {
+async function completeFundingOnce(intentId: string) {
   return db.$transaction(async (tx) => {
     const claimed = await tx.payFundingIntent.updateMany({ where: { id: intentId, status: "PENDING" }, data: { status: "PROCESSING", failureMessage: null } });
     const row = await tx.payFundingIntent.findUnique({ where: { id: intentId } });
@@ -152,6 +152,18 @@ async function completeFunding(intentId: string) {
     });
     return completed;
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+}
+
+async function completeFunding(intentId: string) {
+  // The callback and webhook can verify the same capture concurrently.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await completeFundingOnce(intentId);
+    } catch (cause) {
+      const retryable = cause instanceof Prisma.PrismaClientKnownRequestError && cause.code === "P2034";
+      if (!retryable || attempt >= 2) throw cause;
+    }
+  }
 }
 
 export async function reconcilePayFundingIntent(input: { userId: string; fundingIntentId: string }) {

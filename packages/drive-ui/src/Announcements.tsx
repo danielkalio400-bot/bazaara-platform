@@ -27,7 +27,7 @@ function playbackErrorMessage(error:unknown,role:Role){
 
 export function DriveAnnouncementsProvider({role,accountId,children}:{role:Role;accountId:string|null;children:ReactNode}){
  const scope='bazaara-drive-audio-v1:'+role+':'+(accountId||'signed-out'),prefsKey=scope+':preferences',heardKey=scope+':heard';
- const[preferences,setPrefs]=useState<AudioPreferences>({...DEFAULT_PREFERENCES}),[ready,setReady]=useState(false),[status,setStatus]=useState(''),[toast,setToast]=useState<{key:string;title:string;text:string}|null>(null);
+ const[preferences,setPrefs]=useState<AudioPreferences>({...DEFAULT_PREFERENCES}),[ready,setReady]=useState(false),[status,setStatus]=useState(''),[toast,setToast]=useState<{key:string;title:string;text:string;inlineOffer?:boolean}|null>(null);
  const [seasonalPreferences,setSeasonalPrefs]=useState<SeasonalAudioPreferences>(normalizeSeasonalAudio(null));
  const captionGate=useRef(createCaptionGate());
  const tripActive=useRef(true),interfaceBusy=useRef(true);
@@ -66,11 +66,11 @@ export function DriveAnnouncementsProvider({role,accountId,children}:{role:Role;
   setPreferences:change=>{const next=normalizePreferences({...prefs.current,...change});prefs.current=next;setPrefs(next);write(prefsKey,next);runtime.current?.queue.clear();runtime.current?.player.stop();},
   seen:()=>runtime.current?.played()??heard(heardKey),
   revalidate:()=>runtime.current?.queue.revalidate(),
-  enqueue:event=>{if(!ready||!accountId||scopeRef.current!==scope||document.visibilityState==='hidden'||window.__DRIVE_FOREGROUND__===false||event.valid&&!event.valid())return;const caption=captionGate.current.accept(event);if(caption)setToast(caption);runtime.current?.queue.enqueue(event);},
+  enqueue:event=>{if(!ready||!accountId||scopeRef.current!==scope||document.visibilityState==='hidden'||window.__DRIVE_FOREGROUND__===false||event.valid&&!event.valid())return;const caption=captionGate.current.accept(event);if(caption)setToast(role==='DRIVER'&&event.category==='request'?{...caption,text:'',inlineOffer:true}:caption);runtime.current?.queue.enqueue(event);},
   navigation:text=>{if(!ready||!accountId||!prefs.current.voice||typeof text!=='string'||!text.trim()||text.length>300)return;runtime.current?.queue.enqueue({id:'navigation',key:'nav:'+text+':'+Date.now(),text,title:'Navigation',cue:'',priority:10,category:'navigation',navigation:true,expiresAt:Date.now()+12000});},
   test:()=>{const value=runtime.current;if(!value||!accountId)return;value.queue.clear();void value.player.unlock().then(ok=>{if(runtime.current!==value)return;unlocked.current=ok;if(!ok){setStatus('Audio is blocked. Check your browser or device sound settings.');return;}setStatus('');value.queue.setEnabled(document.visibilityState==='visible');value.queue.enqueue({...CATALOG['system.test']!,id:'system.test',key:'test:'+Date.now(),expiresAt:Date.now()+30000});});},
  };
- return <Context.Provider value={controls}>{children}{toast&&<aside className="d-audio-toast" role="status" aria-live="polite"><span><strong>{toast.title}</strong>{toast.text&&<small>{toast.text}</small>}</span><button type="button" aria-label="Dismiss announcement" onClick={()=>setToast(null)}>×</button></aside>}</Context.Provider>;
+ return <Context.Provider value={controls}>{children}{toast&&<aside data-inline-offer={toast.inlineOffer ? 'true' : undefined} className="d-audio-toast" role="status" aria-live="polite"><span><strong>{toast.title}</strong>{toast.text&&<small>{toast.text}</small>}</span><button type="button" aria-label="Dismiss announcement" onClick={()=>setToast(null)}>×</button></aside>}</Context.Provider>;
 }
 
 export function useDriveAnnouncements(){const value=useContext(Context);if(!value)throw new Error('Drive announcements provider is missing.');return value;}

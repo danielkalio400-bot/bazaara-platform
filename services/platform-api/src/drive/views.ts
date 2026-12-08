@@ -1,7 +1,7 @@
 import {splitEntitlement} from "./program-policy.js";
 import type { DrivePricingQuote, DriveRide } from "@bazaara/db";
 import type { DrivePricingQuoteContract, DriveRideContract, DriveRideClass, DriveRideStatus } from "@bazaara/contracts";
-import { BAZAARA_PASSENGER_SEATS, minorNumber, snapshotWaitingTerms } from "./domain.js";
+import { BAZAARA_PASSENGER_SEATS, CUSTOMER_CANCEL_BPS, minorNumber, snapshotWaitingTerms } from "./domain.js";
 
 export function rideView(r: DriveRide): DriveRideContract & Record<string, unknown> {
   return {
@@ -19,6 +19,8 @@ export function rideView(r: DriveRide): DriveRideContract & Record<string, unkno
 export function pricingView(q: DrivePricingQuote): DrivePricingQuoteContract {
   const snapshot = q.pricingSnapshot && typeof q.pricingSnapshot === "object" ? q.pricingSnapshot as Record<string, any> : {};
   return {
+    fareCaptureTiming: snapshot.policy?.fareCaptureTiming === "DRIVER_ACCEPTANCE" ? "DRIVER_ACCEPTANCE" : "BOOKING",
+    riderNoShowChargeBps: snapshot.policy?.riderNoShowChargeBps ?? (snapshot.policy?.fareCaptureTiming === "DRIVER_ACCEPTANCE" ? 0 : CUSTOMER_CANCEL_BPS),
     pilot: snapshot.pilot !== false, waitingRounding: snapshot.policy?.waitingRounding, routeSource: snapshot.routeSource ?? "UNAVAILABLE", route: snapshot.route ?? null,
     waiting: snapshotWaitingTerms(q.pricingSnapshot), passengerSeats: q.rideClass === "GO" ? BAZAARA_PASSENGER_SEATS : q.rideClass === "TRAVELLERS" ? 8 : null,
     id: q.id, rideClass: q.rideClass as DriveRideClass, distanceMeters: q.distanceMeters, durationSeconds: q.durationSeconds, etaMinutes: Math.ceil(q.durationSeconds / 60),

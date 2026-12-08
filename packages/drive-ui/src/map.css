@@ -1,1 +1,11 @@
 @import 'maplibre-gl/dist/maplibre-gl.css';
+
+@media (prefers-reduced-motion: no-preference) {
+  .d-app:not(.d-reduced-motion) :is(.d-vector-marker.nearby-vehicle, .d-map-nearby-car) > svg {
+    animation: drive-nearby-car-appear 260ms ease-out both;
+  }
+}
+@keyframes drive-nearby-car-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

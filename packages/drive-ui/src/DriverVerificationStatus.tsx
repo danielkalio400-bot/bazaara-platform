@@ -1,4 +1,6 @@
 'use client';
+import {DriveSkeleton} from './DriveSkeleton';
+
 
 import { useEffect, useState } from 'react';
 import { VEHICLE_PHOTO_KINDS, type DriverVerificationCase, type VerificationKind } from '@bazaara/contracts';
@@ -48,7 +50,7 @@ export default function DriverVerificationStatus({ canGoOnline, approvalStatus, 
     <Notice error>{problem}</Notice>
     <Button secondary onClick={() => { setProblem(''); setAttempt(value => value + 1); }}>Retry</Button>
   </>;
-  if (!result) return <p role="status">Loading verification status…</p>;
+  if (!result) return <DriveSkeleton label="Loading verification status" shape="profile" rows={1}/>;
   const application = result.case;
   if (!application) return <p>There is no verification application to display.</p>;
 

@@ -1,4 +1,6 @@
 'use client';
+import {DriveSkeleton} from './DriveSkeleton';
+
 
 import { useState } from 'react';
 import QRCode from 'qrcode';
@@ -34,7 +36,7 @@ export default function CostumeCentre({ onExit }: { onExit: () => void }) {
     <AccountHeader title="Seasonal costume centre" onBack={onExit}/>
     <div className="da-body">
       <p>Participation is voluntary. Bazaara funds 50% of an approved package and you authorize the other 50%. Normal ride matching stays available when you decline a kit.</p>
-      {load.loading && <p role="status">Loading centres and your bookings…</p>}
+      {load.loading&&!load.data&&<DriveSkeleton label="Loading centres and bookings"/>}
       {load.error && <><Notice error>{load.error}</Notice><Button secondary onClick={load.reload}>Retry</Button></>}
       {action.error && <Notice error>{action.error}</Notice>}
       {action.notice && <Notice>{action.notice}</Notice>}

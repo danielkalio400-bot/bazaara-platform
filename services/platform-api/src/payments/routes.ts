@@ -1,4 +1,5 @@
 import { monnifyConfigured, monnifySignatureMatches } from "./monnify.js";
+import { reconcileDriverPaymentWebhook,listDriverSandboxPayments,adminReconcileDriverPayment } from '../drive/driver-subscription-monnify.js';
 import { reconcilePayFundingIntent } from "../pay/funding.js";
 import { reconcileFoodPayment } from "../food/payment.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -57,6 +58,8 @@ async function rawBodyCapture(request: FastifyRequest, _reply: FastifyReply, pay
 }
 
 export async function paymentOrchestrationRoutes(app: FastifyInstance) {
+  app.get('/v1/admin/payments/drive-subscription-sandbox',async req=>{await requirePermission(req,'payment.read');return listDriverSandboxPayments();});
+  app.post('/v1/admin/payments/drive-subscription-sandbox/:id/reconcile',{config:{rateLimit:{max:20,timeWindow:'1 minute'}}},async req=>{const actor=await requirePermission(req,'payment.read');const {id}=z.object({id:z.string().uuid()}).parse(req.params);const result=await adminReconcileDriverPayment(id);await audit({actorUserId:actor.userId,action:'admin.drive.subscription.sandbox.reconciled',resourceType:'DriveSubscriptionSandboxPayment',resourceId:id,requestId:req.id,metadata:{status:result.payment.status}});return result;});
   app.get("/v1/shopping/orders/:orderId/payment", async (request) => {
     const auth = await requireAuth(request);
     const { orderId } = request.params as { orderId: string };
@@ -236,6 +239,7 @@ export async function paymentOrchestrationRoutes(app: FastifyInstance) {
     }
     if(eventType!=="SUCCESSFUL_TRANSACTION" || !eventData.transactionReference) return {ignored:true};
     const reference=eventData.transactionReference;
+    if(await reconcileDriverPaymentWebhook(reference)) return {received:true};
     const funding=await db.payFundingIntent.findFirst({where:{provider:"MONNIFY",providerReference:reference},select:{id:true,userId:true}});
     if(funding) {
       await reconcilePayFundingIntent({userId:funding.userId,fundingIntentId:funding.id});

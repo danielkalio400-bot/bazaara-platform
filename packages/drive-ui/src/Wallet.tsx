@@ -1,5 +1,6 @@
 'use client';
 
+import {DriveSkeleton,SkeletonBlock} from './DriveSkeleton';
 import WalletAddress from './WalletAddress';
 import {useEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
 import {api,DriveError,errorText,signIn,driveSyncOptions} from './client';
@@ -25,7 +26,7 @@ function label(value:string){return value.replaceAll('_',' ').toLowerCase().repl
 // Keep Rider/Driver mounted underneath this dialog, including an unfinished booking.
 export default function WalletPanel({signed,onClose,onEarnings}:{signed:boolean;onClose:()=>void;onEarnings?:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null),close=useRef(onClose);close.current=onClose;
- const [data,setData]=useState<Overview|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(false),[updatedAt,setUpdatedAt]=useState<Date|null>(null);
+ const [data,setData]=useState<Overview|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(signed),[updatedAt,setUpdatedAt]=useState<Date|null>(null);
  const [hidden,setHidden]=useState(false),[authExpired,setAuthExpired]=useState(false),[linkError,setLinkError]=useState('');
  const refresh=useRef<()=>void>(()=>{}),alive=useRef(false);
  useSyncReload(()=>refresh.current(),['wallet','drive.rides'],driveSyncOptions());
@@ -40,17 +41,19 @@ export default function WalletPanel({signed,onClose,onEarnings}:{signed:boolean;
  useEffect(()=>{
   let stopped=false,running=false,unauthorized=false;
   setData(null);setError('');setUpdatedAt(null);setAuthExpired(false);setHidden(false);setLinkError('');
+  const controller=new AbortController();
   async function load(){
    if(!signed||running||stopped||unauthorized)return;
    running=true;setLoading(true);
-   try{const value=await api<Overview>('/v1/drive/wallet');if(!stopped){setData(value);setUpdatedAt(new Date());setError('');}}
+   try{const value=await api<Overview>('/v1/drive/wallet','GET',undefined,undefined,controller.signal);if(!stopped){setData(value);setUpdatedAt(new Date());setError('');}}
    catch(cause){if(!stopped){if(cause instanceof DriveError&&cause.status===401){unauthorized=true;setData(null);setUpdatedAt(null);setAuthExpired(true);}else setError(errorText(cause));}}
    finally{running=false;if(!stopped)setLoading(false);}
   }
   refresh.current=()=>void load();void load();
   const visible=()=>{if(document.visibilityState==='visible')void load();};
   document.addEventListener('visibilitychange',visible);
-  return()=>{stopped=true;document.removeEventListener('visibilitychange',visible);refresh.current=()=>{};};
+  window.addEventListener('online',visible);
+  return()=>{stopped=true;controller.abort();window.removeEventListener('online',visible);document.removeEventListener('visibilitychange',visible);refresh.current=()=>{};};
  },[signed]);
  function follow(event:MouseEvent<HTMLAnchorElement>,action:WalletAction){
   setLinkError('');
@@ -69,7 +72,14 @@ export default function WalletPanel({signed,onClose,onEarnings}:{signed:boolean;
    {linkError&&<div className="dw-wide"><Notice error>{linkError}</Notice></div>}
    {needsSignIn?<section className="dw-state dw-wide"><Icon name="wallet"/><h2>{authExpired?'Sign in again':'Your Bazaara Wallet'}</h2><p>Sign in with BazID to view your shared balance and Drive activity.</p><Button onClick={()=>void login()}>Sign in with BazID</Button></section>:<>
     {error&&<div className="dw-wide"><Notice error>{error}{data?' Showing your last confirmed balance. Changes synchronize when the connection returns.':''}</Notice></div>}
-    {!data?<section className="dw-wide" aria-busy={loading}>{loading?<div className="dw-skeleton" role="status">Loading your Wallet…</div>:<div className="dw-state"><Icon name="wallet"/><h2>Wallet is unavailable</h2><p>Check your connection and try again.</p><Button secondary onClick={()=>refresh.current()}>Try again</Button></div>}</section>:<>
+    {!data?<section className="dw-wide" aria-busy={loading}>{loading?<div className="drive-wallet-skeleton" role="status" aria-label="Loading your Wallet">
+     <div className="dw-card" aria-hidden="true">
+      <div className="dw-card-top">Available balance</div>
+      <SkeletonBlock width="70%" height={36}/>
+      <div className="dw-card-bottom"><SkeletonBlock width="45%" height={12}/></div>
+     </div>
+     <section className="dw-activity"><h2>Drive activity</h2><DriveSkeleton label="Loading Wallet activity" rows={3}/></section>
+    </div>:<div className="dw-state"><Icon name="wallet"/><h2>Wallet is unavailable</h2><p>Check your connection and try again.</p><Button secondary onClick={()=>refresh.current()}>Try again</Button></div>}</section>:<>
      {data.wallet.status!=='ACTIVE'&&<div className="dw-wide"><Notice error>Wallet status: {label(data.wallet.status)}. Contact Wallet help for assistance.</Notice></div>}
      <div className="dw-overview">
       <section className="dw-card" aria-label="Shared Wallet balance">

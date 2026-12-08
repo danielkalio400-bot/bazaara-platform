@@ -1,3 +1,4 @@
+import {startDriverRenewalWorker} from './drive/driver-renewal.js';
 import {startDropoffPinAlertWorker} from './drive/dropoff-pin-worker.js';
 import {startDriveCostumeRecallWorker} from './drive/costume-recall.js';
 import {startDriveIncidentEscalationWorker} from './drive/incident-escalation-worker.js';
@@ -42,9 +43,11 @@ import { bchatRoutes } from "./social/bchat-routes.js";
 import { installBChatSync } from "./social/bchat-sync.js";
 import { logisticsRoutes } from "./logistics/routes.js";
 import { logisticsV2Routes } from "./logistics-v2/production.js";
+import { LogisticsError } from "./logistics-v2/engine.js";
 import { driveRoutes } from "./drive/routes.js";
 import {travelPaymentRoutes} from "./pay/travel.js";
 import { payRoutes } from "./pay/routes.js";
+import { replacementWalletRoutes } from "./pay/replacement-routes.js";
 import { businessPlatformRoutes } from "./business/routes.js";
 import { businessPayRoutes } from "./business/pay-routes.js";
 import { operationsPlatformRoutes } from "./operations/routes.js";
@@ -84,6 +87,9 @@ export async function buildApp() {
     }
     if (error instanceof AppError) {
       return reply.code(error.statusCode).send({ error: { code: error.code, message: error instanceof Error ? error.message : "Request rejected", requestId: request.id, fields: error.fields } });
+    }
+    if (error instanceof LogisticsError) {
+      return reply.code(error.status).send({ error: { code: error.code, message: error.message, requestId: request.id } });
     }
     const maybeStatus = (error as { statusCode?: number }).statusCode;
     if (maybeStatus && maybeStatus >= 400 && maybeStatus < 500) {
@@ -171,6 +177,7 @@ export async function buildApp() {
   await app.register(logisticsV2Routes);
   await app.register(driveRoutes);
   await app.register(payRoutes);
+  await app.register(replacementWalletRoutes);
   await app.register(travelPaymentRoutes);
   await app.register(businessPlatformRoutes);
   await app.register(businessPayRoutes);
@@ -197,6 +204,7 @@ export async function buildApp() {
   await app.register(bazsendRoutes);
 
   let stopDriveRecallWorker: (() => void) | undefined;
+  let stopDriverRenewalWorker: (() => void) | undefined;
   let stopPinAlertWorker:(()=>void)|undefined;
   let stopDriveIncidentWorker: (() => void) | undefined;
   let stopDriveReminderWorker: (() => void) | undefined;
@@ -209,13 +217,14 @@ export async function buildApp() {
     if (env.NODE_ENV !== "production" || env.DRIVE_LIVE_ENABLED) stopDriveDispatchWorker = startDriveDispatchWorker({ intervalMs: env.DRIVE_DISPATCH_WORKER_INTERVAL_MS, log: app.log });
     if(env.DRIVE_LIVE_ENABLED)stopDriveReminderWorker=startDriveReminderWorker({log:app.log});
     stopDriveIncidentWorker=startDriveIncidentEscalationWorker(app.log);
+    stopDriverRenewalWorker=startDriverRenewalWorker(app.log);
     stopPinAlertWorker=startDropoffPinAlertWorker(app.log);
     stopDriveRecallWorker=startDriveCostumeRecallWorker(app.log);
     stopNotificationWorker = startNotificationWorker({ intervalMs: env.NOTIFICATION_WORKER_INTERVAL_MS, log: app.log });
     stopOutboxWorker = startOutboxWorker({ intervalMs: env.OUTBOX_WORKER_INTERVAL_MS, log: app.log });
     stopBusinessReportWorker = startBusinessReportWorker({ intervalMs: env.BUSINESS_REPORT_WORKER_INTERVAL_MS, log: app.log });
   });
-  app.addHook("onClose", async () => { stopDriveRecallWorker?.(); stopDriveIncidentWorker?.(); stopPinAlertWorker?.(); stopDriveDispatchWorker?.(); stopDriveReminderWorker?.(); stopNotificationWorker?.(); stopOutboxWorker?.(); stopBusinessReportWorker?.(); });
+  app.addHook("onClose", async () => { stopDriverRenewalWorker?.(); stopDriveRecallWorker?.(); stopDriveIncidentWorker?.(); stopPinAlertWorker?.(); stopDriveDispatchWorker?.(); stopDriveReminderWorker?.(); stopNotificationWorker?.(); stopOutboxWorker?.(); stopBusinessReportWorker?.(); });
 
   return app;
 }

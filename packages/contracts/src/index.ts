@@ -477,7 +477,11 @@ export interface LogisticsBookingResponseContract {
 
 export type DriveRideClass = "GO" | "COMFORT" | "XL" | "PREMIUM" | "TRAVELLERS";
 export type DriveRideStatus = "REQUESTED" | "MATCHING" | "DRIVER_ASSIGNED" | "DRIVER_ARRIVING" | "DRIVER_ARRIVED" | "WAITING" | "RIDER_VERIFIED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | "CUSTOMER_CANCELLED" | "DRIVER_CANCELLED" | "CUSTOMER_NO_SHOW" | "DRIVER_NO_SHOW";
+export type DriveFareCaptureTiming = "BOOKING" | "DRIVER_ACCEPTANCE";
+
 export interface DrivePricingQuoteContract {
+  fareCaptureTiming?: DriveFareCaptureTiming;
+  riderNoShowChargeBps?: number;
   pilot?: boolean;
   waiting?: { freeMinutes: number; perMinuteMinor: number; capMinor: number };
   passengerSeats?: number | null;

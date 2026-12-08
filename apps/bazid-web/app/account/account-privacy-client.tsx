@@ -111,6 +111,61 @@ function signInReturnUrl() {
   return `/bazid/sign-in?${params.toString()}`;
 }
 
+
+function PrimaryEmailVerification({email,onVerified}:{email:Email;onVerified:()=>Promise<void>}) {
+  const [status,setStatus]=useState<{configured:boolean;eligible:boolean;verified:boolean}|null>(null);
+  const [code,setCode]=useState("");
+  const [sent,setSent]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
+  function endpoint(action:string) {
+    const host=window.location.hostname;
+    if (!["localhost","127.0.0.1","[::1]"].includes(host))
+      throw new Error("Email verification is available only in this local release.");
+    return `http://${host}:4000/v1/bazid/email-verification/${action}`;
+  }
+  useEffect(()=>{
+    let active=true;
+    void Promise.resolve().then(()=>jsonFetch<{configured:boolean;eligible:boolean;verified:boolean}>(endpoint("status"))).then(value=>{if(active)setStatus(value);}).catch(()=>{if(active)setError("Local email verification is unavailable.");});
+    return ()=>{active=false;};
+  },[]);
+  async function send(){
+    setBusy(true);setError("");setMessage("");
+    try {
+      const result=await jsonFetch<{sent?:boolean;verified?:boolean}>(endpoint("send"),{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+      if(result.verified){await onVerified();return;}
+      if(!result.sent)throw new Error("No email delivery confirmation.");
+      setSent(true);setCode("");setMessage("Code sent. Check your inbox and spam folder. You can request another code after 60 seconds.");
+    }catch(cause){setError(cause instanceof Error?cause.message:"Unable to send verification code.");}finally{setBusy(false);}
+  }
+  async function confirm(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();setBusy(true);setError("");setMessage("");
+    try {
+      const result=await jsonFetch<{verified:boolean}>(endpoint("confirm"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});
+      if(!result.verified)throw new Error("Verification was not completed.");
+      setCode("");await onVerified();
+    }catch(cause){setError(cause instanceof Error?cause.message:"Unable to verify email.");}finally{setBusy(false);}
+  }
+  if(email.verifiedAt)return null;
+  return <div className="bazid-account-form" aria-label="Primary email verification">
+    <h3>Verify primary email</h3>
+    <p>Receive a six-digit code at your primary email address. This proves email ownership, not financial or identity verification.</p>
+    {error&&<p role="alert">{error}</p>}
+    {message&&<p role="status">{message}</p>}
+    {status&&!status.configured&&<p>Local email verification has not been configured.</p>}
+    {status?.configured&&!status.eligible&&<p>This account does not match the configured test inbox. Use an eligible test account with a working mailbox.</p>}
+    {status?.eligible&&!status.verified&&<>
+      <button type="button" disabled={busy} onClick={()=>void send()}>{sent?"Resend code":"Send verification code"}</button>
+      {sent&&<form onSubmit={confirm} className="bazid-account-form">
+        <label>Verification code<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={event=>setCode(event.target.value)}/></label>
+        <button type="submit" disabled={busy||!/^\d{6}$/.test(code)}>Verify email</button>
+      </form>}
+    </>}
+  </div>;
+}
+
+
 export default function AccountPrivacyClient() {
 const __bzSyncGuard0=useSyncGuard();
 useSyncReload(()=>load(),["account"],{...({}),onAccessLost:()=>{__bzSyncGuard0();setUser(null);setSessions([]);setRequests([]);setLoading(true);setError('Your access changed. Sign in again or contact an authorized administrator.');setNotice("");}});
@@ -400,6 +455,7 @@ const __bzSyncCurrent0=__bzSyncGuard0();
               <div><b>{entry.email}</b><small>Email {entry.isPrimary ? "· primary" : ""}</small></div>
               <span className={entry.verifiedAt ? "verified" : "unverified"}>{entry.verifiedAt ? "Verified" : "Unverified"}</span>
             </div>)}
+            {primaryEmail?.isPrimary && !primaryEmail.verifiedAt && <PrimaryEmailVerification key={primaryEmail.email} email={primaryEmail} onVerified={load}/>}
             {(user.phones ?? []).map((entry) => <div key={entry.e164} className="bazid-identity-row">
               <div><b>{entry.e164}</b><small>Phone {entry.isPrimary ? "· primary" : ""}</small></div>
               <span className={entry.verifiedAt ? "verified" : "unverified"}>{entry.verifiedAt ? "Verified" : "Unverified"}</span>

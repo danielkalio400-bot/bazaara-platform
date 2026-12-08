@@ -22,12 +22,12 @@ export const CANCELLATION_REASONS = {
   },
 } as const;
 export type CancellationRole = keyof typeof CANCELLATION_REASONS;
-type CancellableRide = DriveRide & { quote: { totalMinor: bigint; currency: string }; fareHold?: { legacy: boolean } | null };
+type CancellableRide = DriveRide & { quote: { totalMinor: bigint; currency: string }; fareHold?: { legacy: boolean; captureTiming?: string } | null };
 
 export function cancellationReview(ride: Pick<CancellableRide, 'riderUserId' | 'driverUserId' | 'createdAt' | 'acceptedAt' | 'quote' | 'fareHold'>, userId: string, now = new Date()) {
   const role: CancellationRole = ride.riderUserId === userId ? 'RIDER' : 'DRIVER';
   if (role === 'DRIVER' && ride.driverUserId !== userId) throw new AppError('NOT_FOUND', 'Ride not found', 404);
-  const startsAt = role === 'RIDER' ? ride.createdAt : ride.acceptedAt;
+  const startsAt = role === 'RIDER' && ride.fareHold?.captureTiming !== 'DRIVER_ACCEPTANCE' ? ride.createdAt : ride.acceptedAt;
   const graceEndsAt = startsAt ? new Date(+startsAt + CANCELLATION_GRACE_MS) : null;
   const feeBps = !ride.fareHold?.legacy && graceEndsAt && +now >= +graceEndsAt ? CANCELLATION_BPS : 0;
   const feeMinor = basisPoints(ride.quote.totalMinor, feeBps);

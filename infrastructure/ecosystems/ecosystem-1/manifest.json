@@ -43,12 +43,12 @@
     {
       "name": "Wallet",
       "technicalCompatibilityNames": [
-        "pay-web",
-        "pay-mobile"
+        "wallet",
+        "wallet-mobile"
       ],
       "workspaces": [
-        "apps/pay-web",
-        "apps/pay-mobile"
+        "apps/wallet",
+        "apps/wallet-mobile"
       ],
       "note": "Customer-facing name is Wallet. Technical package/folder names remain pay-* until a dedicated safe rename migration."
     },

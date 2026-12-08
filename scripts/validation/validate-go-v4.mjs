@@ -87,7 +87,7 @@ has("apps/operations-web/app/access/page.tsx", [
   "Grant role",
 ]);
 
-has("apps/pay-web/app/page.tsx", [
+has("apps/wallet/app/page.tsx", [
   "GO",
   "Withdraw securely",
   "Add verified bank",

@@ -11,6 +11,13 @@ export const drivePolicySchema = z.object({
   pickupRadiusMeters: z.number().int().min(20).max(300),
   pickupAccuracyMeters: z.number().int().min(1).max(100),
   dropoffAccuracyMeters: z.number().int().min(1).max(20),
+  fareCaptureTiming: z.enum(["BOOKING", "DRIVER_ACCEPTANCE"]).default("BOOKING"),
+  waitingTerms: z.object({
+    freeMinutes: z.number().int().min(0).max(1440),
+    perMinuteMinor: z.number().int().min(1).max(1000000),
+    capMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  }).strict().optional(),
+  riderNoShowChargeBps: z.union([z.literal(0), z.literal(2000), z.literal(3000)]).optional(),
   waitingRounding: z.enum(["STARTED_MINUTE", "COMPLETED_MINUTE"]),
   fuelWeightBps: z.number().int().min(0).max(10000),
   fuelMaxAdjustmentBps: z.number().int().min(0).max(3000),
@@ -25,6 +32,9 @@ export const drivePolicySchema = z.object({
   cancellationExceptionsApproved: z.boolean(),
 });
 export type DrivePolicyConfig = z.infer<typeof drivePolicySchema>;
+export function hasGovernedFareTerms(config: DrivePolicyConfig) {
+  return config.fareCaptureTiming === "DRIVER_ACCEPTANCE" || config.waitingTerms !== undefined || config.riderNoShowChargeBps !== undefined;
+}
 export function assertLivePolicy(config: DrivePolicyConfig) {
   if (!config.launchApproved || !config.eligibilityAndInsuranceApproved || !config.retentionAndResidencyApproved || !config.licensingAndTermsApproved || !config.penaltyDistributionApproved || !config.cancellationExceptionsApproved)
     throw new AppError("CONFIGURATION_REQUIRED", "Drive live bookings require approved eligibility, safety, residency, licensing, terms, penalty distribution and cancellation policies", 503);

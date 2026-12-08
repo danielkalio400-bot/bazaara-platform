@@ -16,9 +16,9 @@ import { audit } from "../audit.js";
 import { appendOutboxEvent } from "../outbox.js";
 import { queueNotificationTx } from "../notifications/service.js";
 import { assignNearestDriver, currentDriveRules } from "./service.js";
-import { authorizeWaiting, captureReservedFare, creditSecuredDriverFare, driveCommand, releaseRideFare, reserveRideFare, settleRideFare, walletAccount, ledgerBalance } from "./finance.js";
+import { authorizeWaiting, captureReservedFare, creditSecuredDriverFare, driveCommand, fareHoldAmounts, releaseRideFare, reserveRideFare, settleRideFare, walletAccount, ledgerBalance } from "./finance.js";
 import { basisPoints, BAZAARA_PASSENGER_SEATS, CURRENT_WAITING_TERMS, snapshotWaitingTerms, CLASSES, createPins, CUSTOMER_CANCEL_BPS, distanceMeters, DRIVER_CANCEL_BPS, DRIVER_NO_SHOW_BPS, DRIVE_RULE_VERSION, DROPOFF_METERS, matchesPin, minorNumber, openPins, PRE_TRIP, TERMINAL, validateTelemetry, waitingFee } from "./domain.js";
-import { assertLivePolicy, currentPolicy, drivePolicySchema, jsonValue, priceWithPolicy, snapshotPolicy } from "./policy.js";
+import { assertLivePolicy, currentPolicy, drivePolicySchema, hasGovernedFareTerms, jsonValue, priceWithPolicy, snapshotPolicy } from "./policy.js";
 import {reserveRiderPlus,consumeRiderCancellation} from './rider-plus-service.js';
 import {familyPayer,reservePromotion,bookingPickupNote} from "./program-service.js";
 import { pricingView, rideView,pricingForDriver } from "./views.js";
@@ -104,7 +104,9 @@ export async function driveTripRoutes(app: FastifyInstance) {
   });
   app.get("/v1/drive/booking-policy", async () => {
     const policy = await currentPolicy();
-    return { version: DRIVE_RULE_VERSION, policyId: policy.id, pilot: policy.pilot, rideClasses: policy.config.enabledClasses, depositBps: 5000, reservationBps: 5000, platformBps: 1500, cancellationGraceMinutes: 10, cancellationCodeDelivery: "APP_NOTIFICATION", customerCancellationBps: CUSTOMER_CANCEL_BPS, customerNoShowBps: CUSTOMER_CANCEL_BPS, driverCancellationBps: DRIVER_CANCEL_BPS, driverNoShowBps: DRIVER_NO_SHOW_BPS, dropoffMeters: DROPOFF_METERS, waitingFreeMinutes: CURRENT_WAITING_TERMS.freeMinutes, waitingPerMinuteMinor: CURRENT_WAITING_TERMS.perMinuteMinor, waitingCapMinor: CURRENT_WAITING_TERMS.capMinor, passengerSeats: { GO: BAZAARA_PASSENGER_SEATS, COMFORT:4, XL:6, PREMIUM:4, TRAVELLERS:8 }, waitingRounding: policy.config.waitingRounding, pickupRadiusMeters: policy.config.pickupRadiusMeters, additionalWaitingAuthorizationRequired: true, maskedTelephonyAvailable: voiceAvailable(), addressSearchAvailable: addressSearchAvailable(), routeSource: roadRoutingAvailable() ? "OSRM" : null, fuelWeightBps: policy.config.fuelWeightBps, fuelMaxAdjustmentBps: policy.config.fuelMaxAdjustmentBps };
+    const waiting = policy.config.waitingTerms ?? CURRENT_WAITING_TERMS;
+    const riderNoShowChargeBps = policy.config.riderNoShowChargeBps ?? (policy.config.fareCaptureTiming === "BOOKING" ? CUSTOMER_CANCEL_BPS : 0);
+    return { version: DRIVE_RULE_VERSION, policyId: policy.id, pilot: policy.pilot, rideClasses: policy.config.enabledClasses, fareCaptureTiming: policy.config.fareCaptureTiming, depositBps: 5000, reservationBps: policy.config.fareCaptureTiming === "DRIVER_ACCEPTANCE" ? 10000 : 5000, platformBps: 1500, cancellationGraceMinutes: 10, cancellationCodeDelivery: "APP_NOTIFICATION", customerCancellationBps: CUSTOMER_CANCEL_BPS, customerNoShowBps: riderNoShowChargeBps, driverCancellationBps: DRIVER_CANCEL_BPS, driverNoShowBps: DRIVER_NO_SHOW_BPS, dropoffMeters: DROPOFF_METERS, waitingFreeMinutes: waiting.freeMinutes, waitingPerMinuteMinor: waiting.perMinuteMinor, waitingCapMinor: waiting.capMinor, passengerSeats: { GO: BAZAARA_PASSENGER_SEATS, COMFORT:4, XL:6, PREMIUM:4, TRAVELLERS:8 }, waitingRounding: policy.config.waitingRounding, pickupRadiusMeters: policy.config.pickupRadiusMeters, additionalWaitingAuthorizationRequired: true, maskedTelephonyAvailable: voiceAvailable(), addressSearchAvailable: addressSearchAvailable(), routeSource: roadRoutingAvailable() ? "OSRM" : null, fuelWeightBps: policy.config.fuelWeightBps, fuelMaxAdjustmentBps: policy.config.fuelMaxAdjustmentBps };
   });
   app.post("/v1/drive/pricing", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (request, reply) => {
     const input = z.object({ pickup: place, dropoff: place, rideClass: z.enum(CLASSES), scheduledFor: z.string().datetime().optional(), distanceMeters: z.number().int().min(200).max(500000).optional(), durationSeconds: z.number().int().min(60).max(86400).optional(), tollsMinor: z.literal(0).optional(), feesMinor: z.literal(0).optional(), discountsMinor: z.literal(0).optional() }).strict().parse(request.body);
@@ -117,7 +119,7 @@ export async function driveTripRoutes(app: FastifyInstance) {
     const meters=route.distanceMeters,seconds=route.durationSeconds;
     const rules = await currentDriveRules();
     const calc = priceWithPolicy({ ...input, distanceMeters: meters, durationSeconds: seconds, fuelIndexBps: rules.fuelIndexBps }, policy.config);
-    const quote = await db.drivePricingQuote.create({ data: { pickup: input.pickup, dropoff: input.dropoff, rideClass: input.rideClass, distanceMeters: meters, durationSeconds: seconds, ...calc, currency: env.CURRENCY, pricingRuleVersion: DRIVE_RULE_VERSION, pricingSnapshot: jsonValue({ policyId: policy.id, policy: policy.config, pilot: policy.pilot, waiting: CURRENT_WAITING_TERMS, fuelStatus: rules.fuelStatus, fuelSource: rules.fuelSource, fuelEvidenceUrl: rules.fuelEvidenceUrl, fuelEffectiveFrom: rules.fuelEffectiveFrom, routeSource: route.source, route }), expiresAt: new Date(Date.now() + 5 * 60000) } });
+    const quote = await db.drivePricingQuote.create({ data: { pickup: input.pickup, dropoff: input.dropoff, rideClass: input.rideClass, distanceMeters: meters, durationSeconds: seconds, ...calc, currency: env.CURRENCY, pricingRuleVersion: DRIVE_RULE_VERSION, pricingSnapshot: jsonValue({ policyId: policy.id, policy: policy.config, pilot: policy.pilot, waiting: policy.config.waitingTerms ?? CURRENT_WAITING_TERMS, fuelStatus: rules.fuelStatus, fuelSource: rules.fuelSource, fuelEvidenceUrl: rules.fuelEvidenceUrl, fuelEffectiveFrom: rules.fuelEffectiveFrom, routeSource: route.source, route }), expiresAt: new Date(Date.now() + 5 * 60000) } });
     return reply.code(201).send(pricingView(quote));
   });
   app.post("/v1/drive/rides", async (request, reply) => {
@@ -140,9 +142,9 @@ export async function driveTripRoutes(app: FastifyInstance) {
       assertServiceArea(currentAreas, place.parse(quote.pickup), quote.rideClass, scheduled ?? new Date());
       const codes = createPins(env.DRIVE_PIN_ENCRYPTION_KEY ?? "");
       const pickupNotes=await bookingPickupNote(tx,auth.userId,input.pickupNotes);
-      const ride = await tx.driveRide.create({ data: { quoteId: quote.id, riderUserId: auth.userId, tripPurpose:input.tripPurpose, ...codes, pinExpiresAt: new Date((scheduled?.getTime() ?? Date.now()) + 12 * 3600000), status: scheduled && scheduled.getTime() > Date.now() + 20 * 60000 ? "REQUESTED" : "MATCHING", scheduledFor: scheduled, pickupNotes, paymentMode: "WALLET", fareFundingStatus: "DEPOSIT_AND_RESERVED", fundedAmountMinor: quote.totalMinor, platformChargeMinor: 0n, driverEarningsMinor: quote.driverEarningsMinor } });
+      const ride = await tx.driveRide.create({ data: { quoteId: quote.id, riderUserId: auth.userId, tripPurpose:input.tripPurpose, ...codes, pinExpiresAt: new Date((scheduled?.getTime() ?? Date.now()) + 12 * 3600000), status: scheduled && scheduled.getTime() > Date.now() + 20 * 60000 ? "REQUESTED" : "MATCHING", scheduledFor: scheduled, pickupNotes, paymentMode: "WALLET", fareFundingStatus: frozenPolicy.fareCaptureTiming === "DRIVER_ACCEPTANCE" ? "RESERVED" : "DEPOSIT_AND_RESERVED", fundedAmountMinor: quote.totalMinor, platformChargeMinor: 0n, driverEarningsMinor: quote.driverEarningsMinor } });
       const payerUserId=await familyPayer(tx,{riderId:auth.userId,familyId:input.familyId,amountMinor:quote.totalMinor,rideId:ride.id,currency:quote.currency});
-      await reserveRideFare(tx, { rideId: ride.id, riderUserId: auth.userId, payerUserId, amountMinor: quote.totalMinor, currency: quote.currency });
+      await reserveRideFare(tx, { rideId: ride.id, riderUserId: auth.userId, payerUserId, amountMinor: quote.totalMinor, currency: quote.currency, captureTiming: frozenPolicy.fareCaptureTiming });
       await reservePromotion(tx,{id:input.promotionId,userId:auth.userId,payerUserId,rideId:ride.id,fareMinor:quote.totalMinor,currency:quote.currency});
       await reserveRiderPlus(tx,{rideId:ride.id,userId:auth.userId,payerUserId,fareMinor:quote.totalMinor,currency:quote.currency,premium:quote.rideClass==="PREMIUM"||Boolean(input.scheduledFor),promotionSelected:Boolean(input.promotionId)});
       const changed = await tx.drivePricingQuote.updateMany({ where: { id: quote.id, confirmedAt: null }, data: { confirmedAt: new Date() } });
@@ -268,11 +270,13 @@ export async function driveTripRoutes(app: FastifyInstance) {
     const policy = ride.quote.pricingRuleVersion === DRIVE_RULE_VERSION ? snapshotPolicy(ride.quote.pricingSnapshot) : null;
     const waitingMinor = policy ? waitingFee(ride.arrivedAt, ride.riderNotifiedAt, ride.waitingEndsAt ?? new Date(), policy.waitingRounding, snapshotWaitingTerms(ride.quote.pricingSnapshot)) : 0n;
     reply.header("cache-control", "no-store");
-    return { ride: rideView(ride), approachRoute: await approachRoute(ride, point, ride.quote.pickup), pickup: ride.quote.pickup, dropoff: ride.quote.dropoff, location: point ? { ...point, recordedAt: point.recordedAt.toISOString(), stale: Date.now() - point.recordedAt.getTime() > 30000 } : null, serverTime: new Date().toISOString(), waitingMinor: minorNumber(waitingMinor), waitingAuthorizedMinor: minorNumber(ride.waitingReservedMinor), waitingRounding: policy?.waitingRounding, waiting: snapshotWaitingTerms(ride.quote.pricingSnapshot), depositMinor: minorNumber(ride.fareHold?.depositMinor ?? 0n), reservedMinor: ride.fareHold?.capturedAt ? 0 : minorNumber(ride.fareHold?.reservedMinor ?? 0n), capturedAt: ride.fareHold?.capturedAt?.toISOString() ?? null };
+    const hold = ride.fareHold;
+    const amounts = hold?.status === "HELD" ? fareHoldAmounts(hold) : null;
+    return { ride: rideView(ride), approachRoute: await approachRoute(ride, point, ride.quote.pickup), pickup: ride.quote.pickup, dropoff: ride.quote.dropoff, location: point ? { ...point, recordedAt: point.recordedAt.toISOString(), stale: Date.now() - point.recordedAt.getTime() > 30000 } : null, serverTime: new Date().toISOString(), waitingMinor: minorNumber(waitingMinor), waitingAuthorizedMinor: minorNumber(ride.waitingReservedMinor), waitingRounding: policy?.waitingRounding, waiting: snapshotWaitingTerms(ride.quote.pricingSnapshot), depositMinor: minorNumber(hold?.depositMinor ?? 0n), reservedMinor: minorNumber(amounts?.reserved ?? 0n), capturedFareMinor: minorNumber(amounts?.captured ?? 0n), firstCapturedAt: hold?.firstCapturedAt?.toISOString() ?? null, capturedAt: hold?.capturedAt?.toISOString() ?? null };
   });
   app.post("/v1/drive/rides/:id/waiting-authorization", async request => {
     const auth = await requireAuth(request); const { id } = params(request);
-    const input = z.object({ maximumMinor: z.number().int().min(1).max(CURRENT_WAITING_TERMS.capMinor), accept: z.literal(true) }).strict().parse(request.body);
+    const input = z.object({ maximumMinor: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER), accept: z.literal(true) }).strict().parse(request.body);
     return driveCommand({ actorId: auth.userId, scope: `waiting:${id}`, key: key(request), payload: input, execute: async tx => {
       const ride = await tx.driveRide.findFirst({ where: { id, riderUserId: auth.userId }, include: { quote: true } });
       if (!ride) throw new AppError("NOT_FOUND", "Ride not found", 404);
@@ -289,7 +293,7 @@ export async function driveTripRoutes(app: FastifyInstance) {
     const ride = await db.driveRide.findUnique({ where: { id }, include: { quote: true, fareHold: true, penalties: true } }); assertParticipant(ride, auth.userId);
     const plus=auth.userId===ride.riderUserId?await db.driveRiderPlusTrip.findUnique({where:{rideId:id}}):null;
     const references = await db.ledgerTransaction.findMany({ where: { reference: { in: [`drive-deposit:${id}`, `drive-reserve:${id}`, `drive-capture:${id}`, `drive-refund:${id}`, `drive-release:${id}`, `drive-cancellation-charge:${id}`, `drive-settlement:${id}`, `drive-driver-credit:${id}`, `drive-driver-credit-release:${id}`, `drive-wait-charge:${id}`, `drive-wait-release:${id}`, ...(auth.userId===ride.riderUserId?[`rider-plus-cashback:${id}`, `rider-plus-return:${id}`]:[])] } }, select: { reference: true, kind: true, createdAt: true } });
-    return { riderPlus:plus?{cashbackMinor:minorNumber(plus.cashbackMinor),status:plus.status,cancellationWaived:plus.cancellationWaived}:null,ride: rideView(ride), pricing: pricingForDriver(ride.quote,ride.platformFeeBps), policyVersion: ride.quote.pricingRuleVersion, fare: ride.fareHold ? { status: ride.fareHold.status, depositMinor: minorNumber(ride.fareHold.depositMinor), reservedMinor: minorNumber(ride.fareHold.reservedMinor), capturedAt: ride.fareHold.capturedAt, settlement: ride.fareHold.settlement } : null, waitingMinor: minorNumber(ride.waitingChargedMinor), commissionMinor: ride.status === "COMPLETED" ? minorNumber(ride.platformChargeMinor) : 0, penalties: auth.userId === ride.driverUserId ? ride.penalties.map(p => ({ id: p.id, type: p.type, status: p.status, amountMinor: minorNumber(p.amountMinor), reason: p.reason })) : [], ledgerReferences: references, supportReference: id };
+    return { riderPlus:plus?{cashbackMinor:minorNumber(plus.cashbackMinor),status:plus.status,cancellationWaived:plus.cancellationWaived}:null,ride: rideView(ride), pricing: pricingForDriver(ride.quote,ride.platformFeeBps), policyVersion: ride.quote.pricingRuleVersion, fare: ride.fareHold ? { status: ride.fareHold.status, captureTiming: ride.fareHold.captureTiming, firstCapturedAt: ride.fareHold.firstCapturedAt, depositMinor: minorNumber(ride.fareHold.depositMinor), reservedMinor: minorNumber(ride.fareHold.reservedMinor), capturedAt: ride.fareHold.capturedAt, settlement: ride.fareHold.settlement } : null, waitingMinor: minorNumber(ride.waitingChargedMinor), commissionMinor: ride.status === "COMPLETED" ? minorNumber(ride.platformChargeMinor) : 0, penalties: auth.userId === ride.driverUserId ? ride.penalties.map(p => ({ id: p.id, type: p.type, status: p.status, amountMinor: minorNumber(p.amountMinor), reason: p.reason })) : [], ledgerReferences: references, supportReference: id };
   });
 
   app.post("/v1/drive/rides/:id/shares", async (request, reply) => {
@@ -377,10 +381,12 @@ export async function driveTripRoutes(app: FastifyInstance) {
       const ride = await tx.driveRide.findUnique({ where: { id }, include: { quote: true } });
       if (!ride || !PRE_TRIP.includes(ride.status)) throw new AppError("CONFLICT", "Only a pre-trip booking may be reviewed as a no-show", 409);
       if ([ride.riderUserId, ride.driverUserId].includes(auth.userId)) throw new AppError("FORBIDDEN", "An independent Operations reviewer must decide this case", 403);
+      let customerChargeBps: number | undefined;
       if (input.party === "CUSTOMER") {
-        if (!ride.arrivedAt || !ride.riderNotifiedAt || Date.now() - Math.max(ride.arrivedAt.getTime(), ride.riderNotifiedAt.getTime()) < snapshotWaitingTerms(ride.quote.pricingSnapshot).freeMinutes * 60000) throw new AppError("CONFLICT", "Verified arrival, notification and the free waiting period are required", 409);
+        const waiting = snapshotWaitingTerms(ride.quote.pricingSnapshot);
+        if (!ride.arrivedAt || !ride.riderNotifiedAt || Date.now() - Math.max(ride.arrivedAt.getTime(), ride.riderNotifiedAt.getTime()) < waiting.freeMinutes * 60000) throw new AppError("CONFLICT", "Verified arrival, notification and the free waiting period are required", 409);
         const policy = snapshotPolicy(ride.quote.pricingSnapshot);
-      const waiting = snapshotWaitingTerms(ride.quote.pricingSnapshot);
+        customerChargeBps = policy.riderNoShowChargeBps ?? (policy.fareCaptureTiming === "BOOKING" ? CUSTOMER_CANCEL_BPS : 0);
         const profile = await tx.driveDriverProfile.findUnique({ where: { userId: ride.driverUserId ?? "" } });
         validateTelemetry(place.parse(ride.quote.pickup), telemetry(profile), policy.pickupRadiusMeters, policy.pickupAccuracyMeters);
       }
@@ -388,7 +394,7 @@ export async function driveTripRoutes(app: FastifyInstance) {
         if (!ride.driverUserId || ride.arrivedAt) throw new AppError("CONFLICT", "Driver no-show requires an assigned driver and no verified arrival", 409);
         await assessPenalty(tx, ride, "DRIVER_NO_SHOW", DRIVER_NO_SHOW_BPS, input.evidence);
       }
-      return finishCancellation(tx, ride, input.party, `${input.party}_NO_SHOW`, auth.userId, input.evidence);
+      return finishCancellation(tx, ride, input.party, `${input.party}_NO_SHOW`, auth.userId, input.evidence, customerChargeBps);
     } });
   });
   app.post("/v1/admin/drive/exceptions/:id/decision", async request => {
@@ -444,11 +450,32 @@ export async function driveTripRoutes(app: FastifyInstance) {
       await event(tx, row.rideId, "PENALTY_DECIDED", auth.userId, { penaltyId: id, action: input.action, reason: input.reason }); return { decided: true };
     } });
   });
+  app.get("/v1/admin/drive/policies", async (request, reply) => {
+    const actor = await requirePermission(request, "operations.mobility.manage");
+    const now = new Date();
+    const base = { region: env.REGION };
+    const orderBy = [{ effectiveFrom: "desc" as const }, { createdAt: "desc" as const }];
+    const [current, pending] = await Promise.all([
+      db.drivePolicy.findFirst({ where: { ...base, status: "APPROVED", effectiveFrom: { lte: now } }, orderBy }),
+      db.drivePolicy.findMany({ where: { ...base, OR: [{ status: "PENDING" }, { status: "APPROVED", effectiveFrom: { gt: now } }] }, orderBy, take: 30 }),
+    ]);
+    reply.header("cache-control", "private, no-store");
+    return { liveEnabled: env.DRIVE_LIVE_ENABLED, current, pending, viewerId: actor.userId };
+  });
   app.post("/v1/admin/drive/policies", async request => {
     const auth = await requirePermission(request, "operations.mobility.manage");
-    const input = z.object({ config: drivePolicySchema, effectiveFrom: z.string().datetime() }).strict().parse(request.body);
+    const input = z.object({ config: drivePolicySchema, effectiveFrom: z.string().datetime(), basedOnPolicyId: z.string().min(1).max(180).optional() }).strict().parse(request.body);
+    if (hasGovernedFareTerms(input.config) || input.basedOnPolicyId) await requirePermission(request, "admin.feature_flags");
     return driveCommand({ actorId: auth.userId, scope: "policy-proposal", key: key(request), payload: input, execute: async tx => {
-      const row = await tx.drivePolicy.create({ data: { region: env.REGION, config: jsonValue(input.config), effectiveFrom: new Date(input.effectiveFrom), proposedByUserId: auth.userId } });
+      if (input.basedOnPolicyId) {
+        const active = await tx.drivePolicy.findFirst({
+          where: { region: env.REGION, status: "APPROVED", effectiveFrom: { lte: new Date() } },
+          orderBy: [{ effectiveFrom: "desc" }, { createdAt: "desc" }],
+          select: { id: true },
+        });
+        if (active?.id !== input.basedOnPolicyId) throw new AppError("CONFLICT", "The regional policy changed. Refresh it before proposing another version.", 409);
+      }
+      const row = await tx.drivePolicy.create({ data: { region: env.REGION, config: jsonValue({ ...input.config, basedOnPolicyId: input.basedOnPolicyId }), effectiveFrom: new Date(input.effectiveFrom), proposedByUserId: auth.userId } });
       await tx.auditLog.create({ data: { actorUserId: auth.userId, action: "drive.policy.proposed", resourceType: "DrivePolicy", resourceId: row.id } }); return { id: row.id, status: row.status };
     } });
   });
@@ -458,7 +485,18 @@ export async function driveTripRoutes(app: FastifyInstance) {
       const row = await tx.drivePolicy.findUnique({ where: { id } });
       if (!row || row.region !== env.REGION || row.status !== "PENDING") throw new AppError("CONFLICT", "Policy is not awaiting approval", 409);
       if (row.proposedByUserId === auth.userId) throw new AppError("FORBIDDEN", "A second authorized reviewer must approve this policy", 403);
-      const config = drivePolicySchema.parse(row.config); if (config.launchApproved) assertLivePolicy(config);
+      const config = drivePolicySchema.parse(row.config);
+      if (config.launchApproved) assertLivePolicy(config);
+      const basedOnPolicyId = z.object({ basedOnPolicyId: z.string().optional() }).parse(row.config).basedOnPolicyId;
+      if (hasGovernedFareTerms(config) || basedOnPolicyId) await requirePermission(request, "admin.feature_flags");
+      if (basedOnPolicyId) {
+        const active = await tx.drivePolicy.findFirst({
+          where: { region: env.REGION, status: "APPROVED", effectiveFrom: { lte: new Date() } },
+          orderBy: [{ effectiveFrom: "desc" }, { createdAt: "desc" }],
+          select: { id: true },
+        });
+        if (active?.id !== basedOnPolicyId) throw new AppError("CONFLICT", "The regional policy changed after this proposal was made.", 409);
+      }
       await tx.drivePolicy.update({ where: { id }, data: { status: "APPROVED", approvedByUserId: auth.userId, approvedAt: new Date() } });
       await tx.auditLog.create({ data: { actorUserId: auth.userId, action: "drive.policy.approved", resourceType: "DrivePolicy", resourceId: id } }); return { approved: true };
     } });

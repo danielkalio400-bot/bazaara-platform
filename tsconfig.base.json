@@ -17,6 +17,10 @@
                             "esModuleInterop":  true,
                             "forceConsistentCasingInFileNames":  true,
                             "paths":  {
+                                          "@bazaara/drive-ui": ["./packages/drive-ui/src/DriveApp.tsx"],
+                                          "@bazaara/drive-ui/appearance": ["./packages/drive-ui/src/appearance-model.ts"],
+                                          "@bazaara/drive-ui/map.css": ["./packages/drive-ui/src/map.css"],
+                                          "@bazaara/drive-ui/styles.css": ["./packages/drive-ui/src/styles.css"],
                                           "@bazaara/contracts":  [
                                                                      "./packages/contracts/src/index.ts"
                                                                  ],

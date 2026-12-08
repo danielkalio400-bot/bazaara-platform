@@ -17,6 +17,7 @@ import { AppError } from "../errors.js";
 import { withIdempotency } from "../idempotency.js";
 import { appendOutboxEvent } from "../outbox.js";
 import { verifyPayPin } from "../pay/service.js";
+import { acceptCourierAssignment, assertTransportAvailable, hasActiveTransportAssignment } from "../transport/workload.js";
 import { assertParcelOfferEligible } from './offer-eligibility.js';
 
 const locationSchema = z.object({
@@ -804,6 +805,12 @@ export async function logisticsRoutes(app: FastifyInstance) {
     };
   });
 
+  app.get("/v1/logistics/courier/workload", async (request, reply) => {
+    const auth = await requireGoCourierAccess(request);
+    reply.header("cache-control", "private, no-store");
+    return { hasActiveAssignment: await hasActiveTransportAssignment(db, auth.userId) };
+  });
+
   app.get("/v1/logistics/courier/offers", async (request) => {
     const auth = await requireGoCourierAccess(request);
     const query = courierOfferQuery.parse(request.query);
@@ -838,7 +845,7 @@ export async function logisticsRoutes(app: FastifyInstance) {
     });
 
     const offers = rows
-      .map((row) => parcelOffer(row, current))
+      .map((row) => ({ ...parcelOffer(row, current), dropoff: null }))
       .filter(
         (item) =>
           item.pickupDistanceMeters == null ||
@@ -871,7 +878,8 @@ export async function logisticsRoutes(app: FastifyInstance) {
         .parse(request.params);
 
       const current = courierLocationSchema.parse(request.body);
-      const accepted = await db.$transaction(async (tx) => {
+      const accepted = await acceptCourierAssignment(async (tx) => {
+        await assertTransportAvailable(tx, auth.userId);
         const candidate = await tx.logisticsBooking.findUnique({ where: { id }, include: { quote: true } });
         const pickup = candidate ? pointFromJson(candidate.quote.pickup) : null;
         assertParcelOfferEligible(candidate, pickup ? haversineMeters(current, pickup) : null, env.GO_MAX_PARCEL_PICKUP_DISTANCE_METERS);

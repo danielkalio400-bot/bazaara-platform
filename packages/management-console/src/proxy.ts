@@ -4,6 +4,8 @@ const adminReads = new Set(['session','dashboard','applications','divisions','fi
 const adminRecords = new Set(['support/knowledge','food-commission-reviews','website','announcements','media','development','deployments','policies','staff/access-requests','monitoring/incidents']);
 function adminTarget(parts:string[], method:string):string|null {
  const key=parts.join('/');
+ if(key==='drive/policies'&&['GET','POST'].includes(method))return '/v1/admin/'+key;
+ if(parts[0]==='drive'&&parts[1]==='policies'&&parts.length===4&&parts[3]==='approve'&&method==='POST')return '/v1/admin/'+key;
  if(method==='GET'&&key==='food/commission-policies')return '/v1/admin/'+key;
  if(parts[0]==='service-policies'&&((parts.length===2&&method==='GET')||(parts.length===3&&parts[2]==='requests'&&method==='POST')))return '/v1/admin/'+key;
  if(method==='GET'&&adminReads.has(key))return '/v1/admin/'+key;
@@ -76,7 +78,7 @@ export async function forwardConsole(request:Request,parts:string[],fetcher:type
   const origin=new URL(process.env.PLATFORM_API_ORIGIN||process.env.NEXT_PUBLIC_API_BASE_URL||'http://127.0.0.1:4000');
   if(!['http:','https:'].includes(origin.protocol)||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)throw new Error('Invalid API origin');
   const headers:Record<string,string>={cookie,'x-request-id':crypto.randomUUID()};
-  if(parts[0]==='admin'&&parts[1]==='service-policies'&&mutation){const id=request.headers.get('idempotency-key');if(id)headers['idempotency-key']=id;}
+  if(parts[0]==='admin'&&mutation&&(parts[1]==='service-policies'||parts[1]==='drive'&&parts[2]==='policies')){const id=request.headers.get('idempotency-key');if(id)headers['idempotency-key']=id;}
   if(mutation){headers.origin=request.headers.get('origin')!;headers['content-type']='application/json';}
   const options:RequestInit={headers,signal:controller.signal,cache:'no-store',redirect:'error'};
   if(parts[0]==='session'||parts[0]==='flags'&&!mutation){

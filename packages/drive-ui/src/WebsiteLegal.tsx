@@ -1,5 +1,6 @@
 'use client';
 
+import {DriveSkeleton} from './DriveSkeleton';
 import { useEffect, useState } from 'react';
 import { driveWebsiteDestination, driveWebsiteEntries } from '../../contracts/src/drive-website-links';
 import { api, isNative, nativeCall, errorText } from './client';
@@ -14,7 +15,7 @@ const labels: Record<string, string> = {
   information: 'Opens the Drive website',
 };
 
-export default function WebsiteLegal({ role }: { role: Role }) {
+export default function WebsiteLegal({ role, only }: { role: Role; only?: 'achievements' }) {
   const [data, setData] = useState<Links | null>(null);
   const [error, setError] = useState('');
   const [attempt, retry] = useState(0);
@@ -27,9 +28,9 @@ export default function WebsiteLegal({ role }: { role: Role }) {
   }, [role, attempt]);
   return <>
     {error && <><Notice error>{error}</Notice><button type="button" onClick={() => { setError(''); retry(attempt + 1); }}>Retry website links</button></>}
-    {!data && !error && <p role="status">Loading website links…</p>}
+    {!data && !error && <DriveSkeleton label="Loading website links"/>}
     {data && <div className="da-card">
-      {driveWebsiteEntries(role).map(([id, title]) => {
+      {driveWebsiteEntries(role).filter(([id]) => !only || id === only).map(([id, title]) => {
         const localPortal = ['localhost', '127.0.0.1', '10.0.2.2', '[::1]'].includes(window.location.hostname);
         const href = driveWebsiteDestination(data.links[id], localPortal);
         const copy = <span className="da-row-copy"><strong>{title}</strong><small>{href ? labels[data.states?.[id] ?? 'information'] ?? labels.information : 'Unavailable'}</small></span>;

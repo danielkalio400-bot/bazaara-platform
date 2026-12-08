@@ -1,0 +1,2 @@
+import Wallet from "../Wallet";
+export default function Page() { return <Wallet screen="services" />; }

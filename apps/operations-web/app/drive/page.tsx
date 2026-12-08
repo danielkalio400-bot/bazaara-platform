@@ -505,7 +505,7 @@ export default function DriveOperations() {
               <div className="ops-v31-section-head"><div><span className="ops-v31-kicker">DRIVE + WALLET</span><h2>Settlement health</h2></div><a className="ops-v33-primary" href={focusRideId ? `/pay?rideId=${encodeURIComponent(focusRideId)}` : "/pay"}>Open Finance Operations</a></div>
               {finance ? <div className="ops-v33-detail-summary">
                 <div><span>DRIVER OUTSTANDING</span><strong>{money(finance.driverOutstandingMinor, finance.currency)}</strong><small>earned but not moved to Wallet</small></div>
-                <div><span>RIDER FARE ESCROW</span><strong>{money(finance.heldRiderFareMinor, finance.currency)}</strong><small>{finance.heldRiderFareCount} active holds</small></div>
+                <div><span>RIDER FARE HELD</span><strong>{money(finance.heldRiderFareMinor, finance.currency)}</strong><small>{finance.heldRiderFareCount} active holds</small></div>
                 <div><span>PAID TO WALLET</span><strong>{money(finance.paidToWalletMinor, finance.currency)}</strong><small>{finance.completedPayoutCount} completed payouts</small></div>
                 <div><span>RECONCILIATION</span><strong>{finance.reconciliationIssueCount}</strong><small>profile / ledger exceptions</small></div>
                 <div><span>PLATFORM DEBT</span><strong>{money(finance.platformDebtMinor, finance.currency)}</strong><small>driver-side debt</small></div>

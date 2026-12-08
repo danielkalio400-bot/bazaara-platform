@@ -1,86 +1,431 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, RefreshControl, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Constants from "expo-constants";
 import * as Location from "expo-location";
-import { StatusBar } from "expo-status-bar";
+import MapView, { Marker, PROVIDER_GOOGLE, type LatLng } from "react-native-maps";
 import { ApiError } from "@bazaara/api-client";
+import { useSyncGuard, useSyncReload } from "../../../packages/platform-sync/src/native";
 import { goApi } from "../src/lib/api";
 import { isSignedIn, signInWithBazId, signOutNative } from "../src/lib/auth";
-import {useSyncGuard,useSyncReload} from "../../../packages/platform-sync/src/native";
+import { BAZID_BASE } from "../src/lib/config";
 
-type Point={latitude:number;longitude:number};
-type FoodEconomics={courierGrossMinor:number;goCommissionBps:number;goCommissionMinor:number;courierNetMinor:number;courierPayoutMinor:number};
-type FoodDelivery={id:string;orderNumber:string;status:string;currency:string;tipMinor:number;restaurant:{name:string};items:Array<{quantity:number;name:string}>;economics:FoodEconomics|null;pickup:Point|null;pickupDistanceMeters:number|null;pickupEtaSeconds:number|null;deliveryPinVerified:boolean;dropoff:Point|null};
-type FoodOffers={offers:FoodDelivery[];rules:{maxPickupDistanceMeters:number;maxPickupEtaSeconds:number;goCommissionBps:number}};
-type Parcel={id:string;publicCode:string;trackingCode:string;status:string;scheduledFor:string|null;pickup:unknown;dropoff:unknown;serviceLevel:string;weightGrams:number;distanceMeters:number|null;etaMinutes:number;currency:string;amountMinor:number;pickupDistanceMeters:number|null;economics:{grossMinor:number;platformFeeBps:number;platformFeeMinor:number;courierPayoutMinor:number}};
-type History={summary:{deliveredCount:number;todayDeliveredCount:number;todayPayoutMinor:number;recentPayoutMinor:number}};
-type Tab="jobs"|"earnings"|"profile";
-// Source-release compatibility marker: /v1/go/food/deliveries/${active.id}/location
+type Fix = { point: LatLng; recordedAt: number };
+type Food = {
+  id: string; orderNumber: string; status: string; currency: string;
+  restaurant: { name: string }; pickup: LatLng | null; dropoff: LatLng | null;
+  pickupDistanceMeters: number | null; pickupEtaSeconds: number | null;
+  deliveryPinVerified: boolean; economics: { courierPayoutMinor: number } | null;
+};
+type Parcel = {
+  id: string; publicCode: string; status: string; currency: string;
+  pickup: (LatLng & { label?: string }) | null; dropoff: (LatLng & { label?: string }) | null;
+  pickupDistanceMeters: number | null; etaMinutes: number | null;
+  serviceLevel: string; weightGrams: number; economics: { courierPayoutMinor: number };
+};
+type Job = { kind: "food"; value: Food } | { kind: "parcel"; value: Parcel };
+type History<T> = { deliveries: T[]; summary: { deliveredCount: number; todayPayoutMinor: number; recentPayoutMinor: number } };
+type Workspace = { active: Job[]; offers: Job[]; history: Job[]; hasActiveAssignment: boolean; today: number; recent: number };
+type Tab = "Home" | "Jobs" | "Earnings" | "Account";
+type JobView = "Available" | "Active" | "Completed";
 
+const tabs: Tab[] = ["Home", "Jobs", "Earnings", "Account"];
+const jobViews: JobView[] = ["Available", "Active", "Completed"];
+const color = { navy: "#091630", blue: "#084FEA", ink: "#122348", muted: "#475879", white: "#fff", pale: "#E9EFFE", danger: "#A32334" };
+const mapsEnabled = Boolean(Constants.expoConfig?.extra?.courierGoogleMaps?.[Platform.OS]);
+const formatMoney = (minor: number, currency = "NGN") => new Intl.NumberFormat("en-NG", { style: "currency", currency }).format(minor / 100);
+const human = (value: string) => value.toLowerCase().replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
+const errorText = (cause: unknown, fallback: string) => cause instanceof Error ? cause.message : fallback;
+const lastFixMaxAge = 60_000;
+const walletUrl = process.env.EXPO_PUBLIC_WALLET_BASE_URL ?? "https://wallet.bazaara.com";
+const supportUrl = process.env.EXPO_PUBLIC_LOGISTICS_SUPPORT_URL ?? "https://logistics.bazaara.com";
 
-const money=(n=0,c="NGN")=>new Intl.NumberFormat("en-NG",{style:"currency",currency:c,maximumFractionDigits:0}).format(n/100);
-const distance=(m:number|null|undefined)=>m==null?"—":m<1000?`${Math.round(m)} m`:`${(m/1000).toFixed(1)} km`;
-const label=(v:string)=>v.replaceAll("_"," ").toLowerCase().replace(/^./,c=>c.toUpperCase());
-function pointFrom(value:unknown):Point|null{if(!value||typeof value!=="object"||Array.isArray(value))return null;const r=value as Record<string,unknown>;return typeof r.latitude==="number"&&typeof r.longitude==="number"?{latitude:r.latitude,longitude:r.longitude}:null}
-function place(value:unknown){if(!value||typeof value!=="object"||Array.isArray(value))return"Location";const r=value as Record<string,unknown>;return typeof r.label==="string"?r.label:"Location"}
-
-export default function GoCourier(){
- const __bzSyncGuard0=useSyncGuard();
- const{width}=useWindowDimensions();const tablet=width>=720;
- const[signedIn,setSignedIn]=useState<boolean|null>(null);const[tab,setTab]=useState<Tab>("jobs");const[online,setOnline]=useState(false);const[point,setPoint]=useState<Point|null>(null);
- const[foodOffers,setFoodOffers]=useState<FoodDelivery[]>([]);const[foodJobs,setFoodJobs]=useState<FoodDelivery[]>([]);const[parcelOffers,setParcelOffers]=useState<Parcel[]>([]);const[parcelJobs,setParcelJobs]=useState<Parcel[]>([]);
- const[foodHistory,setFoodHistory]=useState<History["summary"]>({deliveredCount:0,todayDeliveredCount:0,todayPayoutMinor:0,recentPayoutMinor:0});const[parcelHistory,setParcelHistory]=useState<History["summary"]>({deliveredCount:0,todayDeliveredCount:0,todayPayoutMinor:0,recentPayoutMinor:0});
- const[rules,setRules]=useState<FoodOffers["rules"]|null>(null);const[busy,setBusy]=useState("");const[error,setError]=useState("");const[refreshing,setRefreshing]=useState(false);const[code,setCode]=useState("");const[foodPin,setFoodPin]=useState("");
- const activeFood=foodJobs[0]??null;const activeParcel=parcelJobs[0]??null;const active=activeFood||activeParcel;
- const today=foodHistory.todayPayoutMinor+parcelHistory.todayPayoutMinor;const recent=foodHistory.recentPayoutMinor+parcelHistory.recentPayoutMinor;
-
- const locate=useCallback(async()=>{let permission=await Location.getForegroundPermissionsAsync();if(permission.status!=="granted")permission=await Location.requestForegroundPermissionsAsync();if(permission.status!=="granted")throw new Error("Location permission is required while GO is online.");const current=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.Balanced});const next={latitude:current.coords.latitude,longitude:current.coords.longitude};setPoint(next);return next},[]);
-
- const load=useCallback(async(optionalPoint?:Point)=>{
-const __bzSyncCurrent0=__bzSyncGuard0();
-try{const auth=await isSignedIn();((value:Parameters<typeof setSignedIn>[0])=>__bzSyncCurrent0()?setSignedIn(value):undefined)(auth);if(!auth)return;const p=optionalPoint??point;const[food,parcel,fh,ph]=await Promise.all([goApi.get<{deliveries:FoodDelivery[]}>("/v1/go/food/deliveries",{cache:"no-store"}),goApi.get<{deliveries:Parcel[]}>("/v1/logistics/courier/deliveries",{cache:"no-store"}),goApi.get<History>("/v1/go/food/history",{cache:"no-store"}),goApi.get<History>("/v1/logistics/courier/history",{cache:"no-store"})]);((value:Parameters<typeof setFoodJobs>[0])=>__bzSyncCurrent0()?setFoodJobs(value):undefined)(food.deliveries);((value:Parameters<typeof setParcelJobs>[0])=>__bzSyncCurrent0()?setParcelJobs(value):undefined)(parcel.deliveries);((value:Parameters<typeof setFoodHistory>[0])=>__bzSyncCurrent0()?setFoodHistory(value):undefined)(fh.summary);((value:Parameters<typeof setParcelHistory>[0])=>__bzSyncCurrent0()?setParcelHistory(value):undefined)(ph.summary);
- if(online&&p&&!food.deliveries.length){const available=await goApi.get<FoodOffers>("/v1/go/food/offers",{query:{latitude:p.latitude,longitude:p.longitude},cache:"no-store"});((value:Parameters<typeof setFoodOffers>[0])=>__bzSyncCurrent0()?setFoodOffers(value):undefined)(available.offers);((value:Parameters<typeof setRules>[0])=>__bzSyncCurrent0()?setRules(value):undefined)(available.rules)}else ((value:Parameters<typeof setFoodOffers>[0])=>__bzSyncCurrent0()?setFoodOffers(value):undefined)([]);
- if(online&&p&&!parcel.deliveries.length){const available=await goApi.get<{offers:Parcel[]}>("/v1/logistics/courier/offers",{query:{latitude:p.latitude,longitude:p.longitude},cache:"no-store"});((value:Parameters<typeof setParcelOffers>[0])=>__bzSyncCurrent0()?setParcelOffers(value):undefined)(available.offers)}else ((value:Parameters<typeof setParcelOffers>[0])=>__bzSyncCurrent0()?setParcelOffers(value):undefined)([]);((value:Parameters<typeof setError>[0])=>__bzSyncCurrent0()?setError(value):undefined)("")}catch(e){if(e instanceof ApiError&&e.status===401)((value:Parameters<typeof setSignedIn>[0])=>__bzSyncCurrent0()?setSignedIn(value):undefined)(false);else ((value:Parameters<typeof setError>[0])=>__bzSyncCurrent0()?setError(value):undefined)(e instanceof Error?e.message:"Could not refresh GO")}},[online,point]);
-
- useSyncReload(()=>load(),["logistics","food.orders","food.catalog","wallet"],{...goApi.syncOptions(),onAccessLost:()=>{__bzSyncGuard0();setSignedIn(false);setOnline(false);setPoint(null);setFoodJobs([]);setParcelJobs([]);setFoodOffers([]);setParcelOffers([]);setFoodHistory({deliveredCount:0,todayDeliveredCount:0,todayPayoutMinor:0,recentPayoutMinor:0});setParcelHistory({deliveredCount:0,todayDeliveredCount:0,todayPayoutMinor:0,recentPayoutMinor:0});setRules(null);setCode("");setFoodPin("");setError("Your session changed. Please sign in again.");}});
- useEffect(()=>{void load()},[load]);
- useEffect(()=>{if(!signedIn||!online)return;let cancelled=false;const tick=async()=>{try{const p=await locate();if(cancelled)return;if(activeFood)await goApi.post(`/v1/go/food/deliveries/${activeFood.id}/location`,p).catch(()=>undefined);if(activeParcel)await goApi.post(`/v1/logistics/courier/bookings/${activeParcel.id}/location`,p).catch(()=>undefined);if(!cancelled)await load(p)}catch(e){if(!cancelled)setError(e instanceof Error?e.message:"Could not update live location")}};const timer=setInterval(()=>void tick(),15000);return()=>{cancelled=true;clearInterval(timer)}},[signedIn,online,activeFood?.id,activeParcel?.id,locate,load]);
-
- async function toggleOnline(){setBusy("online");try{if(online){setOnline(false);setFoodOffers([]);setParcelOffers([])}else{const p=await locate();setOnline(true);await load(p)}}catch(e){setError(e instanceof Error?e.message:"Could not change online status")}finally{setBusy("")}}
- async function refresh(){setRefreshing(true);try{const p=online?await locate():point;await load(p??undefined)}catch(e){setError(e instanceof Error?e.message:"Could not refresh")}finally{setRefreshing(false)}}
- async function acceptFood(job:FoodDelivery){if(!point)return;setBusy(`f:${job.id}`);try{await goApi.post(`/v1/go/food/offers/${job.id}/accept`,point);await load(point)}catch(e){setError(e instanceof Error?e.message:"Could not accept Food delivery")}finally{setBusy("")}}
- async function acceptParcel(job:Parcel){if(!point){setError("Share your current location before accepting a delivery");return}setBusy(`p:${job.id}`);try{await goApi.post(`/v1/logistics/courier/offers/${job.id}/accept`,point);await load(point??undefined)}catch(e){setError(e instanceof Error?e.message:"Could not accept parcel")}finally{setBusy("")}}
- async function foodStatus(next:"PICKED_UP"|"ON_THE_WAY"|"DELIVERED"){if(!activeFood)return;setBusy(next);try{const p=await locate();await goApi.patch(`/v1/go/food/deliveries/${activeFood.id}/status`,{status:next,...p});await load(p)}catch(e){setError(e instanceof Error?e.message:"Could not update Food delivery")}finally{setBusy("")}}
- async function verifyFoodPin(){if(!activeFood||foodPin.length!==4)return;setBusy("food-pin");try{await goApi.post(`/v1/go/food/deliveries/${activeFood.id}/verify-pin`,{pin:foodPin});setFoodPin("");await load()}catch(e){setError(e instanceof Error?e.message:"Could not verify PIN")}finally{setBusy("")}}
- async function parcelStatus(next:"PICKED_UP"|"IN_TRANSIT"|"DELIVERED"|"FAILED"|"RETURNING"|"RETURNED"){if(!activeParcel)return;setBusy(next);try{await goApi.patch(`/v1/logistics/bookings/${activeParcel.id}/status`,{status:next,verificationCode:["PICKED_UP","DELIVERED"].includes(next)?code:undefined,reason:next==="FAILED"?"Courier delivery attempt failed":undefined});setCode("");await load(point??undefined)}catch(e){setError(e instanceof Error?e.message:"Could not update parcel")}finally{setBusy("")}}
- async function navigate(target:Point|null){if(target)await Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${target.latitude},${target.longitude}`)}
- async function signIn(){setBusy("signin");try{const result=await signInWithBazId("/");if(result.ok){setSignedIn(true);await load()}}catch(e){setError(e instanceof Error?e.message:"Could not sign in")}finally{setBusy("")}}
- async function signOut(){await signOutNative();setSignedIn(false);setOnline(false);setFoodJobs([]);setParcelJobs([]);setFoodOffers([]);setParcelOffers([])}
-
- if(signedIn===null)return <SafeAreaView style={s.page}><View style={s.center}><ActivityIndicator size="large" color="#78F65B"/></View></SafeAreaView>;
- if(!signedIn)return <SafeAreaView style={s.page}><StatusBar style="light"/><View style={s.auth}><Text style={s.brand}>GO</Text><Text style={s.hero}>One courier identity.{"\n"}Every Bazaara delivery.</Text><Text style={s.copy}>Food and advance-funded parcels share one dispatch cockpit, earnings rail and BazID.</Text>{error?<Text style={s.error}>{error}</Text>:null}<Pressable style={s.primary} disabled={busy==="signin"} onPress={()=>void signIn()}><Text style={s.primaryText}>{busy==="signin"?"Connecting…":"Continue with BazID"}</Text></Pressable></View></SafeAreaView>;
-
- return <SafeAreaView style={s.page}><StatusBar style="light"/><ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>void refresh()} tintColor="#78F65B"/>} contentContainerStyle={[s.wrap,tablet&&s.wrapTablet]}>
-  <View style={s.header}><View><Text style={s.brand}>GO</Text><Text style={s.heading}>{tab==="jobs"?"Delivery cockpit":tab==="earnings"?"Earnings":"Courier profile"}</Text></View><Pressable style={[s.livePill,online&&s.livePillOn]} onPress={()=>void toggleOnline()} disabled={!!busy}><Text style={[s.liveText,online&&s.liveTextOn]}>{busy==="online"?"…":online?"● ONLINE":"OFFLINE"}</Text></Pressable></View>
-  <View style={s.tabs}>{(["jobs","earnings","profile"] as Tab[]).map(key=><Pressable key={key} style={[s.tab,tab===key&&s.tabActive]} onPress={()=>setTab(key)}><Text style={[s.tabText,tab===key&&s.tabTextActive]}>{key.toUpperCase()}</Text></Pressable>)}</View>
-  {error?<Text style={s.error}>{error}</Text>:null}
-
-  {tab==="jobs"?<><View style={s.metrics}><Metric label="ACTIVE" value={String((activeFood?1:0)+(activeParcel?1:0))}/><Metric label="OFFERS" value={String(foodOffers.length+parcelOffers.length)}/><Metric label="TODAY" value={money(today)}/></View>
-   {activeFood?<View style={s.activeCard}><View style={s.row}><View style={s.flex}><Text style={s.kicker}>ACTIVE FOOD</Text><Text style={s.cardTitle}>{activeFood.restaurant.name}</Text><Text style={s.copy}>{activeFood.orderNumber} · {label(activeFood.status)}</Text></View><Text style={s.payout}>{money(activeFood.economics?.courierPayoutMinor??0,activeFood.currency)}</Text></View><View style={s.route}><Pressable style={s.secondary} onPress={()=>void navigate(activeFood.pickup)}><Text style={s.secondaryText}>Navigate to restaurant</Text></Pressable><Pressable style={s.secondary} onPress={()=>void navigate(activeFood.dropoff)}><Text style={s.secondaryText}>Navigate to customer</Text></Pressable></View>{activeFood.status==="READY"?<Pressable style={s.primary} onPress={()=>void foodStatus("PICKED_UP")}><Text style={s.primaryText}>Confirm pickup</Text></Pressable>:null}{activeFood.status==="PICKED_UP"?<Pressable style={s.primary} onPress={()=>void foodStatus("ON_THE_WAY")}><Text style={s.primaryText}>Start delivery</Text></Pressable>:null}{activeFood.status==="ON_THE_WAY"?<><View style={s.codeRow}><TextInput style={s.codeInput} placeholder="4-digit PIN" placeholderTextColor="#68766E" keyboardType="number-pad" value={foodPin} onChangeText={v=>setFoodPin(v.replace(/\D/g,"").slice(0,4))}/><Pressable style={s.secondary} onPress={()=>void verifyFoodPin()}><Text style={s.secondaryText}>{activeFood.deliveryPinVerified?"Verified":"Verify"}</Text></Pressable></View><Pressable disabled={!activeFood.deliveryPinVerified} style={[s.primary,!activeFood.deliveryPinVerified&&s.disabled]} onPress={()=>void foodStatus("DELIVERED")}><Text style={s.primaryText}>Complete delivery</Text></Pressable></>:null}</View>:null}
-   {activeParcel?<View style={s.activeCard}><View style={s.row}><View style={s.flex}><Text style={s.kicker}>ACTIVE PARCEL</Text><Text style={s.cardTitle}>{activeParcel.publicCode}</Text><Text style={s.copy}>{place(activeParcel.pickup)} → {place(activeParcel.dropoff)}</Text></View><Text style={s.payout}>{money(activeParcel.economics.courierPayoutMinor,activeParcel.currency)}</Text></View><View style={s.route}><Pressable style={s.secondary} onPress={()=>void navigate(pointFrom(activeParcel.pickup))}><Text style={s.secondaryText}>Pickup map</Text></Pressable><Pressable style={s.secondary} onPress={()=>void navigate(pointFrom(activeParcel.dropoff))}><Text style={s.secondaryText}>Drop-off map</Text></Pressable></View>{["ASSIGNED","IN_TRANSIT"].includes(activeParcel.status)?<View style={s.codeRow}><TextInput style={s.codeInput} placeholder={activeParcel.status==="ASSIGNED"?"6-digit pickup code":"6-digit delivery code"} placeholderTextColor="#68766E" keyboardType="number-pad" value={code} onChangeText={v=>setCode(v.replace(/\D/g,"").slice(0,6))}/><Text style={s.muted}>Customer supplies code</Text></View>:null}{activeParcel.status==="ASSIGNED"?<Pressable disabled={code.length!==6} style={[s.primary,code.length!==6&&s.disabled]} onPress={()=>void parcelStatus("PICKED_UP")}><Text style={s.primaryText}>Verify pickup</Text></Pressable>:null}{activeParcel.status==="PICKED_UP"?<Pressable style={s.primary} onPress={()=>void parcelStatus("IN_TRANSIT")}><Text style={s.primaryText}>Start transit</Text></Pressable>:null}{activeParcel.status==="IN_TRANSIT"?<><Pressable disabled={code.length!==6} style={[s.primary,code.length!==6&&s.disabled]} onPress={()=>void parcelStatus("DELIVERED")}><Text style={s.primaryText}>Verify delivery</Text></Pressable><Pressable style={s.danger} onPress={()=>void parcelStatus("FAILED")}><Text style={s.dangerText}>Failed attempt</Text></Pressable></>:null}{activeParcel.status==="FAILED"?<Pressable style={s.secondary} onPress={()=>void parcelStatus("RETURNING")}><Text style={s.secondaryText}>Return to sender</Text></Pressable>:null}{activeParcel.status==="RETURNING"?<Pressable style={s.primary} onPress={()=>void parcelStatus("RETURNED")}><Text style={s.primaryText}>Confirm returned</Text></Pressable>:null}</View>:null}
-   {!active?<><View style={s.sectionHead}><Text style={s.sectionTitle}>Nearby offers</Text><Text style={s.muted}>{online?`${foodOffers.length+parcelOffers.length} available`:"Go online"}</Text></View>{foodOffers.map(job=><Offer key={`f-${job.id}`} title={job.restaurant.name} detail={`Food · ${distance(job.pickupDistanceMeters)} to pickup`} payout={money(job.economics?.courierPayoutMinor??0,job.currency)} busy={busy===`f:${job.id}`} onAccept={()=>void acceptFood(job)}/>)}{parcelOffers.map(job=><Offer key={`p-${job.id}`} title={job.publicCode} detail={`Parcel · ${job.serviceLevel} · ${distance(job.pickupDistanceMeters)} to pickup`} payout={money(job.economics.courierPayoutMinor,job.currency)} busy={busy===`p:${job.id}`} onAccept={()=>void acceptParcel(job)}/>) }{online&&!foodOffers.length&&!parcelOffers.length?<View style={s.empty}><Text style={s.cardTitle}>No eligible jobs right now</Text><Text style={s.copy}>Go filters distant pickup jobs and refreshes while you remain online.</Text></View>:null}</>:null}
-  </>:null}
-
-  {tab==="earnings"?<><View style={s.heroCard}><Text style={s.kicker}>GO EARNINGS</Text><Text style={s.heroNumber}>{money(today)}</Text><Text style={s.copy}>Today across Food and Parcel delivery</Text></View><View style={[s.metrics,tablet&&s.metricsTablet]}><Metric label="RECENT" value={money(recent)}/><Metric label="FOOD" value={money(foodHistory.recentPayoutMinor)}/><Metric label="PARCELS" value={money(parcelHistory.recentPayoutMinor)}/></View><View style={s.empty}><Text style={s.cardTitle}>Wallet settlement</Text><Text style={s.copy}>Your earnings are paid to Wallet after verified delivery. Check the amount shown on each job.</Text></View></>:null}
-
-  {tab==="profile"?<><View style={s.profile}><Text style={s.kicker}>COURIER STATUS</Text><Text style={s.cardTitle}>{online?"Online and discoverable":"Offline"}</Text><Text style={s.copy}>{point?`Current location ${point.latitude.toFixed(4)}, ${point.longitude.toFixed(4)}`:"Location is hidden while offline."}</Text><Text style={s.muted}>Food pickup radius: {rules?Math.round(rules.maxPickupDistanceMeters/1000):"—"} km</Text><Pressable style={s.secondary} onPress={()=>void signOut()}><Text style={s.secondaryText}>Sign out</Text></Pressable></View></>:null}
- </ScrollView></SafeAreaView>
+function jobs(food: Food[], parcels: Parcel[]): Job[] {
+  return [...food.map(value => ({ kind: "food" as const, value })), ...parcels.map(value => ({ kind: "parcel" as const, value }))];
 }
 
-function Offer({title,detail,payout,busy,onAccept}:{title:string;detail:string;payout:string;busy:boolean;onAccept:()=>void}){return <View style={s.offer}><View style={s.row}><View style={s.flex}><Text style={s.cardTitle}>{title}</Text><Text style={s.copy}>{detail}</Text></View><Text style={s.payout}>{payout}</Text></View><Pressable style={s.primary} disabled={busy} onPress={onAccept}><Text style={s.primaryText}>{busy?"Accepting…":"Accept job"}</Text></Pressable></View>}
-function Metric({label,value}:{label:string;value:string}){return <View style={s.metric}><Text style={s.metricLabel}>{label}</Text><Text style={s.metricValue}>{value}</Text></View>}
+function actions(job: Job): { label: string; status?: string; pinLength?: number }[] {
+  const value = job.value;
+  if (job.kind === "food") {
+    switch (job.value.status) {
+      case "READY": return [{ label: "Confirm pickup", status: "PICKED_UP" }];
+      case "PICKED_UP": return [{ label: "Start delivery", status: "ON_THE_WAY" }];
+      case "ON_THE_WAY": return job.value.deliveryPinVerified
+        ? [{ label: "Complete delivery", status: "DELIVERED" }]
+        : [{ label: "Verify delivery PIN", pinLength: 4 }];
+      default: return [];
+    }
+  }
+  switch (value.status) {
+    case "ASSIGNED": return [{ label: "Verify pickup", status: "PICKED_UP", pinLength: 6 }];
+    case "PICKED_UP": return [{ label: "Start transit", status: "IN_TRANSIT" }];
+    case "IN_TRANSIT": return [{ label: "Verify delivery", status: "DELIVERED", pinLength: 6 }, { label: "Report failed handoff", status: "FAILED" }];
+    case "FAILED": return [{ label: "Return to sender", status: "RETURNING" }];
+    case "RETURNING": return [{ label: "Confirm return", status: "RETURNED" }];
+    default: return [];
+  }
+}
 
-const s=StyleSheet.create({
- page:{flex:1,backgroundColor:"#050A08"},center:{flex:1,alignItems:"center",justifyContent:"center"},auth:{flex:1,justifyContent:"center",padding:27,gap:17},wrap:{padding:18,paddingBottom:48,gap:13},wrapTablet:{maxWidth:1000,width:"100%",alignSelf:"center",padding:28},header:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12},brand:{color:"#FF7A14",fontWeight:"900",letterSpacing:1.7,fontSize:11},hero:{color:"#fff",fontSize:38,lineHeight:40,fontWeight:"900",letterSpacing:-1.4},heading:{color:"#fff",fontSize:29,fontWeight:"900",letterSpacing:-1},copy:{color:"#A1AEA6",fontSize:13,lineHeight:19},error:{color:"#FF9B9B",backgroundColor:"#261312",padding:11,borderRadius:12},tabs:{flexDirection:"row",gap:6},tab:{flex:1,minHeight:40,borderWidth:1,borderColor:"#22362B",borderRadius:12,alignItems:"center",justifyContent:"center"},tabActive:{backgroundColor:"#13251A",borderColor:"#497B5B"},tabText:{color:"#69776F",fontSize:10,fontWeight:"900"},tabTextActive:{color:"#D8FFE1"},
- livePill:{borderWidth:1,borderColor:"#34443D",paddingHorizontal:13,paddingVertical:9,borderRadius:999},livePillOn:{backgroundColor:"#78F65B",borderColor:"#78F65B"},liveText:{color:"#A7B5AE",fontWeight:"900",fontSize:10},liveTextOn:{color:"#071007"},metrics:{flexDirection:"row",gap:7},metricsTablet:{maxWidth:650},metric:{flex:1,backgroundColor:"#09110D",borderWidth:1,borderColor:"#1B2B22",borderRadius:13,padding:10},metricLabel:{color:"#647169",fontSize:9,fontWeight:"800"},metricValue:{color:"#fff",fontWeight:"900",fontSize:12,marginTop:4},
- activeCard:{backgroundColor:"#0C1812",borderWidth:1,borderColor:"#2A5438",borderRadius:21,padding:17,gap:13},offer:{backgroundColor:"#09110D",borderWidth:1,borderColor:"#1B2B22",borderRadius:18,padding:15,gap:12},row:{flexDirection:"row",justifyContent:"space-between",gap:10,alignItems:"flex-start"},flex:{flex:1},kicker:{color:"#FF7A14",fontSize:9,fontWeight:"900",letterSpacing:1.2},cardTitle:{color:"#fff",fontSize:18,fontWeight:"900",marginTop:3},payout:{color:"#FF9A4A",fontSize:19,fontWeight:"900"},route:{flexDirection:"row",gap:7},primary:{minHeight:49,borderRadius:14,backgroundColor:"#78F65B",alignItems:"center",justifyContent:"center",paddingHorizontal:14},primaryText:{color:"#071007",fontWeight:"900",fontSize:14},secondary:{flex:1,minHeight:46,borderRadius:13,borderWidth:1,borderColor:"#34513F",alignItems:"center",justifyContent:"center",paddingHorizontal:12},secondaryText:{color:"#D9FFE0",fontWeight:"900"},danger:{minHeight:46,borderRadius:13,borderWidth:1,borderColor:"#623231",alignItems:"center",justifyContent:"center"},dangerText:{color:"#FF9999",fontWeight:"900"},disabled:{opacity:.4},codeRow:{flexDirection:"row",alignItems:"center",gap:8},codeInput:{flex:1,minHeight:48,borderWidth:1,borderColor:"#34513F",borderRadius:13,color:"#fff",paddingHorizontal:13,fontSize:16,fontWeight:"900",letterSpacing:2},muted:{color:"#647169",fontSize:11,lineHeight:16},sectionHead:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:5},sectionTitle:{color:"#fff",fontSize:19,fontWeight:"900"},empty:{padding:20,borderRadius:17,borderWidth:1,borderColor:"#1B2B22",gap:5},heroCard:{padding:22,borderRadius:23,borderWidth:1,borderColor:"#2A5438",backgroundColor:"#0C1812",gap:6},heroNumber:{color:"#fff",fontSize:46,fontWeight:"900",letterSpacing:-1.8},profile:{padding:20,borderRadius:20,borderWidth:1,borderColor:"#1B2B22",backgroundColor:"#09110D",gap:10},
+export default function LogisticsCourier() {
+  const guard = useSyncGuard();
+  const map = useRef<MapView>(null);
+  const fixRef = useRef<Fix | null>(null);
+  const session = useRef(0);
+  const workInProgress = useRef(false);
+  const incomingRead = useRef<AbortController | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [tab, setTab] = useState<Tab>("Home");
+  const [jobView, setJobView] = useState<JobView>("Available");
+  const [online, setOnline] = useState(false);
+  const [foreground, setForeground] = useState(!AppState.currentState || AppState.currentState === "active");
+  const [fix, setFix] = useState<Fix | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  const clearSession = useCallback(() => {
+    session.current += 1;
+    incomingRead.current?.abort();
+    guard();
+    fixRef.current = null;
+    setFix(null);
+    setWorkspace(null);
+    setOnline(false);
+    setSignedIn(false);
+    setTab("Home");
+    setJobView("Available");
+  }, [guard]);
+
+  useEffect(() => {
+    const version = session.current;
+    void isSignedIn().then(value => {
+      if (session.current === version) setSignedIn(value);
+    }).catch(cause => {
+      if (session.current !== version) return;
+      setSignedIn(false);
+      setError(errorText(cause, "Could not read your BazID session."));
+    });
+    const listener = AppState.addEventListener("change", state => setForeground(state === "active"));
+    return () => {
+      session.current += 1;
+      incomingRead.current?.abort();
+      listener.remove();
+    };
+  }, []);
+
+  const locate = useCallback(async (ask: boolean) => {
+    const version = session.current;
+    let permission = await Location.getForegroundPermissionsAsync();
+    if (!permission.granted && ask) permission = await Location.requestForegroundPermissionsAsync();
+    if (!permission.granted) throw new Error("Allow location access to find deliveries and share your position during a job.");
+    const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+    if (current.mocked || Date.now() - current.timestamp > lastFixMaxAge) throw new Error("A fresh device location is required.");
+    if (session.current !== version) throw new Error("Your session changed. Sign in to continue.");
+    const next = { point: { latitude: current.coords.latitude, longitude: current.coords.longitude }, recordedAt: current.timestamp };
+    fixRef.current = next;
+    setFix(next);
+    return next;
+  }, []);
+
+  const load = useCallback(async (withOffers: boolean) => {
+    incomingRead.current?.abort();
+    const request = new AbortController();
+    incomingRead.current = request;
+    const current = guard();
+    const options = { cache: "no-store" as const, signal: request.signal };
+    try {
+      const [food, parcel, foodHistory, parcelHistory, workload] = await Promise.all([
+        goApi.get<{ deliveries: Food[] }>("/v1/go/food/deliveries", options),
+        goApi.get<{ deliveries: Parcel[] }>("/v1/logistics/courier/deliveries", options),
+        goApi.get<History<Food>>("/v1/go/food/history", options),
+        goApi.get<History<Parcel>>("/v1/logistics/courier/history", options),
+        goApi.get<{ hasActiveAssignment: boolean }>("/v1/logistics/courier/workload", options),
+      ]);
+      const active = jobs(food.deliveries, parcel.deliveries);
+      const history = jobs(foodHistory.deliveries, parcelHistory.deliveries).filter(({ value }) =>
+        value.status === "DELIVERED" || value.status === "RETURNED");
+      const position = fixRef.current;
+      let offers: Job[] = [];
+      if (withOffers && !workload.hasActiveAssignment && position && Date.now() - position.recordedAt <= lastFixMaxAge) {
+        const [mealOffers, packageOffers] = await Promise.all([
+          goApi.get<{ offers: Food[] }>("/v1/go/food/offers", { ...options, query: position.point }),
+          goApi.get<{ offers: Parcel[] }>("/v1/logistics/courier/offers", { ...options, query: position.point }),
+        ]);
+        offers = jobs(mealOffers.offers, packageOffers.offers);
+      }
+      if (!current() || request.signal.aborted) return;
+      setWorkspace({ active, history, offers, ...workload, today: foodHistory.summary.todayPayoutMinor + parcelHistory.summary.todayPayoutMinor,
+        recent: foodHistory.summary.recentPayoutMinor + parcelHistory.summary.recentPayoutMinor });
+      setError("");
+    } catch (cause) {
+      if (!current() || request.signal.aborted) return;
+      if (cause instanceof ApiError && (cause.status === 401 || cause.status === 403)) clearSession();
+      setError(errorText(cause, "Could not update your Logistics workspace."));
+    }
+  }, [guard, clearSession]);
+
+  useSyncReload(() => signedIn && load(online), ["logistics", "food.orders", "wallet", "drive.rides"], {
+    ...goApi.syncOptions(),
+    onAccessLost: clearSession,
+  });
+  useEffect(() => {
+    if (signedIn && foreground) void load(online);
+  }, [signedIn, online, foreground, load]);
+
+  const active = workspace?.active[0];
+  useEffect(() => {
+    if (!signedIn || !online || !foreground) return;
+    let cancelled = false;
+    let updating = false;
+    const timer = setInterval(() => {
+      if (updating) return;
+      updating = true;
+      void (async () => {
+        try {
+          const position = await locate(false);
+          if (cancelled) return;
+          if (active) {
+            const id = encodeURIComponent(active.value.id);
+            const path = active.kind === "food" ? "/v1/go/food/deliveries/" + id : "/v1/logistics/courier/bookings/" + id;
+            await goApi.post(path + "/location", position.point);
+          }
+          if (!cancelled) await load(true);
+        } catch (cause) {
+          if (!cancelled) setError(errorText(cause, "Could not share your live location."));
+        } finally {
+          updating = false;
+        }
+      })();
+    }, 15_000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [signedIn, online, foreground, active?.kind, active?.value.id, load, locate]);
+
+  async function run(action: () => Promise<void>) {
+    if (workInProgress.current) return;
+    workInProgress.current = true;
+    setBusy(true);
+    setError("");
+    try { await action(); }
+    catch (cause) { setError(errorText(cause, "Could not complete this action.")); }
+    finally { workInProgress.current = false; setBusy(false); }
+  }
+
+  const toggleOnline = () => run(async () => {
+    if (online) {
+      incomingRead.current?.abort();
+      setOnline(false);
+      return;
+    }
+    await locate(true);
+    setOnline(true);
+  });
+
+  const recenter = () => run(async () => {
+    const next = await locate(true);
+    map.current?.animateToRegion({ ...next.point, latitudeDelta: 0.018, longitudeDelta: 0.018 }, 0);
+  });
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await load(online);
+    setRefreshing(false);
+  };
+
+  const accept = (job: Job) => run(async () => {
+    if (!online || workspace?.hasActiveAssignment) throw new Error("Go online with no active assignment to accept a delivery.");
+    const position = await locate(false);
+    const id = encodeURIComponent(job.value.id);
+    const path = job.kind === "food" ? "/v1/go/food/offers/" : "/v1/logistics/courier/offers/";
+    await goApi.post(path + id + "/accept", position.point);
+    setJobView("Active");
+    await load(online);
+  });
+
+  const advance = (job: Job, action: ReturnType<typeof actions>[number], pin: string) => run(async () => {
+    const id = encodeURIComponent(job.value.id);
+    if (job.kind === "food") {
+      const path = "/v1/go/food/deliveries/" + id;
+      if (action.pinLength) await goApi.post(path + "/verify-pin", { pin });
+      else {
+        const position = await locate(true);
+        await goApi.patch(path + "/status", { status: action.status, ...position.point });
+      }
+    } else {
+      await goApi.patch("/v1/logistics/bookings/" + id + "/status", {
+        status: action.status,
+        verificationCode: action.pinLength ? pin : undefined,
+        reason: action.status === "FAILED" ? "Courier delivery attempt failed" : undefined,
+      });
+    }
+    await load(online);
+  });
+
+  const open = (url: string) => void run(async () => { await Linking.openURL(url); });
+  const cards = (entries: Job[], kind: JobView) => entries.map(job => (
+    <JobCard key={job.kind + ":" + job.value.id + ":" + job.value.status + (job.kind === "food" && job.value.deliveryPinVerified ? ":verified" : "")} job={job} kind={kind} busy={busy}
+      onAccept={() => void accept(job)} onAdvance={(action, pin) => advance(job, action, pin)}
+      onNavigate={point => open("https://www.google.com/maps/dir/?api=1&destination=" + point.latitude + "," + point.longitude)} />
+  ));
+
+  if (signedIn === null) return <SafeAreaView style={styles.page}><ActivityIndicator style={styles.center} color={color.white} /></SafeAreaView>;
+  if (!signedIn) return <SafeAreaView style={styles.page}>
+    <View style={styles.auth}>
+      <Text style={styles.title}>Bazaara Logistics</Text>
+      <Text style={styles.onDark}>Sign in to manage deliveries and courier earnings.</Text>
+      <Issue value={error} />
+      <Action label={busy ? "Connecting…" : "Continue with BazID"} disabled={busy} onPress={() => void run(async () => {
+        const result = await signInWithBazId("/");
+        if (result.ok) setSignedIn(true);
+      })} />
+    </View>
+  </SafeAreaView>;
+
+  const routes = active ? [active.value.pickup, active.value.dropoff] : [null, null];
+  const showMap = mapsEnabled && fix;
+  const jobItems = jobView === "Active" ? workspace?.active : jobView === "Completed" ? workspace?.history : online ? workspace?.offers : [];
+  return <SafeAreaView style={styles.page}>
+    {tab === "Home" && <View style={styles.mapArea}>
+      {showMap ? <MapView ref={map} style={StyleSheet.absoluteFill} provider={PROVIDER_GOOGLE}
+        accessibilityLabel="Courier map" initialRegion={{ ...fix.point, latitudeDelta: 0.018, longitudeDelta: 0.018 }}>
+        <Marker coordinate={fix.point} title="Your last location" pinColor={color.blue} />
+        {routes[0] && <Marker coordinate={routes[0]} title="Pickup" />}
+        {routes[1] && <Marker coordinate={routes[1]} title="Drop-off" />}
+      </MapView> : <View style={styles.mapEmpty}>
+        <Text style={styles.onDark}>{mapsEnabled ? "Find your location to open the map." : "Maps are unavailable on this build."}</Text>
+      </View>}
+      <View style={styles.mapControls}>
+        {fix && <Text style={styles.mapTimestamp}>Location updated {new Date(fix.recordedAt).toLocaleTimeString()}</Text>}
+        <Action label={fix ? "Recenter" : "Find my location"} disabled={busy} onPress={() => void recenter()} />
+      </View>
+    </View>}
+    <ScrollView style={tab === "Home" ? styles.homeSheet : styles.content} contentContainerStyle={styles.contentInner}
+      keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}>
+      <Issue value={error} />
+      {tab === "Home" && <>
+        <View style={styles.row}>
+          <Text style={styles.section}>{online ? "Online" : "Offline"}</Text>
+          <Action label={online ? "Go offline" : "Go online"} disabled={busy} onPress={() => void toggleOnline()} />
+        </View>
+        {workspace?.hasActiveAssignment && !active && <Text style={styles.muted}>Finish your other transport assignment before accepting a delivery.</Text>}
+        {active ? cards([active], "Active") : online && workspace?.offers.length
+          ? cards(workspace.offers.slice(0, 1), "Available")
+          : <Text style={styles.muted}>{online ? "No available delivery offers." : "Go online to check for nearby deliveries."}</Text>}
+      </>}
+      {tab === "Jobs" && <>
+        <Text style={styles.section}>Jobs</Text>
+        <View style={styles.row}>{jobViews.map(view => (
+          <Action key={view} label={view} secondary={jobView !== view} selected={jobView === view} onPress={() => setJobView(view)} />
+        ))}</View>
+        {jobItems?.length ? cards(jobItems, jobView) : <Text style={styles.muted}>
+          {jobView === "Available" && !online ? "Go online from Home to see delivery offers." : "No " + jobView.toLowerCase() + " deliveries to show."}
+        </Text>}
+      </>}
+      {tab === "Earnings" && <>
+        <Text style={styles.section}>Earnings</Text>
+        <View style={styles.card}><Text style={styles.muted}>Today’s completed deliveries</Text>
+          <Text style={styles.amount}>{workspace ? formatMoney(workspace.today) : "—"}</Text>
+          <Text style={styles.muted}>Recent delivery earnings {workspace ? formatMoney(workspace.recent) : "—"}</Text>
+        </View>
+        <Action label="Open Wallet" onPress={() => open(walletUrl)} />
+      </>}
+      {tab === "Account" && <>
+        <Text style={styles.section}>Courier account</Text>
+        <Action label="Manage BazID" secondary onPress={() => open(BAZID_BASE + "/account")} />
+        <Action label="Open Wallet" secondary onPress={() => open(walletUrl)} />
+        <Action label="Help and support" secondary onPress={() => open(supportUrl)} />
+        <Action label="Sign out" secondary onPress={() => void run(async () => {
+          await signOutNative();
+          clearSession();
+        })} />
+      </>}
+    </ScrollView>
+    <View style={styles.navigation} accessibilityRole="tablist">{tabs.map(item => (
+      <Pressable key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} onPress={() => setTab(item)}
+        style={[styles.tab, tab === item && styles.tabSelected]}>
+        <Text style={styles.onDark}>{item}</Text>
+      </Pressable>
+    ))}</View>
+  </SafeAreaView>;
+}
+
+function JobCard({ job, kind, busy, onAccept, onAdvance, onNavigate }: {
+  job: Job; kind: JobView; busy: boolean; onAccept: () => void;
+  onAdvance: (action: ReturnType<typeof actions>[number], pin: string) => Promise<void>;
+  onNavigate: (point: LatLng) => void;
+}) {
+  const [pin, setPin] = useState("");
+  const { value } = job;
+  const title = job.kind === "food" ? job.value.restaurant.name : job.value.publicCode;
+  const pickup = job.kind === "food" ? job.value.restaurant.name : job.value.pickup?.label;
+  const dropoff = job.kind === "parcel" ? job.value.dropoff?.label : null;
+  const available = kind === "Available";
+  const next = kind === "Active" ? actions(job) : [];
+  const pinAction = next.find(action => action.pinLength);
+  const estimate = job.kind === "food" ? (job.value.pickupEtaSeconds ? Math.ceil(job.value.pickupEtaSeconds / 60) : null) : job.value.etaMinutes;
+  return <View style={styles.card}>
+    <View style={styles.row}>
+      <Text style={styles.jobTitle}>{title}</Text>
+      <Text style={styles.muted}>{available ? (job.kind === "food" ? "Food" : human(job.value.serviceLevel)) : human(value.status)}</Text>
+    </View>
+    {pickup && <Text style={styles.muted}>Pickup · {pickup}</Text>}
+    {dropoff && <Text style={styles.muted}>Drop-off · {dropoff}</Text>}
+    {value.pickupDistanceMeters != null && <Text style={styles.muted}>{(value.pickupDistanceMeters / 1000).toFixed(1)} km to pickup
+      {job.kind === "food" && estimate != null ? " · " + estimate + " min to pickup" : ""}</Text>}
+    {job.kind === "parcel" && estimate != null && <Text style={styles.muted}>Estimated delivery · {estimate} min</Text>}
+    {value.economics && <Text style={styles.amount}>{formatMoney(value.economics.courierPayoutMinor, value.currency)}</Text>}
+    {available && <Action label="Accept delivery" disabled={busy} onPress={onAccept} />}
+    {kind === "Active" && <View style={styles.actions}>
+      {value.pickup && <Action label="Pickup directions" secondary onPress={() => onNavigate(value.pickup!)} />}
+      {value.dropoff && <Action label="Drop-off directions" secondary onPress={() => onNavigate(value.dropoff!)} />}
+    </View>}
+    {pinAction && <TextInput accessibilityLabel={pinAction.label + " code"} placeholder={pinAction.pinLength + "-digit code"}
+      placeholderTextColor={color.muted} style={styles.input} keyboardType="number-pad" secureTextEntry value={pin}
+      maxLength={pinAction.pinLength} onChangeText={text => setPin(text.replace(/\D/g, ""))} />}
+    {next.map(action => <Action key={action.label} label={action.label} disabled={busy || (!!action.pinLength && pin.length !== action.pinLength)}
+      onPress={() => { void onAdvance(action, pin); }} />)}
+  </View>;
+}
+
+function Action({ label, onPress, disabled, secondary, selected }: {
+  label: string; onPress: () => void; disabled?: boolean; secondary?: boolean; selected?: boolean;
+}) {
+  return <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected }} disabled={disabled}
+    style={[styles.button, secondary && styles.secondary, disabled && styles.disabled]} onPress={onPress}>
+    <Text style={[styles.onDark, secondary && styles.muted]}>{label}</Text>
+  </Pressable>;
+}
+
+function Issue({ value }: { value: string }) {
+  return value ? <Text accessibilityRole="alert" style={styles.error}>{value}</Text> : null;
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: color.navy },
+  center: { flex: 1 },
+  auth: { flex: 1, justifyContent: "center", padding: 25, gap: 16 },
+  title: { color: color.white, fontSize: 31, fontWeight: "800" },
+  onDark: { color: color.white, fontWeight: "700", textAlign: "center" },
+  mapArea: { flex: 5, minHeight: 158 },
+  mapEmpty: { flex: 1, alignItems: "center", justifyContent: "center", paddingBottom: 40 },
+  mapControls: { position: "absolute", right: 12, bottom: 14, alignItems: "flex-end", gap: 5 },
+  mapTimestamp: { backgroundColor: color.white, color: color.ink, borderRadius: 8, padding: 6, fontSize: 12 },
+  homeSheet: { flex: 4, backgroundColor: color.white, borderTopLeftRadius: 22, borderTopRightRadius: 22 },
+  content: { flex: 1, backgroundColor: color.pale },
+  contentInner: { padding: 16, gap: 12 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  card: { backgroundColor: color.white, borderColor: "#D2DDF8", borderWidth: 1, borderRadius: 15, padding: 13, gap: 9 },
+  section: { color: color.ink, fontSize: 22, fontWeight: "800" },
+  jobTitle: { color: color.ink, fontSize: 17, fontWeight: "800" },
+  muted: { color: color.muted, fontSize: 14 },
+  amount: { color: color.ink, fontSize: 22, fontWeight: "800" },
+  input: { color: color.ink, backgroundColor: color.pale, padding: 12, borderRadius: 10, fontSize: 16, minHeight: 44 },
+  error: { color: color.danger, backgroundColor: "#FFE3E7", padding: 12, borderRadius: 10 },
+  navigation: { flexDirection: "row", paddingHorizontal: 8, paddingTop: 7 },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 46, padding: 5, borderRadius: 10 },
+  tabSelected: { backgroundColor: color.blue },
+  button: { backgroundColor: color.blue, borderRadius: 10, paddingVertical: 11, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
+  secondary: { backgroundColor: color.pale },
+  disabled: { opacity: 0.55 },
 });

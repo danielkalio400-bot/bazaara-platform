@@ -1,4 +1,6 @@
 'use client';
+import {DriveSkeleton} from './DriveSkeleton';
+
 import {DRIVE_CELEBRATIONS,driveSeasonalSurfaceURL,type DriveCelebration} from '@bazaara/contracts';
 import {readCampaigns} from './campaign-context';
 
@@ -21,13 +23,13 @@ export default function CampaignInbox({role,accountId,onExit}:{role:Role;account
  function dismiss(campaign:Campaign){const next=[...dismissed,campaign.id+':'+campaign.version].slice(-200);setDismissed(next);try{sessionStorage.setItem(key,JSON.stringify(next));}catch{}}
  const [now,setNow]=useState(()=>Date.now());
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
- const visible=load.loading||load.error?[]:load.data?.campaigns.filter(campaign=>Date.parse(campaign.endsAt)>now&&!dismissed.includes(campaign.id+':'+campaign.version))??[];
+ const visible=load.data?.campaigns.filter(campaign=>Date.parse(campaign.endsAt)>now&&!dismissed.includes(campaign.id+':'+campaign.version))??[];
  return <section className="da-page da-settings">
   <AccountHeader title="Celebration updates" onBack={onExit}/>
   <div className="da-body">
-   {load.loading&&<p role="status">Loading approved updates…</p>}
+   {load.loading&&!load.data&&<DriveSkeleton label="Loading approved updates"/>}
    {load.error&&<><Notice error>{load.error}</Notice><Button secondary onClick={load.reload}>Retry updates</Button></>}
-   {!load.loading&&!visible.length&&<p>No current celebration updates. You can manage Promotions in Communication settings. Updates are suppressed during an active booking or trip.</p>}
+   {load.data&&!visible.length&&<p>No current celebration updates. You can manage Promotions in Communication settings. Updates are suppressed during an active booking or trip.</p>}
    {visible.map(campaign=><article className="da-card" key={campaign.id} style={{padding:16,marginBlock:12}}>
     {DRIVE_CELEBRATIONS.includes(campaign.event)&&<div aria-hidden="true" style={{height:80,backgroundImage:driveSeasonalSurfaceURL(campaign.event),backgroundRepeat:"no-repeat",backgroundPosition:"right"}}/>}
     <h2>{campaign.title}</h2><p>{campaign.body}</p><p>Ends {new Date(campaign.endsAt).toLocaleString()}</p>

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { consoleRequest, useResource } from "../../../packages/management-console/src/client";
+import { DriveFareCapturePolicy } from "./DriveFareCapturePolicy";
 import { supportApps } from "../../../packages/contracts/src/support";
 
 const services = ["grocery", "shopping", "marketplace", "food", "drive", "drive-driver", "logistics"] as const;
@@ -109,6 +110,7 @@ export function AdminServicePolicies() {
       {services.map(id => <option key={id} value={id}>{supportApps[id][1]}</option>)}
     </select></label>
     <ServicePolicy key={service} service={service}/>
+    {service === "drive" && <DriveFareCapturePolicy />}
     <a href="/approvals">Open Review Centre</a>
   </section>;
 }

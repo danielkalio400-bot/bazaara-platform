@@ -179,6 +179,7 @@ export default function MobilityOperations() {
                         <span className="ops-v31-soft-chip">
                           {ride.status}
                         </span>
+                        <small>Fare {ride.fareFundingStatus.toLowerCase().replaceAll("_", " ")}</small>
                       </td>
                       <td>
                         {ride.driverUserId

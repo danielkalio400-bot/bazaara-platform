@@ -16,6 +16,7 @@ export type Journal = {
   lines: { account: string; direction: 'DEBIT' | 'CREDIT'; amount: number }[];
 };
 export interface Tx {
+  hasOtherTransportAssignment?(userId: string): Promise<boolean>;
   get(kind: string, id: string): Promise<Doc | null>;
   list(kind: string): Promise<Doc[]>;
   put(kind: string, doc: Doc): Promise<void>;
@@ -570,6 +571,11 @@ export class LogisticsEngine {
         ),
         'CAPACITY_UNAVAILABLE',
         'Complete current delivery first',
+      );
+      check(
+        !(await tx.hasOtherTransportAssignment?.(a.id)),
+        'CAPACITY_UNAVAILABLE',
+        'Finish your current ride or delivery before accepting another assignment',
       );
       o.courierId = a.id;
       o.status = 'ASSIGNED';

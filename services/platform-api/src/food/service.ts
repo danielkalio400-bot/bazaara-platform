@@ -4,6 +4,7 @@ import { AppError } from "../errors.js";
 import { env } from "../config.js";
 import { settleFoodCourierTx, settleFoodPaymentTx, type FoodPaymentMethod } from "./payment.js";
 import { verifyPayPin } from "../pay/service.js";
+import { acceptCourierAssignment, assertTransportAvailable } from "../transport/workload.js";
 import { queueBusinessFoodOrderReceivedTx, queueFoodPickupProximityTx } from "./notifications.js";
 
 function minor(value: bigint | number | null | undefined) {
@@ -1588,7 +1589,11 @@ export async function listFoodCourierOffers(userId: string, location: { latitude
     const pickupDistanceMeters = haversineMeters(location, pickup);
     const pickupEtaSeconds = estimateFoodPickupEtaSeconds(pickupDistanceMeters);
     if (pickupDistanceMeters > rules.maxPickupDistanceMeters || pickupEtaSeconds > rules.maxPickupEtaSeconds) return [];
-    return [foodCourierOrderSummary(order, pickupDistanceMeters, pickupEtaSeconds)];
+    const delivery = foodCourierOrderSummary(order, pickupDistanceMeters, pickupEtaSeconds);
+    // A nearby courier can see a pickup estimate before accepting. Delivery
+    // addresses, contact data and handoff instructions are for the assignee.
+    return [{ ...delivery, deliveryAddress: null, dropoffLocation: null, dropoff: null,
+      recipientName: null, recipientPhone: null, note: null, giftMessage: null }];
   }).sort((a: any, b: any) => (a.pickupDistanceMeters ?? Infinity) - (b.pickupDistanceMeters ?? Infinity)).slice(0, 30);
   return { offers, rules: { maxPickupDistanceMeters: rules.maxPickupDistanceMeters, maxPickupEtaSeconds: rules.maxPickupEtaSeconds, goCommissionBps: rules.goCommissionBps }, courierUserId: userId };
 }
@@ -1599,8 +1604,6 @@ export async function acceptFoodCourierOffer(userId: string, orderId: string, lo
     db.foodOrder.findUnique({ where: { id: orderId }, include: foodOrderInclude }),
   ]);
   if (!order || order.fulfillmentType !== "DELIVERY") throw new AppError("NOT_FOUND", "Food delivery not found", 404);
-  const existingAssignment = await db.foodOrder.findFirst({ where: { courierUserId: userId, fulfillmentType: "DELIVERY", status: { in: ["READY", "PICKED_UP", "ON_THE_WAY"] }, id: { not: orderId } }, select: { id: true } });
-  if (existingAssignment) throw new AppError("CONFLICT", "Complete your active GO delivery before accepting another one", 409);
   if (order.status !== "READY" || order.courierUserId) throw new AppError("CONFLICT", "This Food delivery is no longer available", 409);
   if (order.restaurant.latitude == null || order.restaurant.longitude == null) throw new AppError("CONFLICT", "Restaurant pickup coordinates are unavailable", 409);
   const pickup = { latitude: Number(order.restaurant.latitude), longitude: Number(order.restaurant.longitude) };
@@ -1608,7 +1611,8 @@ export async function acceptFoodCourierOffer(userId: string, orderId: string, lo
   const pickupEtaSeconds = estimateFoodPickupEtaSeconds(pickupDistanceMeters);
   if (pickupDistanceMeters > rules.maxPickupDistanceMeters || pickupEtaSeconds > rules.maxPickupEtaSeconds) throw new AppError("CONFLICT", "This pickup is outside your GO dispatch radius", 409);
   const now = new Date();
-  await db.$transaction(async (tx) => {
+  await acceptCourierAssignment(async (tx) => {
+    await assertTransportAvailable(tx, userId);
     const changed = await tx.foodOrder.updateMany({ where: { id: orderId, status: "READY", courierUserId: null }, data: { courierUserId: userId, courierAssignedAt: now } });
     if (changed.count !== 1) throw new AppError("CONFLICT", "Another GO courier accepted this delivery first", 409);
     await tx.foodOrderTrackingEvent.create({ data: { orderId, status: "READY", latitude: location.latitude, longitude: location.longitude, message: "GO courier assigned and heading to the restaurant" } });

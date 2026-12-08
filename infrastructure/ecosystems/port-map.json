@@ -38,8 +38,8 @@
   },
   "3010": {
     "name": "Wallet",
-    "workspace": "apps/pay-web",
-    "technicalCompatibilityName": "pay-web"
+    "workspace": "apps/wallet",
+    "technicalCompatibilityName": "wallet"
   },
   "3011": {
     "name": "Pharmacy",
